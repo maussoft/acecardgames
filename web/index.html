@@ -9,6 +9,8 @@
 	<script type="text/javascript" src="./js/jquery-3.2.1.min.js"></script>
 	<script type="text/javascript" src="./js/jquery-ui.min.js"></script>
 	<script type="text/javascript" src="./js/jquery.ui.touch-punch.min.js"></script>
+	<script type="text/javascript" src="./js/require.js"></script>
+	<script type="text/javascript" src="./js/solitaire.js"></script>
 	<link rel="stylesheet" href="./fonts/iconset-webfont/style.css">
 	<style>
 		.ui-draggable {
@@ -37,28 +39,12 @@
 			padding: 0;
 		}
 	</style>
-	<script type="module">
-		import { SolitairePlayer } from './src/SolitairePlayer.js'
-
-		$(function () {
-			$.ajax({
-				url: "/img/cards.svg",
-				dataType: "text",
-				success: function (response) {
-					$(document.body).prepend('<div style="display:none">' + response + '</div>');
-					new SolitairePlayer('game', 'bakers-dozen', '..');
-				}
-			});
-		});
-		$(document).on('touchmove', function (evt) {
-			evt.preventDefault();
-		});
-	</script>
+	<script type="text/javascript">require(["index"]);</script>
 </head>
 
 <body>
+	<object id="cards" data="img/cards.svg" type="image/svg+xml"></object>
 	<div id="game"></div>
-
 
 </body>
 
