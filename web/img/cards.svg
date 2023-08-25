@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+  <g id="card">
+    <rect x="0" y="0" width="150" height="200" rx="5" ry="7"/>
+    <rect x="2" y="2" width="146" height="196" rx="4" ry="6" fill="#fff"/>
+  </g>
+  <g id="hearts-icon">
+    <ellipse cx="15" cy="5" rx="5" ry="5" fill="#f00" />
+    <ellipse cx="5" cy="5" rx="5" ry="5" fill="#f00" />
+    <path d="m0,5 q0,8 10,15 q10,-7 10,-15 z" fill="#f00"/>
+  </g>
+  <g id="diamonds-icon">
+    <path d="m 10,0 l 10,10 -10,10 -10,-10 z" fill="#f00"/>
+  </g>
+  <g id="spades-icon">
+    <ellipse cx="15.25" cy="13" rx="4.75" ry="4.75" />
+    <ellipse cx="4.75" cy="13" rx="4.75" ry="4.75" />
+    <path d="m0,13 q0,-7 10,-13 q10,6 10,13 z"/>
+    <path d="m 7.5,9 c 2,3 3,8 -1,11 l 7,0 c -4,-3 -3,-8 -1,-11z" />
+  </g>
+  <g id="clubs-icon">
+    <ellipse cx="10" cy="5" rx="4.75" ry="4.75" />
+    <ellipse cx="15.25" cy="13" rx="4.75" ry="4.75" />
+    <ellipse cx="4.75" cy="13" rx="4.75" ry="4.75" />
+    <path d="m 7.5,9 c 2,3 3,8 -1,11 l 7,0 c -4,-3 -3,-8 -1,-11z" />
+  </g> 
+  <g id="closed">
+    <use xlink:href="#card"/>
+    <rect x="11" y="11" width="128" height="178" rx="4" ry="5" fill="#900"/>
+  </g>
+  <g id="stack">
+    <rect x="0" y="0" width="150" height="200" rx="5" ry="7" fill="#025f01"/>
+    <rect x="2" y="2" width="146" height="196" rx="4" ry="6" stroke="#000" stroke-width="2" stroke-dasharray="2,6" fill="none"/>
+  </g>
+  <g id="object-stack">
+    <use xlink:href="#stack"/>
+    <ellipse cx="75" cy="100" rx="60" ry="60" fill="#060" />
+    <ellipse cx="75" cy="100" rx="45" ry="45" fill="#025f01" />
+  </g>
+  <g id="clubs-1">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">A</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">A</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g> 
+  <g id="clubs-2">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">2</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">2</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="40" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="40" y="102" transform="scale(1.5) rotate(180 50 112)"/>
+  </g> 
+  <g id="clubs-3">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">3</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">3</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="40" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="40" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="40" y="102" transform="scale(1.5) rotate(180 50 112)"/>
+  </g> 
+  <g id="clubs-4">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">4</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">4</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#clubs-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g> 
+  <g id="clubs-5">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">5</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">5</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#clubs-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#clubs-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g> 
+  <g id="clubs-6">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">6</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">6</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#clubs-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g>  
+  <g id="clubs-7">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">7</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">7</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#clubs-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#clubs-icon" x="40" y="34.5" transform="scale(1.5)"/>
+  </g>  
+  <g id="clubs-8">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">8</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">8</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#clubs-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#clubs-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#clubs-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g>
+  <g id="clubs-9">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">9</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">9</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#clubs-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#clubs-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#clubs-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#clubs-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g>
+  <g id="clubs-10">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" dx="0 -3">10</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" dx="0 -3" transform="rotate(180 136 180)">10</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#clubs-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#clubs-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#clubs-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#clubs-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#clubs-icon" x="40" y="27" transform="scale(1.5)"/>
+    <use xlink:href="#clubs-icon" x="40" y="87" transform="scale(1.5) rotate(180 50 97)"/>
+  </g>
+  <g id="clubs-11">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">J</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">J</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#000" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#000" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;">J</text>
+  </g>
+  <g id="clubs-12">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">Q</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">Q</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#000" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#000" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;">Q</text>
+  </g>
+  <g id="clubs-13">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">K</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">K</text>
+    <use xlink:href="#clubs-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#clubs-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#000" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#000" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;">K</text>
+  </g>
+  <g id="spades-1">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">A</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">A</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g> 
+  <g id="spades-2">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">2</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">2</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="40" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="40" y="102" transform="scale(1.5) rotate(180 50 112)"/>
+  </g> 
+  <g id="spades-3">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">3</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">3</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="40" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="40" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="40" y="102" transform="scale(1.5) rotate(180 50 112)"/>
+  </g> 
+  <g id="spades-4">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">4</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">4</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#spades-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g> 
+  <g id="spades-5">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">5</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">5</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#spades-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#spades-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g> 
+  <g id="spades-6">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">6</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">6</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#spades-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g>  
+  <g id="spades-7">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">7</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">7</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#spades-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#spades-icon" x="40" y="34.5" transform="scale(1.5)"/>
+  </g>  
+  <g id="spades-8">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">8</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">8</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#spades-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#spades-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#spades-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g>
+  <g id="spades-9">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">9</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">9</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#spades-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#spades-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#spades-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#spades-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g>
+  <g id="spades-10">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" dx="0 -3">10</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" dx="0 -3" transform="rotate(180 136 180)">10</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#spades-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#spades-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#spades-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#spades-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#spades-icon" x="40" y="27" transform="scale(1.5)"/>
+    <use xlink:href="#spades-icon" x="40" y="87" transform="scale(1.5) rotate(180 50 97)"/>
+  </g>
+  <g id="spades-11">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">J</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">J</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#000" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#000" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;">J</text>
+  </g>
+  <g id="spades-12">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">Q</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">Q</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#000" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#000" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;">Q</text>
+  </g>
+  <g id="spades-13">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;">K</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" transform="rotate(180 136 180)">K</text>
+    <use xlink:href="#spades-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#spades-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#000" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#000" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;">K</text>
+  </g>
+  <g id="hearts-1">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">A</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">A</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g> 
+  <g id="hearts-2">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">2</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">2</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="40" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="40" y="102" transform="scale(1.5) rotate(180 50 112)"/>
+  </g> 
+  <g id="hearts-3">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">3</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">3</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="40" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="40" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="40" y="102" transform="scale(1.5) rotate(180 50 112)"/>
+  </g> 
+  <g id="hearts-4">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">4</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">4</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#hearts-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g> 
+  <g id="hearts-5">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">5</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">5</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#hearts-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#hearts-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g> 
+  <g id="hearts-6">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">6</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">6</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#hearts-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g>  
+  <g id="hearts-7">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">7</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">7</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#hearts-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#hearts-icon" x="40" y="34.5" transform="scale(1.5)"/>
+  </g>  
+  <g id="hearts-8">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">8</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">8</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#hearts-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#hearts-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#hearts-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g>
+  <g id="hearts-9">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">9</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">9</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#hearts-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#hearts-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#hearts-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#hearts-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g>
+  <g id="hearts-10">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" dx="0 -3" fill="#f00">10</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" dx="0 -3" fill="#f00" transform="rotate(180 136 180)">10</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#hearts-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#hearts-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#hearts-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#hearts-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#hearts-icon" x="40" y="27" transform="scale(1.5)"/>
+    <use xlink:href="#hearts-icon" x="40" y="87" transform="scale(1.5) rotate(180 50 97)"/>
+  </g>
+  <g id="hearts-11">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">J</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">J</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#f00" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#f00" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;" fill="#f00">J</text>
+  </g>
+  <g id="hearts-12">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">Q</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">Q</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#f00" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#f00" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;" fill="#f00">Q</text>
+  </g>
+  <g id="hearts-13">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">K</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">K</text>
+    <use xlink:href="#hearts-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#hearts-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#f00" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#f00" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;" fill="#f00">K</text>
+  </g>
+  <g id="diamonds-1">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">A</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">A</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g> 
+  <g id="diamonds-2">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">2</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">2</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="102" transform="scale(1.5) rotate(180 50 112)"/>
+  </g> 
+  <g id="diamonds-3">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">3</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">3</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="102" transform="scale(1.5) rotate(180 50 112)"/>
+  </g> 
+  <g id="diamonds-4">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">4</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">4</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g> 
+  <g id="diamonds-5">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">5</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">5</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g> 
+  <g id="diamonds-6">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">6</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">6</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g>  
+  <g id="diamonds-7">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">7</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">7</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="57" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="34.5" transform="scale(1.5)"/>
+  </g>  
+  <g id="diamonds-8">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">8</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">8</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+  </g>
+  <g id="diamonds-9">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">9</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">9</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="57" transform="scale(1.5)"/>
+  </g>
+  <g id="diamonds-10">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" dx="0 -3" fill="#f00">10</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" dx="0 -3" fill="#f00" transform="rotate(180 136 180)">10</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="72" transform="scale(1.5) rotate(180 29 82)"/>
+    <use xlink:href="#diamonds-icon" x="19" y="102" transform="scale(1.5) rotate(180 29 112)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="12" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="42" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="72" transform="scale(1.5) rotate(180 71 82)"/>
+    <use xlink:href="#diamonds-icon" x="61" y="102" transform="scale(1.5) rotate(180 71 112)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="27" transform="scale(1.5)"/>
+    <use xlink:href="#diamonds-icon" x="40" y="87" transform="scale(1.5) rotate(180 50 97)"/>
+  </g>
+  <g id="diamonds-11">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">J</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">J</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#f00" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#f00" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;" fill="#f00">J</text>
+  </g>
+  <g id="diamonds-12">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">Q</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">Q</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#f00" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#f00" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;" fill="#f00">Q</text>
+  </g>
+  <g id="diamonds-13">
+    <use xlink:href="#card"/>
+    <text x="14" y="20" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00">K</text>
+    <text x="136" y="180" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 24px; text-anchor: middle; dominant-baseline: middle;" fill="#f00" transform="rotate(180 136 180)">K</text>
+    <use xlink:href="#diamonds-icon" x="140" y="9.5" transform="scale(.9)"/>
+    <use xlink:href="#diamonds-icon" x="6" y="172" transform="scale(.9) rotate(180,16,192)"/>
+    <ellipse cx="75" cy="100" rx="45" ry="50" stroke="#f00" fill="none" stroke-width="2" />
+    <ellipse cx="75" cy="100" rx="37" ry="42" stroke="#f00" fill="none" stroke-width="2" />
+    <text x="74" y="120" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 60px; text-anchor: middle;" fill="#f00">K</text>
+  </g>
+</defs>
+</svg>

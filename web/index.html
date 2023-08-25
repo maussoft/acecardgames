@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta charset="utf-8">
+	<title>Bakers Dozen | AceCardGames</title>
+	<meta name="viewport" content="width=940,user-scalable=no,maximum-scale=1">
+	<script type="text/javascript" src="./js/jquery-3.2.1.min.js"></script>
+	<script type="text/javascript" src="./js/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="./js/jquery.ui.touch-punch.min.js"></script>
+	<link rel="stylesheet" href="./fonts/iconset-webfont/style.css">
+	<style>
+		.ui-draggable {
+			cursor: move;
+		}
+
+		.ui-draggable-dragging {
+			z-index: 100;
+		}
+
+		#game {
+			width: 940px;
+			height: 540px;
+		}
+
+		html,
+		body {
+			overflow: hidden;
+			background-color: #060;
+		}
+
+		html,
+		body,
+		* {
+			margin: 0;
+			padding: 0;
+		}
+	</style>
+	<script type="module">
+		import { SolitairePlayer } from './src/SolitairePlayer.js'
+
+		$(function () {
+			$.ajax({
+				url: "/img/cards.svg",
+				dataType: "text",
+				success: function (response) {
+					$(document.body).prepend('<div style="display:none">' + response + '</div>');
+					new SolitairePlayer('game', 'bakers-dozen', '..');
+				}
+			});
+		});
+		$(document).on('touchmove', function (evt) {
+			evt.preventDefault();
+		});
+	</script>
+</head>
+
+<body>
+	<div id="game"></div>
+
+
+</body>
+
+</html>

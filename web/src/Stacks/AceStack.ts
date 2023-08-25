@@ -1,0 +1,28 @@
+import { PlayingCard } from "../PlayingCard.js";
+import { Stack } from "../Stack.js";
+
+class AceStack extends Stack {
+
+	constructor(data: any) {
+		super(data);
+		this.maxdrag = -1;
+		this.foundation = true;
+	}
+
+	accept(cards: PlayingCard[]): boolean {
+		var top = this.top();
+		for (var i = 0; i < cards.length; i++) {
+			if (!cards[i].open) return false;
+			if (!top.length) {
+				if (cards[i].rank != 1) return false;
+			} else {
+				if (!top[0].open) return false;
+				if (cards[i].rank != top[0].rank + 1 || cards[i].suit != top[0].suit) return false;
+			}
+			top = [cards[i]];
+		}
+		return true;
+	}
+}
+
+export { AceStack };
