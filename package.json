@@ -1,9 +1,9 @@
 {
-  "dependencies": {},
   "devDependencies": {
+    "live-server": "^1.2.2",
     "typescript": "^5.1.6"
   },
   "scripts": {
-    "watch": "node_modules/typescript/bin/tsc -p . -w"
+    "dev": "cd web && ../node_modules/live-server/live-server.js & node_modules/typescript/bin/tsc -p . -w"
   }
 }
