@@ -1665,7 +1665,62 @@ define("Dialogs/AlertDialog", ["require", "exports", "Dialog"], function (requir
     }(Dialog_js_1.Dialog));
     exports.AlertDialog = AlertDialog;
 });
-define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialogs/AlertDialog"], function (require, exports, Rectangle_js_1, CardGame_js_1, AlertDialog_js_1) {
+define("Dialogs/PromptDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_2) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.PromptDialog = void 0;
+    var PromptDialog = /** @class */ (function (_super) {
+        __extends(PromptDialog, _super);
+        function PromptDialog(parent, message, value, then) {
+            var _this = this;
+            var zoom = parent.zoom;
+            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
+            var input = $(document.createElement('input')).attr('style', style + ' width:' + (zoom * 150) + 'px;').val(value);
+            var label = $(document.createElement('label')).html(message);
+            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
+            var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
+            var form = $(document.createElement('form')).append(label).append(input).append(ok).append(cancel);
+            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
+            _this = _super.call(this, parent, form, then) || this;
+            _this.input = input;
+            ok.on(click, _this.onOk.bind(_this, then));
+            cancel.on(click, _this.close.bind(_this, then, false));
+            form.on("submit", _this.onOk.bind(_this, then));
+            return _this;
+        }
+        PromptDialog.prototype.onOk = function (then) {
+            this.close(then, this.input.val());
+        };
+        return PromptDialog;
+    }(Dialog_js_2.Dialog));
+    exports.PromptDialog = PromptDialog;
+});
+define("Dialogs/ConfirmDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_3) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.ConfirmDialog = void 0;
+    var ConfirmDialog = /** @class */ (function (_super) {
+        __extends(ConfirmDialog, _super);
+        function ConfirmDialog(parent, message, then) {
+            var _this = this;
+            var zoom = parent.zoom;
+            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
+            var label = $(document.createElement('label')).html(message + ' &nbsp;');
+            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
+            var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
+            var form = $(document.createElement('form')).append(label).append(ok).append(cancel);
+            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
+            _this = _super.call(this, parent, form, then) || this;
+            ok.on(click, _this.close.bind(_this, then, true));
+            cancel.on(click, _this.close.bind(_this, then, false));
+            form.on("submit", _this.close.bind(_this, then, true));
+            return _this;
+        }
+        return ConfirmDialog;
+    }(Dialog_js_3.Dialog));
+    exports.ConfirmDialog = ConfirmDialog;
+});
+define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialogs/AlertDialog", "Dialogs/PromptDialog", "Dialogs/ConfirmDialog"], function (require, exports, Rectangle_js_1, CardGame_js_1, AlertDialog_js_1, PromptDialog_js_1, ConfirmDialog_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SolitairePlayer = void 0;
@@ -1676,14 +1731,15 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             this.measured = new Rectangle_js_1.Rectangle(0, 0, 0, 0);
             this.initialized = false;
             this.updating = false;
+            var _this = this;
             this.id = id;
             this.returnUrl = returnUrl;
             this.width = window.innerWidth;
             this.height = window.innerHeight;
             this.hashChange(game, '');
-            $(window).on('hashchange', this.hashChange.bind(this, game));
+            $(window).on('hashchange', function () { _this.hashChange(game, ''); });
             this.resizeTimer = 0;
-            $(window).on('resize', this.resizeGame.bind(this));
+            $(window).on('resize', function () { _this.resizeGame(); });
             this.move(false);
         }
         SolitairePlayer.prototype.hashChange = function (game, hash) {
@@ -1880,58 +1936,63 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
         };
         ;
         SolitairePlayer.prototype.doubleClickCard = function (e) {
-            if (parseInt($(e.currentTarget).attr('data-click')) == 1) {
-                var stack = $(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num');
+            var target = e.currentTarget;
+            if (parseInt($(target).attr('data-click') || '') == 1) {
+                var stack = $(target).parents('.stack').addBack('.stack').attr('data-num');
                 this.move({ action: 'doubleClick', stack: stack });
-                $(e.currentTarget).attr('data-click', 0);
+                $(target).attr('data-click', 0);
             }
             else {
-                $(e.currentTarget).attr('data-click', 1);
-                setTimeout(function () { $(e.currentTarget).attr('data-click', 0); }, 250);
+                $(target).attr('data-click', 1);
+                setTimeout(function () { $(target).attr('data-click', 0); }, 250);
             }
             return false;
         };
         ;
-        SolitairePlayer.prototype.chooseGameNumber = function (e) {
+        SolitairePlayer.prototype.chooseGameNumber = function () {
+            var _this = this;
             var gameState = this.cardGame.serialize();
-            new PromptDialog(this, gameState.title + ', game', gameState.number, function (number) {
+            new PromptDialog_js_1.PromptDialog(this, gameState.title + ', game', "" + gameState.number, function (number) {
                 if (number !== false) {
                     var str = gameState.type;
                     if (number.length && !isNaN(parseInt(number))) {
                         str += '_' + parseInt(number);
                     }
-                    this.cardGame = new CardGame_js_1.CardGame(str);
-                    this.move(false);
+                    _this.cardGame = new CardGame_js_1.CardGame(str);
+                    _this.move(false);
                 }
-            }.bind(this));
+            });
             return false;
         };
         ;
-        SolitairePlayer.prototype.restartGame = function (e) {
-            new ConfirmDialog(this, 'Are you sure you want to restart?', function (confirmed) {
+        SolitairePlayer.prototype.restartGame = function () {
+            var _this = this;
+            new ConfirmDialog_js_1.ConfirmDialog(this, 'Are you sure you want to restart?', function (confirmed) {
                 if (!confirmed)
                     return;
-                var gameState = this.cardGame.serialize();
-                this.cardGame = new CardGame_js_1.CardGame(gameState.type);
-                this.move(false);
-            }.bind(this));
+                var gameState = _this.cardGame.serialize();
+                _this.cardGame = new CardGame_js_1.CardGame(gameState.type);
+                _this.move(false);
+            });
             return false;
         };
         ;
-        SolitairePlayer.prototype.endGame = function (e) {
-            new ConfirmDialog(this, 'Are you sure you want to quit?', function (confirmed) {
+        SolitairePlayer.prototype.endGame = function () {
+            var _this = this;
+            new ConfirmDialog_js_1.ConfirmDialog(this, 'Are you sure you want to quit?', function (confirmed) {
                 if (!confirmed)
                     return;
-                document.location = this.returnUrl;
-            }.bind(this));
+                document.location = _this.returnUrl;
+            });
             return false;
         };
         SolitairePlayer.prototype.resizeGame = function () {
+            var _this = this;
             if (document.activeElement.type != 'text') {
                 clearTimeout(this.resizeTimer);
-                this.resizeTimer = setTimeout(function () {
-                    this.delayedResizeGame();
-                }.bind(this), 250);
+                _this.resizeTimer = setTimeout(function () {
+                    _this.delayedResizeGame();
+                }, 250);
             }
             else {
                 if (this.isFullScreen()) {
@@ -1979,13 +2040,14 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             return false;
         };
         SolitairePlayer.prototype.move = function (data) {
+            var _this = this;
             if (!data || this.cardGame.move(data)) {
                 this.updating = true;
                 var state = this.cardGame.save();
                 history.replaceState(null, '', '#' + state);
                 window.setTimeout(function () {
-                    this.updating = false;
-                }.bind(this), 0);
+                    _this.updating = false;
+                }, 0);
                 var gameState = this.cardGame.serialize();
                 this.zoom = 1;
                 this.offsetx = 0;
@@ -2010,10 +2072,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
                 $('.button.end').on(click, this.endGame.bind(this));
                 if (gameState.won) {
                     setTimeout(function () {
-                        new AlertDialog_js_1.AlertDialog(this, 'Congratulations, you\'ve won!', function () {
-                            this.cardGame = new CardGame_js_1.CardGame(gameState.type);
-                            this.move(false);
-                        }.bind(this));
+                        new AlertDialog_js_1.AlertDialog(_this, 'Congratulations, you\'ve won!', function () {
+                            _this.cardGame = new CardGame_js_1.CardGame(gameState.type);
+                            _this.move(false);
+                        });
                     }.bind(this), 0);
                 }
             }
@@ -2031,7 +2093,7 @@ define("Dialog", ["require", "exports"], function (require, exports) {
         function Dialog(parent, body, then) {
             var zoom = parent.zoom;
             this.element = $(document.createElement('div'));
-            if ($(parent.id + ' div.dialog').length)
+            if ($('#' + parent.id + ' div.dialog').length)
                 return;
             var style = 'position:absolute; width:100%; height:100%; background-color: rgba(0,0,0,0.7); z-index:100; ';
             style += 'color: #8b8; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px;';
@@ -2040,7 +2102,7 @@ define("Dialog", ["require", "exports"], function (require, exports) {
             body.on(click, function () { return false; });
             this.element.attr("class", "dialog").attr("style", style).append(body);
             this.element.on(click, this.close.bind(this, then, false));
-            $(parent.id + ' div:first').prepend(this.element);
+            $('#' + parent.id + ' div:first').prepend(this.element);
             var input = this.element.find("input:first");
             if (input.length)
                 input.focus();
@@ -2070,59 +2132,5 @@ define("index", ["require", "exports", "SolitairePlayer"], function (require, ex
     $(document).on('touchmove', function (evt) {
         evt.preventDefault();
     });
-});
-define("Dialogs/ConfirmDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_2) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.ConfirmDialog = void 0;
-    var ConfirmDialog = /** @class */ (function (_super) {
-        __extends(ConfirmDialog, _super);
-        function ConfirmDialog(parent, message, then) {
-            var _this = this;
-            var zoom = parent.zoom;
-            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
-            var label = $(document.createElement('label')).html(message + ' &nbsp;');
-            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
-            var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
-            var form = $(document.createElement('form')).append(label).append(_this.input).append(ok).append(cancel);
-            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-            ok.on(click, _this.close.bind(_this, then, true));
-            cancel.on(click, _this.close.bind(_this, then, false));
-            form.on("submit", _this.close.bind(_this, then, true));
-            _this = _super.call(this, parent, form, then) || this;
-            return _this;
-        }
-        return ConfirmDialog;
-    }(Dialog_js_2.Dialog));
-    exports.ConfirmDialog = ConfirmDialog;
-});
-define("Dialogs/PromptDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_3) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.PromptDialog = void 0;
-    var PromptDialog = /** @class */ (function (_super) {
-        __extends(PromptDialog, _super);
-        function PromptDialog(parent, message, then) {
-            var _this = this;
-            var zoom = parent.zoom;
-            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
-            _this.input = $(document.createElement('input')).attr('style', style + ' width:' + (zoom * 150) + 'px;').val(value);
-            var label = $(document.createElement('label')).html(message);
-            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
-            var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
-            var form = $(document.createElement('form')).append(label).append(_this.input).append(ok).append(cancel);
-            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-            ok.on(click, _this.onOk.bind(_this, then));
-            cancel.on(click, _this.close.bind(_this, then, false));
-            form.on("submit", _this.onOk.bind(_this, then));
-            _this = _super.call(this, parent, form, then) || this;
-            return _this;
-        }
-        PromptDialog.prototype.onOk = function (then) {
-            this.close(then, this.input.val());
-        };
-        return PromptDialog;
-    }(Dialog_js_3.Dialog));
-    exports.PromptDialog = PromptDialog;
 });
 //# sourceMappingURL=solitaire.js.map

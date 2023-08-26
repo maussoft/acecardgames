@@ -9,12 +9,12 @@ class ConfirmDialog extends Dialog {
         var label = $(document.createElement('label')).html(message + ' &nbsp;');
         var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
         var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
-        var form = $(document.createElement('form')).append(label).append(this.input).append(ok).append(cancel);
+        var form = $(document.createElement('form')).append(label).append(ok).append(cancel) as JQuery<HTMLElement>;
         var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
+        super(parent, form, then);
         ok.on(click, this.close.bind(this, then, true));
         cancel.on(click, this.close.bind(this, then, false));
         form.on("submit", this.close.bind(this, then, true));
-        super(parent, form, then);
     }
 
 }

@@ -10,6 +10,6 @@ $(function () {
         }
     });
 });
-$(document).on('touchmove', function (evt: UIEvent) {
+$(document).on('touchmove', function (evt) {
     evt.preventDefault();
 });

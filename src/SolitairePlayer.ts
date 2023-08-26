@@ -2,6 +2,8 @@ import { Rectangle } from "./Rectangle.js";
 import { PlayingCard } from "./PlayingCard.js";
 import { CardGame } from "./CardGame.js";
 import { AlertDialog } from "./Dialogs/AlertDialog.js";
+import { PromptDialog } from "./Dialogs/PromptDialog.js";
+import { ConfirmDialog } from "./Dialogs/ConfirmDialog.js";
 
 class SolitairePlayer {
 
@@ -18,14 +20,15 @@ class SolitairePlayer {
     cardGame: CardGame;
 
     constructor(id: string, game: string, returnUrl: string) {
+        var _this = this;
         this.id = id;
         this.returnUrl = returnUrl;
         this.width = window.innerWidth;
         this.height = window.innerHeight;
         this.hashChange(game, '');
-        $(window).on('hashchange', this.hashChange.bind(this, game));
+        $(window).on('hashchange', function () { _this.hashChange(game, ''); });
         this.resizeTimer = 0;
-        $(window).on('resize', this.resizeGame.bind(this));
+        $(window).on('resize', function () { _this.resizeGame(); });
         this.move(false);
     }
 
@@ -210,56 +213,61 @@ class SolitairePlayer {
     };
 
     doubleClickCard(e: UIEvent) {
-        if (parseInt($(e.currentTarget as any).attr('data-click') as string) == 1) {
-            var stack = $(e.currentTarget as any).parents('.stack').addBack('.stack').attr('data-num');
+        var target = e.currentTarget as EventTarget;
+        if (parseInt($(target).attr('data-click') || '') == 1) {
+            var stack = $(target).parents('.stack').addBack('.stack').attr('data-num');
             this.move({ action: 'doubleClick', stack: stack });
-            $(e.currentTarget).attr('data-click', 0);
+            $(target).attr('data-click', 0);
         } else {
-            $(e.currentTarget).attr('data-click', 1);
-            setTimeout(function () { $(e.currentTarget).attr('data-click', 0); }, 250);
+            $(target).attr('data-click', 1);
+            setTimeout(function () { $(target).attr('data-click', 0); }, 250);
         }
         return false;
     };
 
-    chooseGameNumber(e) {
+    chooseGameNumber() {
+        var _this = this;
         var gameState = this.cardGame.serialize();
-        new PromptDialog(this, gameState.title + ', game', gameState.number, function (number) {
+        new PromptDialog(this, gameState.title + ', game', "" + gameState.number, function (number: any | false) {
             if (number !== false) {
                 var str = gameState.type;
                 if (number.length && !isNaN(parseInt(number))) {
                     str += '_' + parseInt(number);
                 }
-                this.cardGame = new CardGame(str);
-                this.move(false);
+                _this.cardGame = new CardGame(str);
+                _this.move(false);
             }
-        }.bind(this));
+        });
         return false;
     };
 
-    restartGame(e) {
-        new ConfirmDialog(this, 'Are you sure you want to restart?', function (confirmed) {
+    restartGame() {
+        var _this = this;
+        new ConfirmDialog(this, 'Are you sure you want to restart?', function (confirmed: boolean) {
             if (!confirmed) return;
-            var gameState = this.cardGame.serialize();
-            this.cardGame = new CardGame(gameState.type);
-            this.move(false);
-        }.bind(this));
+            var gameState = _this.cardGame.serialize();
+            _this.cardGame = new CardGame(gameState.type);
+            _this.move(false);
+        });
         return false;
     };
 
-    endGame(e) {
-        new ConfirmDialog(this, 'Are you sure you want to quit?', function (confirmed) {
+    endGame() {
+        var _this = this;
+        new ConfirmDialog(this, 'Are you sure you want to quit?', function (confirmed: boolean) {
             if (!confirmed) return;
-            document.location = this.returnUrl;
-        }.bind(this));
+            document.location = _this.returnUrl;
+        });
         return false;
     }
 
     resizeGame() {
+        var _this = this;
         if (document.activeElement.type != 'text') {
             clearTimeout(this.resizeTimer);
-            this.resizeTimer = setTimeout(function () {
-                this.delayedResizeGame();
-            }.bind(this), 250);
+            _this.resizeTimer = setTimeout(function () {
+                _this.delayedResizeGame();
+            }, 250);
         } else {
             if (this.isFullScreen()) {
                 this.toggleFullScreen();
@@ -313,13 +321,14 @@ class SolitairePlayer {
     }
 
     move(data: any) {
+        var _this = this;
         if (!data || this.cardGame.move(data)) {
             this.updating = true;
             var state = this.cardGame.save();
             history.replaceState(null, '', '#' + state);
             window.setTimeout(function () {
-                this.updating = false;
-            }.bind(this), 0);
+                _this.updating = false;
+            }, 0);
             var gameState = this.cardGame.serialize();
             this.zoom = 1;
             this.offsetx = 0;
@@ -344,10 +353,10 @@ class SolitairePlayer {
             $('.button.end').on(click, this.endGame.bind(this));
             if (gameState.won) {
                 setTimeout(function () {
-                    new AlertDialog(this, 'Congratulations, you\'ve won!', function () {
-                        this.cardGame = new CardGame(gameState.type);
-                        this.move(false);
-                    }.bind(this));
+                    new AlertDialog(_this, 'Congratulations, you\'ve won!', function () {
+                        _this.cardGame = new CardGame(gameState.type);
+                        _this.move(false);
+                    });
                 }.bind(this), 0);
             }
         }
