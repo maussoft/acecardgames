@@ -4,6 +4,6 @@
     "typescript": "^5.1.6"
   },
   "scripts": {
-    "dev": "node_modules/live-server/live-server.js --mount=/src:../src web & node_modules/typescript/bin/tsc -w"
+    "dev": "node_modules/live-server/live-server.js --mount=/src:src web & node_modules/typescript/bin/tsc -w"
   }
 }
