@@ -25,10 +25,10 @@ class SolitairePlayer {
         this.returnUrl = returnUrl;
         this.width = window.innerWidth;
         this.height = window.innerHeight;
-        this.hashChange(game, '');
         $(window).on('hashchange', function () { _this.hashChange(game, ''); });
         this.resizeTimer = 0;
         $(window).on('resize', function () { _this.resizeGame(); });
+        this.cardGame = new CardGame(game);
         this.move(false);
     }
 
@@ -196,7 +196,7 @@ class SolitairePlayer {
         return bestTarget;
     }
 
-    dropCards(e, ui) {
+    dropCards(e: any, ui: any) {
         var amount = ui.draggable.find(".card").length + 1;
         var source = ui.draggable.parents('.stack').attr('data-num');
         var target = $(e.target).parents('.stack').addBack('.stack').attr('data-num');
@@ -206,13 +206,13 @@ class SolitairePlayer {
         }
     };
 
-    clickCard(e) {
+    clickCard(e: any) {
         var stack = $(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num');
         this.move({ action: 'click', stack: stack });
         return false;
     };
 
-    doubleClickCard(e: UIEvent) {
+    doubleClickCard(e: any) {
         var target = e.currentTarget as EventTarget;
         if (parseInt($(target).attr('data-click') || '') == 1) {
             var stack = $(target).parents('.stack').addBack('.stack').attr('data-num');
@@ -263,7 +263,7 @@ class SolitairePlayer {
 
     resizeGame() {
         var _this = this;
-        if (document.activeElement.type != 'text') {
+        if (!document.activeElement) {
             clearTimeout(this.resizeTimer);
             _this.resizeTimer = setTimeout(function () {
                 _this.delayedResizeGame();
@@ -276,13 +276,13 @@ class SolitairePlayer {
     }
 
     isFullScreen() {
-        var doc = window.document;
-        return doc.fullscreenElement || doc.mozFullScreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement;
+        return window.document.fullscreenElement;
     }
 
     hasFullScreen() {
         if (this.isFullScreen()) return true;
         if ($(window).height()! >= 500) return false;
+        if (!window.document.fullscreenElement) return false;
         var doc = window.document;
         var docEl = doc.documentElement;
         return docEl.requestFullscreen;
@@ -304,18 +304,18 @@ class SolitairePlayer {
         return false;
     }
 
-    delayedResizeGame(e) {
+    delayedResizeGame() {
         this.width = $(window).width()!
         this.height = $(window).height()!;
         this.move(false);
     }
 
-    showHelp(e) {
+    showHelp() {
         document.location = this.returnUrl;
         return false;
     }
 
-    undoMove(e) {
+    undoMove() {
         this.move({ action: 'undo' });
         return false;
     }
