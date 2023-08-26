@@ -19,8 +19,7 @@ class CardGame {
 	type: string;
 	number: number;
 
-	// use exclamation mark to override initialization in 'restart' function instead of constructor
-	moves!: SolitaireMove[];
+	moves: SolitaireMove[];
 	solitaire!: SolitaireGame;
 
 	constructor(str: string) {
@@ -32,13 +31,12 @@ class CardGame {
 		} else {
 			this.number = Math.floor(Math.random() * 1000000);
 		}
+		this.moves = [];
 		if (parts.length > 1) {
 			var moves = parts[1].split(',');
 			for (var i = 0; i < moves.length; i++) {
 				this.moves[i] = new SolitaireMove(moves[i]);
 			}
-		} else {
-			this.moves = [];
 		}
 		this.restart(this.moves);
 	}

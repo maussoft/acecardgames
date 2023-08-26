@@ -1,6 +1,7 @@
 import { Rectangle } from "./Rectangle.js";
 import { PlayingCard } from "./PlayingCard.js";
 import { CardGame } from "./CardGame.js";
+import { AlertDialog } from "./Dialogs/AlertDialog.js";
 
 class SolitairePlayer {
 
@@ -13,8 +14,8 @@ class SolitairePlayer {
     returnUrl: string;
     width: number;
     height: number;
-    resizeTimer: ReturnType<typeof setTimeout> = null;
-    cardGame: CardGame
+    resizeTimer: ReturnType<typeof setTimeout>;
+    cardGame: CardGame;
 
     constructor(id: string, game: string, returnUrl: string) {
         this.id = id;
@@ -22,13 +23,9 @@ class SolitairePlayer {
         this.width = window.innerWidth;
         this.height = window.innerHeight;
         this.hashChange(game, '');
-        window.addEventListener('hashchange', () => {
-            const { location: { hash } } = window;
-            this.hashChange(game, hash);
-        });
-        window.addEventListener('resize', () => {
-            this.resizeGame();
-        });
+        $(window).on('hashchange', this.hashChange.bind(this, game));
+        this.resizeTimer = 0;
+        $(window).on('resize', this.resizeGame.bind(this));
         this.move(false);
     }
 
@@ -172,22 +169,21 @@ class SolitairePlayer {
     };
 
     bestDropTarget(card: HTMLElement, source: number): any {
-        var left = card.offsetLeft;
-        var top = card.offsetTop;
-        var cards = document.querySelectorAll('.stack.empty,.card.open.top');
+        var left = $(card).offset()!.left;
+        var top = $(card).offset()!.top;
+        var cards = $('.stack.empty,.card.open.top');
         var bestTarget = -1;
         var bestDistance = -1;
         for (var i = 0; i < cards.length; i++) {
-            var c = cards[i] as HTMLElement;
-            var stack = c.closest('.stack') as HTMLElement;
-            var target = parseInt(stack.dataset.num as string);
+            var c = $(cards[i]);
+            var target = parseInt(c.parents('.stack').addBack('.stack').attr('data-num') as string);
             if (target == source) continue;
-            if (left < c.offsetLeft - c.offsetWidth) continue;
-            if (left > c.offsetLeft + c.offsetWidth) continue;
-            if (top < c.offsetTop - c.offsetHeight) continue;
-            if (top > c.offsetTop + c.offsetHeight) continue;
-            var dx = c.offsetLeft - card.offsetLeft;
-            var dy = c.offsetTop - card.offsetTop;
+            if (left < c.offset()!.left - c.width()!) continue;
+            if (left > c.offset()!.left + c.width()!) continue;
+            if (top < c.offset()!.top - c.height()!) continue;
+            if (top > c.offset()!.top + c.height()!) continue;
+            var dx = c.offset()!.left - $(card).offset()!.left;
+            var dy = c.offset()!.top - $(card).offset()!.top;
             var distance = Math.sqrt(dx * dx + dy * dy);
             if (bestDistance < 0 || distance < bestDistance) {
                 bestTarget = target;
@@ -213,9 +209,9 @@ class SolitairePlayer {
         return false;
     };
 
-    doubleClickCard(e) {
-        if ($(e.currentTarget).attr('data-click') == 1) {
-            var stack = $(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num');
+    doubleClickCard(e: UIEvent) {
+        if (parseInt($(e.currentTarget as any).attr('data-click') as string) == 1) {
+            var stack = $(e.currentTarget as any).parents('.stack').addBack('.stack').attr('data-num');
             this.move({ action: 'doubleClick', stack: stack });
             $(e.currentTarget).attr('data-click', 0);
         } else {
@@ -278,7 +274,7 @@ class SolitairePlayer {
 
     hasFullScreen() {
         if (this.isFullScreen()) return true;
-        if ($(window).height() >= 500) return false;
+        if ($(window).height()! >= 500) return false;
         var doc = window.document;
         var docEl = doc.documentElement;
         return docEl.requestFullscreen;
@@ -301,8 +297,8 @@ class SolitairePlayer {
     }
 
     delayedResizeGame(e) {
-        this.width = $(window).width()
-        this.height = $(window).height();
+        this.width = $(window).width()!
+        this.height = $(window).height()!;
         this.move(false);
     }
 

@@ -1541,14 +1541,12 @@ define("CardGame", ["require", "exports", "SolitaireMove", "Games/Klondike", "Ga
             else {
                 this.number = Math.floor(Math.random() * 1000000);
             }
+            this.moves = [];
             if (parts.length > 1) {
                 var moves = parts[1].split(',');
                 for (var i = 0; i < moves.length; i++) {
                     this.moves[i] = new SolitaireMove_js_1.SolitaireMove(moves[i]);
                 }
-            }
-            else {
-                this.moves = [];
             }
             this.restart(this.moves);
         }
@@ -1644,31 +1642,48 @@ define("Rectangle", ["require", "exports"], function (require, exports) {
     }());
     exports.Rectangle = Rectangle;
 });
-define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame"], function (require, exports, Rectangle_js_1, CardGame_js_1) {
+define("Dialogs/AlertDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.AlertDialog = void 0;
+    var AlertDialog = /** @class */ (function (_super) {
+        __extends(AlertDialog, _super);
+        function AlertDialog(parent, message, then) {
+            var _this = this;
+            var zoom = parent.zoom;
+            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
+            var label = $(document.createElement('label')).html(message + ' &nbsp;');
+            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
+            var form = $(document.createElement('form')).append(label).append(ok);
+            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
+            _this = _super.call(this, parent, form, then) || this;
+            ok.on(click, _this.close.bind(_this, then, true));
+            form.on("submit", _this.close.bind(_this, then, true));
+            return _this;
+        }
+        return AlertDialog;
+    }(Dialog_js_1.Dialog));
+    exports.AlertDialog = AlertDialog;
+});
+define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialogs/AlertDialog"], function (require, exports, Rectangle_js_1, CardGame_js_1, AlertDialog_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SolitairePlayer = void 0;
     var SolitairePlayer = /** @class */ (function () {
         function SolitairePlayer(id, game, returnUrl) {
-            var _this = this;
             this.zoom = 2;
             this.offsetx = 0;
             this.measured = new Rectangle_js_1.Rectangle(0, 0, 0, 0);
             this.initialized = false;
             this.updating = false;
-            this.resizeTimer = null;
             this.id = id;
             this.returnUrl = returnUrl;
             this.width = window.innerWidth;
             this.height = window.innerHeight;
             this.hashChange(game, '');
-            window.addEventListener('hashchange', function () {
-                var hash = window.location.hash;
-                _this.hashChange(game, hash);
-            });
-            window.addEventListener('resize', function () {
-                _this.resizeGame();
-            });
+            $(window).on('hashchange', this.hashChange.bind(this, game));
+            this.resizeTimer = 0;
+            $(window).on('resize', this.resizeGame.bind(this));
             this.move(false);
         }
         SolitairePlayer.prototype.hashChange = function (game, hash) {
@@ -1820,27 +1835,26 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame"], funct
         };
         ;
         SolitairePlayer.prototype.bestDropTarget = function (card, source) {
-            var left = card.offsetLeft;
-            var top = card.offsetTop;
-            var cards = document.querySelectorAll('.stack.empty,.card.open.top');
+            var left = $(card).offset().left;
+            var top = $(card).offset().top;
+            var cards = $('.stack.empty,.card.open.top');
             var bestTarget = -1;
             var bestDistance = -1;
             for (var i = 0; i < cards.length; i++) {
-                var c = cards[i];
-                var stack = c.closest('.stack');
-                var target = parseInt(stack.dataset.num);
+                var c = $(cards[i]);
+                var target = parseInt(c.parents('.stack').addBack('.stack').attr('data-num'));
                 if (target == source)
                     continue;
-                if (left < c.offsetLeft - c.offsetWidth)
+                if (left < c.offset().left - c.width())
                     continue;
-                if (left > c.offsetLeft + c.offsetWidth)
+                if (left > c.offset().left + c.width())
                     continue;
-                if (top < c.offsetTop - c.offsetHeight)
+                if (top < c.offset().top - c.height())
                     continue;
-                if (top > c.offsetTop + c.offsetHeight)
+                if (top > c.offset().top + c.height())
                     continue;
-                var dx = c.offsetLeft - card.offsetLeft;
-                var dy = c.offsetTop - card.offsetTop;
+                var dx = c.offset().left - $(card).offset().left;
+                var dy = c.offset().top - $(card).offset().top;
                 var distance = Math.sqrt(dx * dx + dy * dy);
                 if (bestDistance < 0 || distance < bestDistance) {
                     bestTarget = target;
@@ -1866,7 +1880,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame"], funct
         };
         ;
         SolitairePlayer.prototype.doubleClickCard = function (e) {
-            if ($(e.currentTarget).attr('data-click') == 1) {
+            if (parseInt($(e.currentTarget).attr('data-click')) == 1) {
                 var stack = $(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num');
                 this.move({ action: 'doubleClick', stack: stack });
                 $(e.currentTarget).attr('data-click', 0);
@@ -1996,7 +2010,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame"], funct
                 $('.button.end').on(click, this.endGame.bind(this));
                 if (gameState.won) {
                     setTimeout(function () {
-                        new AlertDialog(this, 'Congratulations, you\'ve won!', function () {
+                        new AlertDialog_js_1.AlertDialog(this, 'Congratulations, you\'ve won!', function () {
                             this.cardGame = new CardGame_js_1.CardGame(gameState.type);
                             this.move(false);
                         }.bind(this));
@@ -2015,23 +2029,20 @@ define("Dialog", ["require", "exports"], function (require, exports) {
     exports.Dialog = void 0;
     var Dialog = /** @class */ (function () {
         function Dialog(parent, body, then) {
-            var _this = this;
             var zoom = parent.zoom;
-            this.element = document.createElement('div');
-            if (!document.querySelector(parent.id + ' div.dialog'))
+            this.element = $(document.createElement('div'));
+            if ($(parent.id + ' div.dialog').length)
                 return;
             var style = 'position:absolute; width:100%; height:100%; background-color: rgba(0,0,0,0.7); z-index:100; ';
             style += 'color: #8b8; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px;';
-            body.setAttribute('style', 'margin: auto; padding: ' + (zoom * 24) + 'px ' + (zoom * 40) + 'px; width:' + (zoom * 800) + 'px; background: #060; color: #8b8;');
+            body.attr("style", 'margin: auto; padding: ' + (zoom * 24) + 'px ' + (zoom * 40) + 'px; width:' + (zoom * 800) + 'px; background: #060; color: #8b8;');
             var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-            body.addEventListener('click', function () { return false; });
-            this.element.setAttribute("class", "dialog");
-            this.element.setAttribute("style", style);
-            this.element.append(body);
-            this.element.addEventListener('click', function () { _this.close(then, false); });
-            document.querySelector(parent.id + ' div:first').prepend(this.element);
-            var input = this.element.querySelector("input:first");
-            if (input)
+            body.on(click, function () { return false; });
+            this.element.attr("class", "dialog").attr("style", style).append(body);
+            this.element.on(click, this.close.bind(this, then, false));
+            $(parent.id + ' div:first').prepend(this.element);
+            var input = this.element.find("input:first");
+            if (input.length)
                 input.focus();
         }
         Dialog.prototype.close = function (then, argument) {
@@ -2059,29 +2070,6 @@ define("index", ["require", "exports", "SolitairePlayer"], function (require, ex
     $(document).on('touchmove', function (evt) {
         evt.preventDefault();
     });
-});
-define("Dialogs/AlertDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_1) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.AlertDialog = void 0;
-    var AlertDialog = /** @class */ (function (_super) {
-        __extends(AlertDialog, _super);
-        function AlertDialog(parent, message, then) {
-            var _this = this;
-            var zoom = parent.zoom;
-            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
-            var label = $(document.createElement('label')).html(message + ' &nbsp;');
-            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
-            var form = $(document.createElement('form')).append(label).append(_this.input).append(ok);
-            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-            ok.on(click, _this.close.bind(_this, then, true));
-            form.on("submit", _this.close.bind(_this, then, true));
-            _this = _super.call(this, parent, form, then) || this;
-            return _this;
-        }
-        return AlertDialog;
-    }(Dialog_js_1.Dialog));
-    exports.AlertDialog = AlertDialog;
 });
 define("Dialogs/ConfirmDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_2) {
     "use strict";
