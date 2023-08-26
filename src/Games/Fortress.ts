@@ -5,7 +5,7 @@ class Fortress extends SolitaireGame {
 		super(data);
 	}
 
-	getStacksData = function () {
+	getStacksData(): object {
 		return [
 			{ x: 3, y: 0, type: 'ace' },
 			{ x: 4, y: 0, type: 'ace' },
@@ -24,7 +24,7 @@ class Fortress extends SolitaireGame {
 		];
 	};
 
-	onStartup = function () {
+	onStartup(): void {
 		var deck = this.indices['ace'][0];
 		var fortress = this.indices['fortress'];
 		this.createCards(deck);
@@ -37,7 +37,7 @@ class Fortress extends SolitaireGame {
 		}
 	};
 
-	onDoubleClick = function (stack: number) {
+	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

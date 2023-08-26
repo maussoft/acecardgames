@@ -1,9 +1,9 @@
 class SolitaireMove {
-    action: string;
-    stack: number;
-    source: number;
-    amount: number;
-    target: number;
+    action: string = 'move';
+    stack: number = 0;
+    source: number = 0;
+    amount: number = 0;
+    target: number = 0;
 
     constructor(str: string) {
         var s = '0123456789abcdefghijklmnopqrstuvwxyz';

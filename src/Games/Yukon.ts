@@ -6,7 +6,7 @@ class Yukon extends SolitaireGame {
 		super(data)
 	}
 
-	getStacksData() {
+	getStacksData(): object {
 		return [
 			{ x: 1.5, y: 0, type: 'ace' },
 			{ x: 2.5, y: 0, type: 'ace' },
@@ -22,7 +22,7 @@ class Yukon extends SolitaireGame {
 		];
 	};
 
-	onStartup() {
+	onStartup(): void {
 		var deck = this.indices['ace'][0];
 		var kings = this.indices['yukon-king'];
 		this.createCards(deck);
@@ -46,7 +46,7 @@ class Yukon extends SolitaireGame {
 		}
 	};
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

@@ -83,23 +83,24 @@ class SolitaireGame {
 		if (startup) this.onStartup();
 	}
 
-	getStacksData() {
+	getStacksData(): object {
+		// implement later
+		return {}
+	};
+
+	onStartup(): void {
 		// implement later
 	};
 
-	onStartup() {
+	onTurn(): void {
 		// implement later
 	};
 
-	onTurn() {
-		// implement later
-	};
-
-	onClick(stack: number) {
+	onClick(stack: number): boolean {
 		return this.stacks[stack].onClick();
 	};
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		// implement later
 		return false;
 	};

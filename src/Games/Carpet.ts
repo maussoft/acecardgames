@@ -5,7 +5,7 @@ class Carpet extends SolitaireGame {
 		super(data);
 	}
 
-	getStacksData() {
+	getStacksData(): object {
 		return [
 			{ x: 0, y: 1, type: 'deck' },
 			{ x: 0, y: 2, type: 'waste' },
@@ -36,7 +36,7 @@ class Carpet extends SolitaireGame {
 		];
 	};
 
-	onStartup() {
+	onStartup(): void {
 		var deck = this.indices['deck'][0];
 		var free = this.indices['free'];
 		this.createCards(deck);
@@ -48,7 +48,7 @@ class Carpet extends SolitaireGame {
 		}
 	};
 
-	onClick(stack: number) {
+	onClick(stack: number): boolean {
 		var deck = this.indices['deck'][0];
 		var waste = this.indices['waste'][0];
 		if (stack == deck) {
@@ -61,9 +61,10 @@ class Carpet extends SolitaireGame {
 		} else {
 			return this.stacks[stack].onClick();
 		}
+		return false;
 	};
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

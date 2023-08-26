@@ -5,7 +5,7 @@ class Golf extends SolitaireGame {
 		super(data);
 	}
 
-	getStacksData() {
+	getStacksData(): object {
 		return [
 			{ x: 2, y: 0, type: 'deck' },
 			{ x: 3, y: 0, type: 'golf-waste' },
@@ -18,7 +18,7 @@ class Golf extends SolitaireGame {
 		];
 	}
 
-	onStartup() {
+	onStartup(): void {
 		var deck = this.indices['deck'][0];
 		var golfs = this.indices['golf'];
 		this.createCards(deck);
@@ -30,7 +30,7 @@ class Golf extends SolitaireGame {
 		}
 	}
 
-	onClick(stack: number) {
+	onClick(stack: number): boolean {
 		var deck = this.indices['deck'][0];
 		var waste = this.indices['golf-waste'][0];
 		if (stack == deck) {
@@ -43,9 +43,10 @@ class Golf extends SolitaireGame {
 		} else {
 			return this.stacks[stack].onClick();
 		}
+		return false;
 	}
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		var target = this.indices['golf-waste'][0];
 		if (this.stacks[target].accept(this.stacks[stack].top())) {
 			this.stacks[target].push(this.stacks[stack].pop());

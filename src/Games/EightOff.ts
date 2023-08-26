@@ -30,7 +30,7 @@ class EightOff extends SolitaireGame {
 		];
 	}
 
-	onStartup() {
+	onStartup(): void {
 		var free = this.indices['free'];
 		var eight = this.indices['eight-off'];
 		var deck = this.indices['ace'][0];
@@ -48,7 +48,7 @@ class EightOff extends SolitaireGame {
 		}
 	}
 
-	onTurn() {
+	onTurn(): void {
 		var frees = this.indices['free'];
 		var eight = this.indices['eight-off'];
 		var freeStack = 0;
@@ -73,7 +73,7 @@ class EightOff extends SolitaireGame {
 		}
 	}
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

@@ -10,7 +10,7 @@ class SpiderFourSuits extends SolitaireGame {
 	suites = 4;
 	decks = 2;
 
-	getStacksData() {
+	getStacksData(): object {
 		return [
 			{ x: 0, y: 0, type: 'deck' },
 			{ x: 2, y: 0, type: 'spider-ace' },
@@ -34,7 +34,7 @@ class SpiderFourSuits extends SolitaireGame {
 		];
 	};
 
-	onStartup() {
+	onStartup(): void {
 		var deck = this.indices['deck'][0];
 		var spiders = this.indices['spider'];
 		this.createCards(deck);
@@ -50,7 +50,7 @@ class SpiderFourSuits extends SolitaireGame {
 		}
 	};
 
-	onTurn() {
+	onTurn(): void {
 		var spiders = this.indices['spider'];
 		for (var i = 0; i < spiders.length; i++) {
 			var stack = spiders[i];
@@ -69,7 +69,7 @@ class SpiderFourSuits extends SolitaireGame {
 		}
 	}
 
-	onClick(stack: number) {
+	onClick(stack: number): boolean {
 		var deck = this.indices['deck'][0];
 		var spiders = this.indices['spider'];
 		if (stack == deck) {
@@ -87,7 +87,7 @@ class SpiderFourSuits extends SolitaireGame {
 		}
 	};
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		return false;
 	};
 

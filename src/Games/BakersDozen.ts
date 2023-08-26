@@ -5,7 +5,7 @@ class BakersDozen extends SolitaireGame {
 		super(data);
 	}
 
-	getStacksData() {
+	getStacksData(): object {
 		return [
 			{ x: 0, y: 0, type: 'bakers-dozen' },
 			{ x: 1, y: 0, type: 'bakers-dozen' },
@@ -27,7 +27,7 @@ class BakersDozen extends SolitaireGame {
 		];
 	};
 
-	onStartup() {
+	onStartup(): void {
 		var deck = this.indices['ace'][0];
 		var dozen = this.indices['bakers-dozen'];
 		var aces = this.indices['ace'];
@@ -51,7 +51,7 @@ class BakersDozen extends SolitaireGame {
 		}
 	}
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

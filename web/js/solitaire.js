@@ -19,6 +19,11 @@ define("SolitaireMove", ["require", "exports"], function (require, exports) {
     exports.SolitaireMove = void 0;
     var SolitaireMove = /** @class */ (function () {
         function SolitaireMove(str) {
+            this.action = 'move';
+            this.stack = 0;
+            this.source = 0;
+            this.amount = 0;
+            this.target = 0;
             var s = '0123456789abcdefghijklmnopqrstuvwxyz';
             switch (str.charAt(0)) {
                 case 'c':
@@ -92,13 +97,13 @@ define("Stack", ["require", "exports", "PlayingCard"], function (require, export
             this.x = data.x;
             this.y = data.y;
             this.type = data.type;
-            this.openx = this.openx || 0;
-            this.openy = this.openy || -1;
-            this.closedx = this.closedx || 0;
-            this.closedy = this.closedy || -1;
-            this.maxdrag = this.maxdrag || 52;
-            this.maxaccept = this.maxaccept || 52;
-            this.foundation = this.foundation || false;
+            this.openx = 0;
+            this.openy = -1;
+            this.closedx = 0;
+            this.closedy = -1;
+            this.maxdrag = 52;
+            this.maxaccept = 52;
+            this.foundation = false;
             if (!data.hasOwnProperty('cards')) {
                 data.cards = [];
             }
@@ -621,6 +626,7 @@ define("SolitaireGame", ["require", "exports", "PlayingCard", "Stacks/DeckStack"
         }
         SolitaireGame.prototype.getStacksData = function () {
             // implement later
+            return {};
         };
         ;
         SolitaireGame.prototype.onStartup = function () {
@@ -1089,6 +1095,7 @@ define("Games/Carpet", ["require", "exports", "SolitaireGame"], function (requir
             else {
                 return this.stacks[stack].onClick();
             }
+            return false;
         };
         ;
         Carpet.prototype.onDoubleClick = function (stack) {
@@ -1166,6 +1173,7 @@ define("Games/PasSeul", ["require", "exports", "SolitaireGame"], function (requi
             else {
                 return this.stacks[stack].onClick();
             }
+            return false;
         };
         PasSeul.prototype.onDoubleClick = function (stack) {
             var aces = this.indices['ace'];
@@ -1229,6 +1237,7 @@ define("Games/Golf", ["require", "exports", "SolitaireGame"], function (require,
             else {
                 return this.stacks[stack].onClick();
             }
+            return false;
         };
         Golf.prototype.onDoubleClick = function (stack) {
             var target = this.indices['golf-waste'][0];
@@ -1349,50 +1358,51 @@ define("Games/Fortress", ["require", "exports", "SolitaireGame"], function (requ
     var Fortress = /** @class */ (function (_super) {
         __extends(Fortress, _super);
         function Fortress(data) {
-            var _this = _super.call(this, data) || this;
-            _this.getStacksData = function () {
-                return [
-                    { x: 3, y: 0, type: 'ace' },
-                    { x: 4, y: 0, type: 'ace' },
-                    { x: 5, y: 0, type: 'ace' },
-                    { x: 6, y: 0, type: 'ace' },
-                    { x: 0, y: 1, type: 'fortress' },
-                    { x: 1, y: 1, type: 'fortress' },
-                    { x: 2, y: 1, type: 'fortress' },
-                    { x: 3, y: 1, type: 'fortress' },
-                    { x: 4, y: 1, type: 'fortress' },
-                    { x: 5, y: 1, type: 'fortress' },
-                    { x: 6, y: 1, type: 'fortress' },
-                    { x: 7, y: 1, type: 'fortress' },
-                    { x: 8, y: 1, type: 'fortress' },
-                    { x: 9, y: 1, type: 'fortress' }
-                ];
-            };
-            _this.onStartup = function () {
-                var deck = this.indices['ace'][0];
-                var fortress = this.indices['fortress'];
-                this.createCards(deck);
-                this.stacks[deck].shuffle(this.number);
-                for (var i = 0; i < fortress.length * 5 + 2; i++) {
-                    var stack = fortress[i == 51 ? 9 : i % fortress.length];
-                    var card = this.stacks[deck].pop();
-                    card[0].open = true;
-                    this.stacks[stack].push(card);
-                }
-            };
-            _this.onDoubleClick = function (stack) {
-                var aces = this.indices['ace'];
-                for (var i = 0; i < aces.length; i++) {
-                    var target = aces[i];
-                    if (this.stacks[target].accept(this.stacks[stack].top())) {
-                        this.stacks[target].push(this.stacks[stack].pop());
-                        return true;
-                    }
-                }
-                return false;
-            };
-            return _this;
+            return _super.call(this, data) || this;
         }
+        Fortress.prototype.getStacksData = function () {
+            return [
+                { x: 3, y: 0, type: 'ace' },
+                { x: 4, y: 0, type: 'ace' },
+                { x: 5, y: 0, type: 'ace' },
+                { x: 6, y: 0, type: 'ace' },
+                { x: 0, y: 1, type: 'fortress' },
+                { x: 1, y: 1, type: 'fortress' },
+                { x: 2, y: 1, type: 'fortress' },
+                { x: 3, y: 1, type: 'fortress' },
+                { x: 4, y: 1, type: 'fortress' },
+                { x: 5, y: 1, type: 'fortress' },
+                { x: 6, y: 1, type: 'fortress' },
+                { x: 7, y: 1, type: 'fortress' },
+                { x: 8, y: 1, type: 'fortress' },
+                { x: 9, y: 1, type: 'fortress' }
+            ];
+        };
+        ;
+        Fortress.prototype.onStartup = function () {
+            var deck = this.indices['ace'][0];
+            var fortress = this.indices['fortress'];
+            this.createCards(deck);
+            this.stacks[deck].shuffle(this.number);
+            for (var i = 0; i < fortress.length * 5 + 2; i++) {
+                var stack = fortress[i == 51 ? 9 : i % fortress.length];
+                var card = this.stacks[deck].pop();
+                card[0].open = true;
+                this.stacks[stack].push(card);
+            }
+        };
+        ;
+        Fortress.prototype.onDoubleClick = function (stack) {
+            var aces = this.indices['ace'];
+            for (var i = 0; i < aces.length; i++) {
+                var target = aces[i];
+                if (this.stacks[target].accept(this.stacks[stack].top())) {
+                    this.stacks[target].push(this.stacks[stack].pop());
+                    return true;
+                }
+            }
+            return false;
+        };
         return Fortress;
     }(SolitaireGame_js_9.SolitaireGame));
     exports.Fortress = Fortress;
@@ -1736,10 +1746,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             this.returnUrl = returnUrl;
             this.width = window.innerWidth;
             this.height = window.innerHeight;
+            this.cardGame = new CardGame_js_1.CardGame(game);
             $(window).on('hashchange', function () { _this.hashChange(game, ''); });
             this.resizeTimer = 0;
             $(window).on('resize', function () { _this.resizeGame(); });
-            this.cardGame = new CardGame_js_1.CardGame(game);
             this.move(false);
         }
         SolitairePlayer.prototype.hashChange = function (game, hash) {
@@ -1988,7 +1998,8 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
         };
         SolitairePlayer.prototype.resizeGame = function () {
             var _this = this;
-            if (!document.activeElement) {
+            var e = document.activeElement;
+            if (e && e.nodeName.toLowerCase() != 'input') {
                 clearTimeout(this.resizeTimer);
                 _this.resizeTimer = setTimeout(function () {
                     _this.delayedResizeGame();

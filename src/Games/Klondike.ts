@@ -6,7 +6,7 @@ class Klondike extends SolitaireGame {
 		super(data)
 	}
 
-	getStacksData() {
+	getStacksData(): object {
 		return [
 			{ x: 0, y: 0, type: 'deck' },
 			{ x: 1, y: 0, type: 'waste' },
@@ -24,7 +24,7 @@ class Klondike extends SolitaireGame {
 		];
 	}
 
-	onStartup() {
+	onStartup(): void {
 		var deck = this.indices['deck'][0];
 		var waste = this.indices['waste'][0];
 		this.stacks[waste].openx = 27;
@@ -43,7 +43,7 @@ class Klondike extends SolitaireGame {
 		}
 	}
 
-	onClick(stack: number) {
+	onClick(stack: number): boolean {
 		var deck = this.indices['deck'][0];
 		var waste = this.indices['waste'][0];
 		if (stack == deck) {
@@ -68,7 +68,7 @@ class Klondike extends SolitaireGame {
 		}
 	}
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

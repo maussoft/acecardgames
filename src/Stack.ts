@@ -18,14 +18,14 @@ class Stack {
 		this.y = data.y;
 		this.type = data.type;
 
-		this.openx = this.openx || 0;
-		this.openy = this.openy || -1;
-		this.closedx = this.closedx || 0;
-		this.closedy = this.closedy || -1;
-		this.maxdrag = this.maxdrag || 52;
-		this.maxaccept = this.maxaccept || 52;
+		this.openx = 0;
+		this.openy = -1;
+		this.closedx = 0;
+		this.closedy = -1;
+		this.maxdrag = 52;
+		this.maxaccept = 52;
 
-		this.foundation = this.foundation || false;
+		this.foundation = false;
 
 		if (!data.hasOwnProperty('cards')) {
 			data.cards = [];

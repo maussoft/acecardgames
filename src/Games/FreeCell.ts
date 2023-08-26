@@ -5,7 +5,7 @@ class FreeCell extends SolitaireGame {
 		super(data);
 	}
 
-	getStacksData() {
+	getStacksData(): object {
 		return [
 			{ x: 0, y: 0, type: 'free' },
 			{ x: 1, y: 0, type: 'free' },
@@ -26,7 +26,7 @@ class FreeCell extends SolitaireGame {
 		];
 	};
 
-	onStartup() {
+	onStartup(): void {
 		var deck = this.indices['free'][0];
 		var kings = this.indices['free-king'];
 		this.createCards(deck);
@@ -40,7 +40,7 @@ class FreeCell extends SolitaireGame {
 		}
 	};
 
-	onTurn() {
+	onTurn(): void {
 		var frees = this.indices['free'];
 		var kings = this.indices['free-king'];
 		var freeStack = 0;
@@ -80,7 +80,7 @@ class FreeCell extends SolitaireGame {
 		}
 	}
 
-	onDoubleClick(stack: number) {
+	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

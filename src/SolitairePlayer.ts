@@ -25,10 +25,10 @@ class SolitairePlayer {
         this.returnUrl = returnUrl;
         this.width = window.innerWidth;
         this.height = window.innerHeight;
+        this.cardGame = new CardGame(game);
         $(window).on('hashchange', function () { _this.hashChange(game, ''); });
         this.resizeTimer = 0;
         $(window).on('resize', function () { _this.resizeGame(); });
-        this.cardGame = new CardGame(game);
         this.move(false);
     }
 
@@ -263,7 +263,8 @@ class SolitairePlayer {
 
     resizeGame() {
         var _this = this;
-        if (!document.activeElement) {
+        var e = document.activeElement;
+        if (e && e.nodeName.toLowerCase() != 'input') {
             clearTimeout(this.resizeTimer);
             _this.resizeTimer = setTimeout(function () {
                 _this.delayedResizeGame();
