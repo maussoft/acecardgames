@@ -1736,10 +1736,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             this.returnUrl = returnUrl;
             this.width = window.innerWidth;
             this.height = window.innerHeight;
-            this.hashChange(game, '');
             $(window).on('hashchange', function () { _this.hashChange(game, ''); });
             this.resizeTimer = 0;
             $(window).on('resize', function () { _this.resizeGame(); });
+            this.cardGame = new CardGame_js_1.CardGame(game);
             this.move(false);
         }
         SolitairePlayer.prototype.hashChange = function (game, hash) {
@@ -1988,7 +1988,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
         };
         SolitairePlayer.prototype.resizeGame = function () {
             var _this = this;
-            if (document.activeElement.type != 'text') {
+            if (!document.activeElement) {
                 clearTimeout(this.resizeTimer);
                 _this.resizeTimer = setTimeout(function () {
                     _this.delayedResizeGame();
@@ -2001,13 +2001,14 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             }
         };
         SolitairePlayer.prototype.isFullScreen = function () {
-            var doc = window.document;
-            return doc.fullscreenElement || doc.mozFullScreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement;
+            return window.document.fullscreenElement;
         };
         SolitairePlayer.prototype.hasFullScreen = function () {
             if (this.isFullScreen())
                 return true;
             if ($(window).height() >= 500)
+                return false;
+            if (!window.document.fullscreenElement)
                 return false;
             var doc = window.document;
             var docEl = doc.documentElement;
@@ -2026,16 +2027,16 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             }
             return false;
         };
-        SolitairePlayer.prototype.delayedResizeGame = function (e) {
+        SolitairePlayer.prototype.delayedResizeGame = function () {
             this.width = $(window).width();
             this.height = $(window).height();
             this.move(false);
         };
-        SolitairePlayer.prototype.showHelp = function (e) {
+        SolitairePlayer.prototype.showHelp = function () {
             document.location = this.returnUrl;
             return false;
         };
-        SolitairePlayer.prototype.undoMove = function (e) {
+        SolitairePlayer.prototype.undoMove = function () {
             this.move({ action: 'undo' });
             return false;
         };
@@ -2125,7 +2126,9 @@ define("index", ["require", "exports", "SolitairePlayer"], function (require, ex
             dataType: "text",
             success: function (response) {
                 $(document.body).prepend('<div style="display:none">' + response + '</div>');
-                new SolitairePlayer_js_1.SolitairePlayer('game', 'bakers-dozen', '..');
+                var game = $('#game').data("game");
+                var returnUrl = $('#game').data("return-url");
+                new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl);
             }
         });
     });
