@@ -1891,12 +1891,14 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
         ;
         SolitairePlayer.prototype.addGraphic = function (pos, name, classes, num) {
             var html = '';
-            html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;';
+            html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;width:150px;height:200px;';
+            html += 'background: url(\'img/cards.svg#' + name + '-view\');';
             html += 'position:absolute;" data-num="' + num + '" ';
             html += 'class="' + classes.join(' ') + '">';
-            html += '<svg role="img" viewBox="0,0,150,200" ';
+            /*html += '<svg role="img" viewBox="0,0,150,200" ';
             html += 'width="' + pos.w + '" height="' + pos.h + '">';
             html += '<use xlink:href="#' + name + '"/></svg>';
+            */
             return html;
         };
         ;
@@ -2132,16 +2134,19 @@ define("index", ["require", "exports", "SolitairePlayer"], function (require, ex
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     $(function () {
-        $.ajax({
-            url: "/img/cards.svg",
-            dataType: "text",
-            success: function (response) {
-                $(document.body).prepend('<div style="display:none">' + response + '</div>');
-                var game = $('#game').data("game");
-                var returnUrl = $('#game').data("return-url");
-                new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl);
-            }
-        });
+        //$.ajax({
+        //    url: "/img/cards.svg",
+        //    dataType: "text",
+        //    success: function (response: string) {
+        //        $(document.body).prepend('<div style="display:none">' + response + '</div>');
+        //        var game: string = $('#game').data("game");
+        //        var returnUrl: string = $('#game').data("return-url");
+        //        new SolitairePlayer('game', game, returnUrl);
+        //    }
+        //});
+        var game = $('#game').data("game");
+        var returnUrl = $('#game').data("return-url");
+        new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl);
     });
     $(document).on('touchmove', function (evt) {
         evt.preventDefault();

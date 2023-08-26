@@ -162,12 +162,14 @@ class SolitairePlayer {
 
     addGraphic(pos: Rectangle, name: string, classes: string[], num: number) {
         var html = '';
-        html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;';
+        html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;width:150px;height:200px;';
+        html += 'background: url(\'img/cards.svg#' + name + '-view\');';
         html += 'position:absolute;" data-num="' + num + '" ';
         html += 'class="' + classes.join(' ') + '">';
-        html += '<svg role="img" viewBox="0,0,150,200" ';
+        /*html += '<svg role="img" viewBox="0,0,150,200" ';
         html += 'width="' + pos.w + '" height="' + pos.h + '">';
         html += '<use xlink:href="#' + name + '"/></svg>';
+        */
         return html;
     };
 
