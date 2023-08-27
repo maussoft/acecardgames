@@ -3,12 +3,9 @@ import { SpiderStack } from "../Stacks/SpiderStack.js"
 
 class SpiderFourSuits extends SolitaireGame {
 
-	constructor(data: any) {
-		super(data)
+	constructor(data: any, suits = 4) {
+		super(data, 2, suits)
 	}
-
-	suites = 4;
-	decks = 2;
 
 	getStacksData(): object {
 		return [

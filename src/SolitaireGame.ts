@@ -21,16 +21,15 @@ class SolitaireGame {
 	type: string;
 	number: number;
 	title: string;
+	decks: number;
+	suites: number;
 
 	stacks: Stack[] = [];
 	indices: {
 		[type: string]: number[];
 	};
 
-	suites = 4;
-	decks = 1;
-
-	constructor(data: any) {
+	constructor(data: any, decks = 1, suites = 4) {
 		this.type = data.type;
 
 		this.number = data.number;
@@ -79,7 +78,8 @@ class SolitaireGame {
 				this.indices[stack.type].push(i);
 			}
 		}
-
+		this.decks = decks;
+		this.suites = suites;
 		if (startup) this.onStartup();
 	}
 

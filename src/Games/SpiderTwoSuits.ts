@@ -3,11 +3,9 @@ import { SpiderFourSuits } from "./SpiderFourSuits.js";
 class SpiderTwoSuits extends SpiderFourSuits {
 
 	constructor(data: any) {
-		super(data)
+		super(data, 2)
 	}
 
-	suites = 2;
-	decks = 2;
 }
 
 export { SpiderTwoSuits };

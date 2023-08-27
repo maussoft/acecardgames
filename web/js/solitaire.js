@@ -574,10 +574,10 @@ define("SolitaireGame", ["require", "exports", "PlayingCard", "Stacks/DeckStack"
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SolitaireGame = void 0;
     var SolitaireGame = /** @class */ (function () {
-        function SolitaireGame(data) {
+        function SolitaireGame(data, decks, suites) {
+            if (decks === void 0) { decks = 1; }
+            if (suites === void 0) { suites = 4; }
             this.stacks = [];
-            this.suites = 4;
-            this.decks = 1;
             this.type = data.type;
             this.number = data.number;
             var humanize = function (s) {
@@ -621,6 +621,8 @@ define("SolitaireGame", ["require", "exports", "PlayingCard", "Stacks/DeckStack"
                     this.indices[stack.type].push(i);
                 }
             }
+            this.decks = decks;
+            this.suites = suites;
             if (startup)
                 this.onStartup();
         }
@@ -1413,11 +1415,9 @@ define("Games/SpiderFourSuits", ["require", "exports", "SolitaireGame", "Stacks/
     exports.SpiderFourSuits = void 0;
     var SpiderFourSuits = /** @class */ (function (_super) {
         __extends(SpiderFourSuits, _super);
-        function SpiderFourSuits(data) {
-            var _this = _super.call(this, data) || this;
-            _this.suites = 4;
-            _this.decks = 2;
-            return _this;
+        function SpiderFourSuits(data, suits) {
+            if (suits === void 0) { suits = 4; }
+            return _super.call(this, data, 2, suits) || this;
         }
         SpiderFourSuits.prototype.getStacksData = function () {
             return [
@@ -1511,10 +1511,7 @@ define("Games/SpiderTwoSuits", ["require", "exports", "Games/SpiderFourSuits"], 
     var SpiderTwoSuits = /** @class */ (function (_super) {
         __extends(SpiderTwoSuits, _super);
         function SpiderTwoSuits(data) {
-            var _this = _super.call(this, data) || this;
-            _this.suites = 2;
-            _this.decks = 2;
-            return _this;
+            return _super.call(this, data, 2) || this;
         }
         return SpiderTwoSuits;
     }(SpiderFourSuits_js_1.SpiderFourSuits));
@@ -1527,10 +1524,7 @@ define("Games/SpiderOneSuit", ["require", "exports", "Games/SpiderFourSuits"], f
     var SpiderOneSuit = /** @class */ (function (_super) {
         __extends(SpiderOneSuit, _super);
         function SpiderOneSuit(data) {
-            var _this = _super.call(this, data) || this;
-            _this.suites = 1;
-            _this.decks = 2;
-            return _this;
+            return _super.call(this, data, 1) || this;
         }
         return SpiderOneSuit;
     }(SpiderFourSuits_js_2.SpiderFourSuits));
