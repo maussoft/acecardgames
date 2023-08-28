@@ -1698,7 +1698,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 var drag = i + stack.maxdrag >= stack.cards.length;
                 var top = i == stack.cards.length - 1;
                 html += this.drawCard(dx, dy, card, drag, top, i);
-                if (card.rank) {
+                if (card.open) {
                     dx = stack.openx;
                     dy = stack.openy;
                 }
@@ -1718,7 +1718,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var html = '';
             if (top)
                 classes.push('top');
-            if (card.rank) {
+            if (card.open) {
                 if (drag)
                     classes.push('drag');
                 classes.push('open');
@@ -1820,7 +1820,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         };
         SolitairePlayer.prototype.clickCard = function (e) {
             var stack = parseInt($(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num'));
-            if (this.cardGame.move(new SolitaireMove_js_1.SolitaireMove('move', stack))) {
+            if (this.cardGame.move(new SolitaireMove_js_1.SolitaireMove('click', stack))) {
                 this.redraw();
             }
             return false;

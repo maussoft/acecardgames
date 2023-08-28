@@ -3,13 +3,13 @@ import { Stack } from "../Stack.js";
 
 export class GolfWasteStack extends Stack {
 
-	constructor(x: number, y: number) {
+	public constructor(x: number, y: number) {
 		super(x, y, 'golf-waste');
 		this.maxdrag = 0;
 		this.foundation = true;
 	}
 
-	accept(cards: PlayingCard[]): boolean {
+	public accept(cards: PlayingCard[]): boolean {
 		var top = this.top();
 		if (top.length == 0) {
 			return false;

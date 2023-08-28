@@ -146,7 +146,7 @@ export class SolitairePlayer {
             var drag = i + stack.maxdrag >= stack.cards.length;
             var top = i == stack.cards.length - 1;
             html += this.drawCard(dx, dy, card, drag, top, i);
-            if (card.rank) {
+            if (card.open) {
                 dx = stack.openx;
                 dy = stack.openy;
             } else {
@@ -165,7 +165,7 @@ export class SolitairePlayer {
         var classes = ['card'];
         var html = '';
         if (top) classes.push('top');
-        if (card.rank) {
+        if (card.open) {
             if (drag) classes.push('drag');
             classes.push('open');
             html += this.addGraphic(this.getCardPosition(x, y), card.suit + '-' + card.rank, classes, num);
@@ -260,9 +260,9 @@ export class SolitairePlayer {
         }
     }
 
-    private clickCard(e: any) {
+    public clickCard(e: any) {
         var stack = parseInt($(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num') as string);
-        if (this.cardGame.move(new SolitaireMove('move', stack))) {
+        if (this.cardGame.move(new SolitaireMove('click', stack))) {
             this.redraw();
         }
         return false;

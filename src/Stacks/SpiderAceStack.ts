@@ -3,13 +3,13 @@ import { Stack } from "../Stack.js";
 
 export class SpiderAceStack extends Stack {
 
-	constructor(x: number, y: number) {
+	public constructor(x: number, y: number) {
 		super(x, y, 'spider-ace');
 		this.maxdrag = -1;
 		this.foundation = true;
 	}
 
-	accept(cards: PlayingCard[]): boolean {
+	public accept(cards: PlayingCard[]): boolean {
 		if (cards.length != 13) return false;
 		var top = this.top();
 		for (var i = 0; i < cards.length; i++) {

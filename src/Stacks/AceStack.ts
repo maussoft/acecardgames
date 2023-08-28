@@ -3,13 +3,13 @@ import { Stack } from "../Stack.js";
 
 export class AceStack extends Stack {
 
-	constructor(x: number, y: number) {
+	public constructor(x: number, y: number) {
 		super(x, y, 'ace');
 		this.maxdrag = -1;
 		this.foundation = true;
 	}
 
-	accept(cards: PlayingCard[]): boolean {
+	public accept(cards: PlayingCard[]): boolean {
 		var top = this.top();
 		for (var i = 0; i < cards.length; i++) {
 			if (!cards[i].open) return false;

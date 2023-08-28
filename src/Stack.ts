@@ -44,7 +44,7 @@ export class Stack {
 		return this.cards.length;
 	}
 
-	accept(cards: PlayingCard[]): boolean {
+	public accept(cards: PlayingCard[]): boolean {
 		return false;
 	}
 
