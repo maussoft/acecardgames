@@ -1,7 +1,7 @@
 import { PlayingCard } from "../PlayingCard.js";
 import { Stack } from "../Stack.js";
 
-class FortressStack extends Stack {
+export class FortressStack extends Stack {
 
 	constructor(x: number, y: number) {
 		super(x, y, 'fortress');
@@ -25,4 +25,3 @@ class FortressStack extends Stack {
 	}
 }
 
-export { FortressStack };

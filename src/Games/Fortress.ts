@@ -3,7 +3,7 @@ import { AceStack } from "../Stacks/AceStack.js";
 import { FortressStack } from "../Stacks/FortressStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
-class Fortress extends SolitaireGame {
+export class Fortress extends SolitaireGame {
 
 	protected getStackLayout(): Stack[] {
 		return [
@@ -51,4 +51,3 @@ class Fortress extends SolitaireGame {
 
 }
 
-export { Fortress };

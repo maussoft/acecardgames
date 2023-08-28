@@ -5,7 +5,7 @@ import { FreeStack } from "../Stacks/FreeStack.js";
 import { WasteStack } from "../Stacks/WasteStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
-class Carpet extends SolitaireGame {
+export class Carpet extends SolitaireGame {
 
 	protected getStackLayout(): Stack[] {
 		return [
@@ -88,4 +88,3 @@ class Carpet extends SolitaireGame {
 
 }
 
-export { Carpet };

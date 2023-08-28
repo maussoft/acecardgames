@@ -1,7 +1,7 @@
 import { Dialog } from "../Dialog.js";
 import { SolitairePlayer } from "../SolitairePlayer.js";
 
-class PromptDialog extends Dialog {
+export class PromptDialog extends Dialog {
 
     input: JQuery<HTMLInputElement>;
 
@@ -27,4 +27,3 @@ class PromptDialog extends Dialog {
 
 }
 
-export { PromptDialog };

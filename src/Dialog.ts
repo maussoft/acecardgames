@@ -1,6 +1,6 @@
 import { SolitairePlayer } from "./SolitairePlayer.js";
 
-abstract class Dialog {
+abstract export class Dialog {
 
     protected element: JQuery<HTMLElement>;
 
@@ -27,4 +27,3 @@ abstract class Dialog {
     }
 }
 
-export { Dialog };

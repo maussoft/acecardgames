@@ -5,7 +5,7 @@ import { KingStack } from "../Stacks/KingStack.js";
 import { WasteStack } from "../Stacks/WasteStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
-class Klondike extends SolitaireGame {
+export class Klondike extends SolitaireGame {
 
 	protected getStackLayout(): Stack[] {
 		return [
@@ -83,4 +83,3 @@ class Klondike extends SolitaireGame {
 
 }
 
-export { Klondike };

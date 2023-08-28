@@ -1,7 +1,7 @@
 import { PlayingCard } from "../PlayingCard.js";
 import { Stack } from "../Stack.js";
 
-class SpiderAceStack extends Stack {
+export class SpiderAceStack extends Stack {
 
 	constructor(x: number, y: number) {
 		super(x, y, 'spider-ace');
@@ -26,4 +26,3 @@ class SpiderAceStack extends Stack {
 	}
 }
 
-export { SpiderAceStack };

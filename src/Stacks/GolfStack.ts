@@ -1,6 +1,6 @@
 import { Stack } from "../Stack.js";
 
-class GolfStack extends Stack {
+export class GolfStack extends Stack {
 
 	constructor(x: number, y: number) {
 		super(x, y, 'golf');
@@ -9,4 +9,3 @@ class GolfStack extends Stack {
 	}
 }
 
-export { GolfStack };

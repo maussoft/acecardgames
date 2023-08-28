@@ -1,7 +1,7 @@
 import { SolitaireMove } from "../SolitaireMove.js";
 import { SpiderFourSuits } from "./SpiderFourSuits.js";
 
-class SpiderOneSuit extends SpiderFourSuits {
+export class SpiderOneSuit extends SpiderFourSuits {
 
 	public constructor(type: string, number: number, moves: SolitaireMove[]) {
 		super(type, number, moves);
@@ -11,4 +11,3 @@ class SpiderOneSuit extends SpiderFourSuits {
 
 }
 
-export { SpiderOneSuit };

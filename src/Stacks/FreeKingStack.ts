@@ -1,7 +1,7 @@
 import { PlayingCard } from "../PlayingCard.js";
 import { Stack } from "../Stack.js";
 
-class FreeKingStack extends Stack {
+export class FreeKingStack extends Stack {
 
 	constructor(x: number, y: number) {
 		super(x, y, 'free-king');
@@ -24,4 +24,3 @@ class FreeKingStack extends Stack {
 	}
 }
 
-export { FreeKingStack };

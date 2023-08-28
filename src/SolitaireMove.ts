@@ -1,4 +1,4 @@
-class SolitaireMove {
+export class SolitaireMove {
 
     public action: string;
     public stack: number;
@@ -31,4 +31,3 @@ class SolitaireMove {
     }
 }
 
-export { SolitaireMove };

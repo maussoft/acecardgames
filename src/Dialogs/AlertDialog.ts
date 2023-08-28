@@ -1,7 +1,7 @@
 import { Dialog } from "../Dialog.js";
 import { SolitairePlayer } from "../SolitairePlayer.js";
 
-class AlertDialog extends Dialog {
+export class AlertDialog extends Dialog {
 
 	public constructor(parent: SolitairePlayer, message: string, then: Function) {
 		var zoom = parent.zoom;
@@ -17,4 +17,3 @@ class AlertDialog extends Dialog {
 
 }
 
-export { AlertDialog };

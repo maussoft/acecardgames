@@ -1,6 +1,6 @@
 import { PlayingCard } from "./PlayingCard.js";
 
-class Stack {
+export class Stack {
 
 	x: number;
 	y: number;
@@ -81,4 +81,3 @@ class Stack {
 
 }
 
-export { Stack };

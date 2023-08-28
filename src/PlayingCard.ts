@@ -1,4 +1,4 @@
-class PlayingCard {
+export class PlayingCard {
 
 	public color: string;
 	public suit: string;
@@ -22,4 +22,3 @@ class PlayingCard {
 
 }
 
-export { PlayingCard };

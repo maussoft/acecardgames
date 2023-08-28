@@ -19,7 +19,7 @@ import { SpiderFourSuits } from "./Games/SpiderFourSuits.js";
 import { SpiderTwoSuits } from "./Games/SpiderTwoSuits.js";
 import { SpiderOneSuit } from "./Games/SpiderOneSuit.js";
 
-class SolitairePlayer {
+export class SolitairePlayer {
 
     public id: string;
     public zoom = 2;
@@ -411,4 +411,3 @@ class SolitairePlayer {
     }
 }
 
-export { SolitairePlayer };

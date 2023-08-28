@@ -5,7 +5,7 @@ import { SpiderStack } from "../Stacks/SpiderStack.js"
 import { SolitaireMove } from "../SolitaireMove.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
-class SpiderFourSuits extends SolitaireGame {
+export class SpiderFourSuits extends SolitaireGame {
 
 	public constructor(type: string, number: number, moves: SolitaireMove[]) {
 		super(type, number, moves);
@@ -96,4 +96,3 @@ class SpiderFourSuits extends SolitaireGame {
 
 }
 
-export { SpiderFourSuits };

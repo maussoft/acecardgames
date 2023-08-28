@@ -3,7 +3,7 @@ import { EightOffStack } from "../Stacks/EightOffStack.js";
 import { FreeStack } from "../Stacks/FreeStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
-class EightOff extends SolitaireGame {
+export class EightOff extends SolitaireGame {
 
 	protected getStackLayout = function () {
 		return [
@@ -95,4 +95,3 @@ class EightOff extends SolitaireGame {
 
 }
 
-export { EightOff };

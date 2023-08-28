@@ -2,7 +2,7 @@ import { Stack } from "./Stack.js";
 import { PlayingCard } from "./PlayingCard.js";
 import { SolitaireMove } from "./SolitaireMove.js";
 
-abstract class SolitaireGame {
+export abstract class SolitaireGame {
 
 	public type: string;
 	public number: number;
@@ -135,4 +135,3 @@ abstract class SolitaireGame {
 
 }
 
-export { SolitaireGame };

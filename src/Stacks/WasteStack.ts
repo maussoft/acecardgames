@@ -1,6 +1,6 @@
 import { Stack } from "../Stack.js";
 
-class WasteStack extends Stack {
+export class WasteStack extends Stack {
 
 	constructor(x: number, y: number) {
 		super(x, y, 'waste');
@@ -9,4 +9,3 @@ class WasteStack extends Stack {
 
 }
 
-export { WasteStack };

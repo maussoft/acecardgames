@@ -1,4 +1,4 @@
-class Rectangle {
+export class Rectangle {
 
     public x: number;
     public y: number;
@@ -13,4 +13,3 @@ class Rectangle {
     }
 }
 
-export { Rectangle };
