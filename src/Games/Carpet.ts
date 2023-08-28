@@ -1,40 +1,42 @@
+import { Stack } from "../Stack.js";
+import { AceStack } from "../Stacks/AceStack.js";
+import { DeckStack } from "../Stacks/DeckStack.js";
+import { FreeStack } from "../Stacks/FreeStack.js";
+import { WasteStack } from "../Stacks/WasteStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 class Carpet extends SolitaireGame {
-	constructor(data: any) {
-		super(data);
-	}
 
-	getStacksData(): object {
+	protected getStackLayout(): Stack[] {
 		return [
-			{ x: 0, y: 1, type: 'deck' },
-			{ x: 0, y: 2, type: 'waste' },
-			{ x: 1.5, y: 0, type: 'free' },
-			{ x: 2.5, y: 0, type: 'free' },
-			{ x: 3.5, y: 0, type: 'free' },
-			{ x: 4.5, y: 0, type: 'free' },
-			{ x: 5.5, y: 0, type: 'free' },
-			{ x: 1.5, y: 1, type: 'free' },
-			{ x: 2.5, y: 1, type: 'free' },
-			{ x: 3.5, y: 1, type: 'free' },
-			{ x: 4.5, y: 1, type: 'free' },
-			{ x: 5.5, y: 1, type: 'free' },
-			{ x: 1.5, y: 2, type: 'free' },
-			{ x: 2.5, y: 2, type: 'free' },
-			{ x: 3.5, y: 2, type: 'free' },
-			{ x: 4.5, y: 2, type: 'free' },
-			{ x: 5.5, y: 2, type: 'free' },
-			{ x: 1.5, y: 3, type: 'free' },
-			{ x: 2.5, y: 3, type: 'free' },
-			{ x: 3.5, y: 3, type: 'free' },
-			{ x: 4.5, y: 3, type: 'free' },
-			{ x: 5.5, y: 3, type: 'free' },
-			{ x: 7, y: 0, type: 'ace' },
-			{ x: 7, y: 1, type: 'ace' },
-			{ x: 7, y: 2, type: 'ace' },
-			{ x: 7, y: 3, type: 'ace' }
+			new DeckStack(0, 1),
+			new WasteStack(0, 2),
+			new FreeStack(1.5, 0),
+			new FreeStack(2.5, 0),
+			new FreeStack(3.5, 0),
+			new FreeStack(4.5, 0),
+			new FreeStack(5.5, 0),
+			new FreeStack(1.5, 1),
+			new FreeStack(2.5, 1),
+			new FreeStack(3.5, 1),
+			new FreeStack(4.5, 1),
+			new FreeStack(5.5, 1),
+			new FreeStack(1.5, 2),
+			new FreeStack(2.5, 2),
+			new FreeStack(3.5, 2),
+			new FreeStack(4.5, 2),
+			new FreeStack(5.5, 2),
+			new FreeStack(1.5, 3),
+			new FreeStack(2.5, 3),
+			new FreeStack(3.5, 3),
+			new FreeStack(4.5, 3),
+			new FreeStack(5.5, 3),
+			new AceStack(7, 0),
+			new AceStack(7, 1),
+			new AceStack(7, 2),
+			new AceStack(7, 3),
 		];
-	};
+	}
 
 	onStartup(): void {
 		var deck = this.indices['deck'][0];
@@ -46,7 +48,7 @@ class Carpet extends SolitaireGame {
 			this.stacks[stack].push(this.stacks[deck].pop());
 			this.stacks[stack].onClick();
 		}
-	};
+	}
 
 	onClick(stack: number): boolean {
 		var deck = this.indices['deck'][0];
@@ -62,7 +64,7 @@ class Carpet extends SolitaireGame {
 			return this.stacks[stack].onClick();
 		}
 		return false;
-	};
+	}
 
 	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];

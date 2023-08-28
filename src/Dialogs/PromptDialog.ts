@@ -5,7 +5,7 @@ class PromptDialog extends Dialog {
 
     input: JQuery<HTMLInputElement>;
 
-    constructor(parent: SolitairePlayer, message: string, value: string, then: Function) {
+    public constructor(parent: SolitairePlayer, message: string, value: string, then: Function) {
         var zoom = parent.zoom;
         var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
         var input = $(document.createElement('input')).attr('style', style + ' width:' + (zoom * 150) + 'px;').val(value);
@@ -17,11 +17,11 @@ class PromptDialog extends Dialog {
         super(parent, form, then);
         this.input = input;
         ok.on(click, this.onOk.bind(this, then));
-        cancel.on(click, this.close.bind(this, then, false));
+        cancel.on(click, this.close.bind(this, then, ''));
         form.on("submit", this.onOk.bind(this, then));
     }
 
-    onOk(then: Function) {
+    private onOk(then: Function) {
         this.close(then, this.input.val());
     }
 

@@ -1,25 +1,26 @@
+import { Stack } from "../Stack.js";
+import { AceStack } from "../Stacks/AceStack.js";
+import { DeckStack } from "../Stacks/DeckStack.js";
+import { FreeKingStack } from "../Stacks/FreeKingStack.js";
+import { WasteStack } from "../Stacks/WasteStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 class PasSeul extends SolitaireGame {
 
-	constructor(data: any) {
-		super(data)
-	}
-
-	getStacksData(): object {
+	protected getStackLayout(): Stack[] {
 		return [
-			{ x: 0, y: 0, type: 'deck' },
-			{ x: 1, y: 0, type: 'waste' },
-			{ x: 3, y: 0, type: 'ace' },
-			{ x: 4, y: 0, type: 'ace' },
-			{ x: 5, y: 0, type: 'ace' },
-			{ x: 6, y: 0, type: 'ace' },
-			{ x: 0.5, y: 1, type: 'free-king' },
-			{ x: 1.5, y: 1, type: 'free-king' },
-			{ x: 2.5, y: 1, type: 'free-king' },
-			{ x: 3.5, y: 1, type: 'free-king' },
-			{ x: 4.5, y: 1, type: 'free-king' },
-			{ x: 5.5, y: 1, type: 'free-king' }
+			new DeckStack(0, 0),
+			new WasteStack(1, 0),
+			new AceStack(3, 0),
+			new AceStack(4, 0),
+			new AceStack(5, 0),
+			new AceStack(6, 0),
+			new FreeKingStack(0.5, 1),
+			new FreeKingStack(1.5, 1),
+			new FreeKingStack(2.5, 1),
+			new FreeKingStack(3.5, 1),
+			new FreeKingStack(4.5, 1),
+			new FreeKingStack(5.5, 1),
 		];
 	}
 
@@ -63,7 +64,7 @@ class PasSeul extends SolitaireGame {
 			}
 		}
 		return false;
-	};
+	}
 
 }
 

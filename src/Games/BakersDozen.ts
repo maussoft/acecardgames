@@ -1,31 +1,31 @@
+import { Stack } from "../Stack.js";
+import { AceStack } from "../Stacks/AceStack.js";
+import { BakersDozenStack } from "../Stacks/BakersDozenStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 class BakersDozen extends SolitaireGame {
-	constructor(data: any) {
-		super(data);
-	}
 
-	getStacksData(): object {
+	protected getStackLayout(): Stack[] {
 		return [
-			{ x: 0, y: 0, type: 'bakers-dozen' },
-			{ x: 1, y: 0, type: 'bakers-dozen' },
-			{ x: 2, y: 0, type: 'bakers-dozen' },
-			{ x: 3, y: 0, type: 'bakers-dozen' },
-			{ x: 4, y: 0, type: 'bakers-dozen' },
-			{ x: 5, y: 0, type: 'bakers-dozen' },
-			{ x: 6, y: 0, type: 'bakers-dozen' },
-			{ x: 7, y: 0, type: 'ace' },
-			{ x: 7, y: 1, type: 'ace' },
-			{ x: 0, y: 2, type: 'bakers-dozen' },
-			{ x: 1, y: 2, type: 'bakers-dozen' },
-			{ x: 2, y: 2, type: 'bakers-dozen' },
-			{ x: 3, y: 2, type: 'bakers-dozen' },
-			{ x: 4, y: 2, type: 'bakers-dozen' },
-			{ x: 5, y: 2, type: 'bakers-dozen' },
-			{ x: 7, y: 2, type: 'ace' },
-			{ x: 7, y: 3, type: 'ace' }
+			new BakersDozenStack(0, 0),
+			new BakersDozenStack(1, 0),
+			new BakersDozenStack(2, 0),
+			new BakersDozenStack(3, 0),
+			new BakersDozenStack(4, 0),
+			new BakersDozenStack(5, 0),
+			new BakersDozenStack(6, 0),
+			new AceStack(7, 0),
+			new AceStack(7, 1),
+			new BakersDozenStack(0, 2),
+			new BakersDozenStack(1, 2),
+			new BakersDozenStack(2, 2),
+			new BakersDozenStack(3, 2),
+			new BakersDozenStack(4, 2),
+			new BakersDozenStack(5, 2),
+			new AceStack(7, 2),
+			new AceStack(7, 3),
 		];
-	};
+	}
 
 	onStartup(): void {
 		var deck = this.indices['ace'][0];

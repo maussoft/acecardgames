@@ -1,9 +1,9 @@
 import { PlayingCard } from "./PlayingCard.js";
 
 class Stack {
+
 	x: number;
 	y: number;
-	type: string;
 	openx: number;
 	openy: number;
 	closedx: number;
@@ -12,11 +12,11 @@ class Stack {
 	maxaccept: number;
 	foundation: boolean;
 	cards: PlayingCard[];
+	type: string;
 
-	constructor(data: any) {
-		this.x = data.x;
-		this.y = data.y;
-		this.type = data.type;
+	constructor(x: number, y: number, type: string) {
+		this.x = x;
+		this.y = y;
 
 		this.openx = 0;
 		this.openy = -1;
@@ -27,14 +27,8 @@ class Stack {
 
 		this.foundation = false;
 
-		if (!data.hasOwnProperty('cards')) {
-			data.cards = [];
-		}
-
 		this.cards = [];
-		for (var i = 0; i < data.cards.length; i++) {
-			this.cards[i] = new PlayingCard(data.cards[i]);
-		}
+		this.type = type;
 	}
 
 	onClick() {
@@ -60,19 +54,17 @@ class Stack {
 		}
 	}
 
-	pop(amount?: number): PlayingCard[] {
-		if (!amount) amount = 1;
+	pop(amount: number = 1): PlayingCard[] {
 		if (this.cards.length < amount) amount = this.cards.length;
 		return this.cards.splice(this.cards.length - amount, amount);
 	}
 
-	top(amount?: number) {
-		if (!amount) amount = 1;
+	top(amount: number = 1) {
 		if (this.cards.length < amount) amount = this.cards.length;
 		return this.cards.slice(this.cards.length - amount, this.cards.length);
 	}
 
-	shuffle(seed: number) {
+	shuffle(seed: number): void {
 		// magic constants
 		var rand = function (max: number) {
 			seed = (seed * 214013 + 2531011) & 0x7fffffff;
@@ -87,24 +79,6 @@ class Stack {
 		}
 	}
 
-	serialize(display: boolean): object {
-		var cards: object[] = [];
-		for (var i = 0; i < this.cards.length; i++) {
-			cards[i] = this.cards[i].serialize(display);
-		}
-
-		return {
-			x: this.x,
-			y: this.y,
-			type: this.type,
-			cards: cards,
-			openx: this.openx,
-			openy: this.openy,
-			closedx: this.closedx,
-			closedy: this.closedy,
-			maxdrag: this.maxdrag
-		}
-	}
 }
 
 export { Stack };

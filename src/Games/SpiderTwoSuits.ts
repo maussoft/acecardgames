@@ -1,9 +1,12 @@
+import { SolitaireMove } from "../SolitaireMove.js";
 import { SpiderFourSuits } from "./SpiderFourSuits.js";
 
 class SpiderTwoSuits extends SpiderFourSuits {
 
-	constructor(data: any) {
-		super(data, 2)
+	public constructor(type: string, number: number, moves: SolitaireMove[]) {
+		super(type, number, moves);
+		this.decks = 2;
+		this.suites = 1;
 	}
 
 }

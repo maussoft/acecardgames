@@ -1,26 +1,25 @@
+import { Stack } from "../Stack.js";
+import { AceStack } from "../Stacks/AceStack.js";
+import { YukonKingStack } from "../Stacks/YukonKingStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 class Yukon extends SolitaireGame {
 
-	constructor(data: any) {
-		super(data)
-	}
-
-	getStacksData(): object {
+	protected getStackLayout(): Stack[] {
 		return [
-			{ x: 1.5, y: 0, type: 'ace' },
-			{ x: 2.5, y: 0, type: 'ace' },
-			{ x: 3.5, y: 0, type: 'ace' },
-			{ x: 4.5, y: 0, type: 'ace' },
-			{ x: 0, y: 1, type: 'yukon-king' },
-			{ x: 1, y: 1, type: 'yukon-king' },
-			{ x: 2, y: 1, type: 'yukon-king' },
-			{ x: 3, y: 1, type: 'yukon-king' },
-			{ x: 4, y: 1, type: 'yukon-king' },
-			{ x: 5, y: 1, type: 'yukon-king' },
-			{ x: 6, y: 1, type: 'yukon-king' }
+			new AceStack(1.5, 0),
+			new AceStack(2.5, 0),
+			new AceStack(3.5, 0),
+			new AceStack(4.5, 0),
+			new YukonKingStack(0, 1),
+			new YukonKingStack(1, 1),
+			new YukonKingStack(2, 1),
+			new YukonKingStack(3, 1),
+			new YukonKingStack(4, 1),
+			new YukonKingStack(5, 1),
+			new YukonKingStack(6, 1),
 		];
-	};
+	}
 
 	onStartup(): void {
 		var deck = this.indices['ace'][0];
@@ -44,7 +43,7 @@ class Yukon extends SolitaireGame {
 				this.stacks[stack].onClick();
 			}
 		}
-	};
+	}
 
 	onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
@@ -56,7 +55,7 @@ class Yukon extends SolitaireGame {
 			}
 		}
 		return false;
-	};
+	}
 
 
 }

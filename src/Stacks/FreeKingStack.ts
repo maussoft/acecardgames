@@ -3,8 +3,8 @@ import { Stack } from "../Stack.js";
 
 class FreeKingStack extends Stack {
 
-	constructor(data: any) {
-		super(data);
+	constructor(x: number, y: number) {
+		super(x, y, 'free-king');
 		this.closedy = 10;
 		this.openy = 33;
 	}

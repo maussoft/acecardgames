@@ -1,17 +1,33 @@
 class SolitaireMove {
-    action: string = 'move';
-    stack: number = 0;
-    source: number = 0;
-    amount: number = 0;
-    target: number = 0;
 
-    constructor(str: string) {
+    public action: string;
+    public stack: number;
+    public source: number;
+    public amount: number;
+    public target: number;
+
+    public constructor(action: string, stack: number = 0, source: number = 0, amount: number = 0, target: number = 0) {
+        this.action = action;
+        this.stack = stack;
+        this.source = source;
+        this.amount = amount;
+        this.target = target;
+    }
+
+    public static fromString(str: String) {
         var s = '0123456789abcdefghijklmnopqrstuvwxyz';
+        var action = 'move';
+        var stack = 0;
+        var source = 0;
+        var amount = 0;
+        var target = 0;
         switch (str.charAt(0)) {
-            case 'c': this.action = 'click'; this.stack = s.indexOf(str.charAt(1)); break;
-            case 'd': this.action = 'doubleClick'; this.stack = s.indexOf(str.charAt(1)); break;
-            case 'm': this.action = 'move'; this.source = s.indexOf(str.charAt(2)); this.amount = s.indexOf(str.charAt(1)); this.target = s.indexOf(str.charAt(3))
+            case 'c': action = 'click'; stack = s.indexOf(str.charAt(1)); break;
+            case 'd': action = 'doubleClick'; stack = s.indexOf(str.charAt(1)); break;
+            case 'm': action = 'move'; source = s.indexOf(str.charAt(2)); amount = s.indexOf(str.charAt(1)); target = s.indexOf(str.charAt(3)); break;
+            default: throw "Unknown game move detected";
         };
+        return new SolitaireMove(action, stack, source, amount, target);
     }
 }
 

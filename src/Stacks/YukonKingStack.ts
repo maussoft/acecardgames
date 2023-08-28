@@ -3,8 +3,8 @@ import { Stack } from "../Stack.js";
 
 class YukonKingStack extends Stack {
 
-	constructor(data: any) {
-		super(data);
+	constructor(x: number, y: number) {
+		super(x, y, 'yukon-king');
 		this.closedy = 10;
 		this.openy = 33;
 	}

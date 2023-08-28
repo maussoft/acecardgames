@@ -3,7 +3,7 @@ import { SolitairePlayer } from "../SolitairePlayer.js";
 
 class AlertDialog extends Dialog {
 
-	constructor(parent: SolitairePlayer, message: string, then: Function) {
+	public constructor(parent: SolitairePlayer, message: string, then: Function) {
 		var zoom = parent.zoom;
 		var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
 		var label = $(document.createElement('label')).html(message + ' &nbsp;');

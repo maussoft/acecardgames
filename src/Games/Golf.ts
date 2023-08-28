@@ -1,20 +1,21 @@
+import { Stack } from "../Stack.js";
+import { DeckStack } from "../Stacks/DeckStack.js";
+import { GolfStack } from "../Stacks/GolfStack.js";
+import { GolfWasteStack } from "../Stacks/GolfWasteStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 class Golf extends SolitaireGame {
-	constructor(data: any) {
-		super(data);
-	}
 
-	getStacksData(): object {
+	protected getStackLayout(): Stack[] {
 		return [
-			{ x: 2, y: 0, type: 'deck' },
-			{ x: 3, y: 0, type: 'golf-waste' },
-			{ x: 0, y: 1, type: 'golf' },
-			{ x: 1, y: 1, type: 'golf' },
-			{ x: 2, y: 1, type: 'golf' },
-			{ x: 3, y: 1, type: 'golf' },
-			{ x: 4, y: 1, type: 'golf' },
-			{ x: 5, y: 1, type: 'golf' }
+			new DeckStack(2, 0),
+			new GolfWasteStack(3, 0),
+			new GolfStack(0, 1),
+			new GolfStack(1, 1),
+			new GolfStack(2, 1),
+			new GolfStack(3, 1),
+			new GolfStack(4, 1),
+			new GolfStack(5, 1),
 		];
 	}
 
@@ -53,7 +54,7 @@ class Golf extends SolitaireGame {
 			return true;
 		}
 		return false;
-	};
+	}
 
 
 }

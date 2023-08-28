@@ -3,8 +3,8 @@ import { Stack } from "../Stack.js";
 
 class FortressStack extends Stack {
 
-	constructor(data: any) {
-		super(data);
+	constructor(x: number, y: number) {
+		super(x, y, 'fortress');
 		this.openy = 33;
 		this.maxdrag = 1;
 	}

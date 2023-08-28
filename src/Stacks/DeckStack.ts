@@ -1,8 +1,8 @@
 import { Stack } from "../Stack.js";
 
 class DeckStack extends Stack {
-	constructor(data: any) {
-		super(data);
+	constructor(x: number, y: number) {
+		super(x, y, 'deck');
 		this.maxdrag = 1;
 	}
 }

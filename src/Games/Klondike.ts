@@ -1,26 +1,27 @@
+import { Stack } from "../Stack.js";
+import { AceStack } from "../Stacks/AceStack.js";
+import { DeckStack } from "../Stacks/DeckStack.js";
+import { KingStack } from "../Stacks/KingStack.js";
+import { WasteStack } from "../Stacks/WasteStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 class Klondike extends SolitaireGame {
 
-	constructor(data: any) {
-		super(data)
-	}
-
-	getStacksData(): object {
+	protected getStackLayout(): Stack[] {
 		return [
-			{ x: 0, y: 0, type: 'deck' },
-			{ x: 1, y: 0, type: 'waste' },
-			{ x: 3, y: 0, type: 'ace' },
-			{ x: 4, y: 0, type: 'ace' },
-			{ x: 5, y: 0, type: 'ace' },
-			{ x: 6, y: 0, type: 'ace' },
-			{ x: 0, y: 1, type: 'king' },
-			{ x: 1, y: 1, type: 'king' },
-			{ x: 2, y: 1, type: 'king' },
-			{ x: 3, y: 1, type: 'king' },
-			{ x: 4, y: 1, type: 'king' },
-			{ x: 5, y: 1, type: 'king' },
-			{ x: 6, y: 1, type: 'king' }
+			new DeckStack(0, 0),
+			new WasteStack(1, 0),
+			new AceStack(3, 0),
+			new AceStack(4, 0),
+			new AceStack(5, 0),
+			new AceStack(6, 0),
+			new KingStack(0, 1),
+			new KingStack(1, 1),
+			new KingStack(2, 1),
+			new KingStack(3, 1),
+			new KingStack(4, 1),
+			new KingStack(5, 1),
+			new KingStack(6, 1),
 		];
 	}
 

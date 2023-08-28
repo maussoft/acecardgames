@@ -3,8 +3,8 @@ import { Stack } from "../Stack.js";
 
 class SpiderAceStack extends Stack {
 
-	constructor(data: any) {
-		super(data);
+	constructor(x: number, y: number) {
+		super(x, y, 'spider-ace');
 		this.maxdrag = -1;
 		this.foundation = true;
 	}

@@ -3,8 +3,8 @@ import { Stack } from "../Stack.js";
 
 class FreeStack extends Stack {
 
-	constructor(data: any) {
-		super(data);
+	constructor(x: number, y: number) {
+		super(x, y, 'free');
 	}
 
 	accept(cards: PlayingCard[]): boolean {

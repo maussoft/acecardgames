@@ -1,35 +1,41 @@
-import { SolitaireGame } from "../SolitaireGame.js";
+import { Stack } from "../Stack.js";
+import { DeckStack } from "../Stacks/DeckStack.js";
+import { SpiderAceStack } from "../Stacks/SpiderAceStack.js";
 import { SpiderStack } from "../Stacks/SpiderStack.js"
+import { SolitaireMove } from "../SolitaireMove.js";
+import { SolitaireGame } from "../SolitaireGame.js";
 
 class SpiderFourSuits extends SolitaireGame {
 
-	constructor(data: any, suits = 4) {
-		super(data, 2, suits)
+	public constructor(type: string, number: number, moves: SolitaireMove[]) {
+		super(type, number, moves);
+		this.decks = 2;
+		this.suites = 4;
 	}
 
-	getStacksData(): object {
+	protected getStackLayout(): Stack[] {
 		return [
-			{ x: 0, y: 0, type: 'deck' },
-			{ x: 2, y: 0, type: 'spider-ace' },
-			{ x: 3, y: 0, type: 'spider-ace' },
-			{ x: 4, y: 0, type: 'spider-ace' },
-			{ x: 5, y: 0, type: 'spider-ace' },
-			{ x: 6, y: 0, type: 'spider-ace' },
-			{ x: 7, y: 0, type: 'spider-ace' },
-			{ x: 8, y: 0, type: 'spider-ace' },
-			{ x: 9, y: 0, type: 'spider-ace' },
-			{ x: 0, y: 1, type: 'spider' },
-			{ x: 1, y: 1, type: 'spider' },
-			{ x: 2, y: 1, type: 'spider' },
-			{ x: 3, y: 1, type: 'spider' },
-			{ x: 4, y: 1, type: 'spider' },
-			{ x: 5, y: 1, type: 'spider' },
-			{ x: 6, y: 1, type: 'spider' },
-			{ x: 7, y: 1, type: 'spider' },
-			{ x: 8, y: 1, type: 'spider' },
-			{ x: 9, y: 1, type: 'spider' }
+			new DeckStack(0, 0),
+			new SpiderAceStack(2, 0),
+			new SpiderAceStack(3, 0),
+			new SpiderAceStack(4, 0),
+			new SpiderAceStack(5, 0),
+			new SpiderAceStack(6, 0),
+			new SpiderAceStack(7, 0),
+			new SpiderAceStack(8, 0),
+			new SpiderAceStack(9, 0),
+			new SpiderStack(0, 1),
+			new SpiderStack(1, 1),
+			new SpiderStack(2, 1),
+			new SpiderStack(3, 1),
+			new SpiderStack(4, 1),
+			new SpiderStack(5, 1),
+			new SpiderStack(6, 1),
+			new SpiderStack(7, 1),
+			new SpiderStack(8, 1),
+			new SpiderStack(9, 1),
 		];
-	};
+	}
 
 	onStartup(): void {
 		var deck = this.indices['deck'][0];
@@ -45,7 +51,7 @@ class SpiderFourSuits extends SolitaireGame {
 			var stack = spiders[i];
 			this.stacks[stack].onClick();
 		}
-	};
+	}
 
 	onTurn(): void {
 		var spiders = this.indices['spider'];
@@ -53,7 +59,7 @@ class SpiderFourSuits extends SolitaireGame {
 			var stack = spiders[i];
 			var maxdrag = this.stacks[stack].height();
 			this.stacks[stack].maxdrag = maxdrag;
-			var dummy = new SpiderStack({ x: 0, y: 0 });
+			var dummy = new SpiderStack(0, 0);
 			for (var j = 1; j <= maxdrag; j++) {
 				var cards = this.stacks[stack].pop(j);
 				var accept = dummy.accept(cards);
@@ -82,11 +88,11 @@ class SpiderFourSuits extends SolitaireGame {
 		} else {
 			return this.stacks[stack].onClick();
 		}
-	};
+	}
 
 	onDoubleClick(stack: number): boolean {
 		return false;
-	};
+	}
 
 }
 

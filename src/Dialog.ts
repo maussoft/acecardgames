@@ -1,10 +1,10 @@
 import { SolitairePlayer } from "./SolitairePlayer.js";
 
-class Dialog {
+abstract class Dialog {
 
-    element: JQuery<HTMLElement>;
+    protected element: JQuery<HTMLElement>;
 
-    constructor(parent: SolitairePlayer, body: JQuery<HTMLElement>, then: Function) {
+    protected constructor(parent: SolitairePlayer, body: JQuery<HTMLElement>, then: Function) {
         var zoom = parent.zoom;
         this.element = $(document.createElement('div'));
         if ($('#' + parent.id + ' div.dialog').length) return;
@@ -20,7 +20,7 @@ class Dialog {
         if (input.length) input.focus();
     }
 
-    close(then: Function, argument: any | false) {
+    protected close(then: Function, argument: any) {
         this.element.remove();
         then(argument);
         window.dispatchEvent(new Event('resize'));

@@ -3,8 +3,8 @@ import { Stack } from "../Stack.js";
 
 class GolfWasteStack extends Stack {
 
-	constructor(data: any) {
-		super(data);
+	constructor(x: number, y: number) {
+		super(x, y, 'golf-waste');
 		this.maxdrag = 0;
 		this.foundation = true;
 	}

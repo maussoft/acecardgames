@@ -13,49 +13,31 @@ var __extends = (this && this.__extends) || (function () {
         d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
     };
 })();
-define("SolitaireMove", ["require", "exports"], function (require, exports) {
+define("Rectangle", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.SolitaireMove = void 0;
-    var SolitaireMove = /** @class */ (function () {
-        function SolitaireMove(str) {
-            this.action = 'move';
-            this.stack = 0;
-            this.source = 0;
-            this.amount = 0;
-            this.target = 0;
-            var s = '0123456789abcdefghijklmnopqrstuvwxyz';
-            switch (str.charAt(0)) {
-                case 'c':
-                    this.action = 'click';
-                    this.stack = s.indexOf(str.charAt(1));
-                    break;
-                case 'd':
-                    this.action = 'doubleClick';
-                    this.stack = s.indexOf(str.charAt(1));
-                    break;
-                case 'm':
-                    this.action = 'move';
-                    this.source = s.indexOf(str.charAt(2));
-                    this.amount = s.indexOf(str.charAt(1));
-                    this.target = s.indexOf(str.charAt(3));
-            }
-            ;
+    exports.Rectangle = void 0;
+    var Rectangle = /** @class */ (function () {
+        function Rectangle(x, y, w, h) {
+            this.x = x;
+            this.y = y;
+            this.w = w;
+            this.h = h;
         }
-        return SolitaireMove;
+        return Rectangle;
     }());
-    exports.SolitaireMove = SolitaireMove;
+    exports.Rectangle = Rectangle;
 });
 define("PlayingCard", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.PlayingCard = void 0;
     var PlayingCard = /** @class */ (function () {
-        function PlayingCard(data) {
-            this.color = data.color;
-            this.suit = data.suit;
-            this.rank = data.rank;
-            this.open = data.open;
+        function PlayingCard(color, suit, rank, open) {
+            this.color = color;
+            this.suit = suit;
+            this.rank = rank;
+            this.open = open;
         }
         PlayingCard.prototype.onClick = function () {
             if (!this.open) {
@@ -64,39 +46,143 @@ define("PlayingCard", ["require", "exports"], function (require, exports) {
             }
             return false;
         };
-        PlayingCard.prototype.serialize = function (display) {
-            if (display) {
-                if (!this.open) {
-                    return {};
-                }
-                else {
-                    return {
-                        color: this.color,
-                        suit: this.suit,
-                        rank: this.rank,
-                    };
-                }
-            }
-            return {
-                color: this.color,
-                suit: this.suit,
-                rank: this.rank,
-                open: this.open
-            };
-        };
         return PlayingCard;
     }());
     exports.PlayingCard = PlayingCard;
 });
-define("Stack", ["require", "exports", "PlayingCard"], function (require, exports, PlayingCard_js_1) {
+define("Dialogs/AlertDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.AlertDialog = void 0;
+    var AlertDialog = /** @class */ (function (_super) {
+        __extends(AlertDialog, _super);
+        function AlertDialog(parent, message, then) {
+            var _this = this;
+            var zoom = parent.zoom;
+            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
+            var label = $(document.createElement('label')).html(message + ' &nbsp;');
+            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
+            var form = $(document.createElement('form')).append(label).append(ok);
+            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
+            _this = _super.call(this, parent, form, then) || this;
+            ok.on(click, _this.close.bind(_this, then, true));
+            form.on("submit", _this.close.bind(_this, then, true));
+            return _this;
+        }
+        return AlertDialog;
+    }(Dialog_js_1.Dialog));
+    exports.AlertDialog = AlertDialog;
+});
+define("Dialogs/PromptDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_2) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.PromptDialog = void 0;
+    var PromptDialog = /** @class */ (function (_super) {
+        __extends(PromptDialog, _super);
+        function PromptDialog(parent, message, value, then) {
+            var _this = this;
+            var zoom = parent.zoom;
+            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
+            var input = $(document.createElement('input')).attr('style', style + ' width:' + (zoom * 150) + 'px;').val(value);
+            var label = $(document.createElement('label')).html(message);
+            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
+            var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
+            var form = $(document.createElement('form')).append(label).append(input).append(ok).append(cancel);
+            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
+            _this = _super.call(this, parent, form, then) || this;
+            _this.input = input;
+            ok.on(click, _this.onOk.bind(_this, then));
+            cancel.on(click, _this.close.bind(_this, then, ''));
+            form.on("submit", _this.onOk.bind(_this, then));
+            return _this;
+        }
+        PromptDialog.prototype.onOk = function (then) {
+            this.close(then, this.input.val());
+        };
+        return PromptDialog;
+    }(Dialog_js_2.Dialog));
+    exports.PromptDialog = PromptDialog;
+});
+define("Dialogs/ConfirmDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_3) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.ConfirmDialog = void 0;
+    var ConfirmDialog = /** @class */ (function (_super) {
+        __extends(ConfirmDialog, _super);
+        function ConfirmDialog(parent, message, then) {
+            var _this = this;
+            var zoom = parent.zoom;
+            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
+            var label = $(document.createElement('label')).html(message + ' &nbsp;');
+            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
+            var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
+            var form = $(document.createElement('form')).append(label).append(ok).append(cancel);
+            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
+            _this = _super.call(this, parent, form, then) || this;
+            ok.on(click, _this.close.bind(_this, then, true));
+            cancel.on(click, _this.close.bind(_this, then, false));
+            form.on("submit", _this.close.bind(_this, then, true));
+            return _this;
+        }
+        return ConfirmDialog;
+    }(Dialog_js_3.Dialog));
+    exports.ConfirmDialog = ConfirmDialog;
+});
+define("SolitaireMove", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.SolitaireMove = void 0;
+    var SolitaireMove = /** @class */ (function () {
+        function SolitaireMove(action, stack, source, amount, target) {
+            if (stack === void 0) { stack = 0; }
+            if (source === void 0) { source = 0; }
+            if (amount === void 0) { amount = 0; }
+            if (target === void 0) { target = 0; }
+            this.action = action;
+            this.stack = stack;
+            this.source = source;
+            this.amount = amount;
+            this.target = target;
+        }
+        SolitaireMove.fromString = function (str) {
+            var s = '0123456789abcdefghijklmnopqrstuvwxyz';
+            var action = 'move';
+            var stack = 0;
+            var source = 0;
+            var amount = 0;
+            var target = 0;
+            switch (str.charAt(0)) {
+                case 'c':
+                    action = 'click';
+                    stack = s.indexOf(str.charAt(1));
+                    break;
+                case 'd':
+                    action = 'doubleClick';
+                    stack = s.indexOf(str.charAt(1));
+                    break;
+                case 'm':
+                    action = 'move';
+                    source = s.indexOf(str.charAt(2));
+                    amount = s.indexOf(str.charAt(1));
+                    target = s.indexOf(str.charAt(3));
+                    break;
+                default: throw "Unknown game move detected";
+            }
+            ;
+            return new SolitaireMove(action, stack, source, amount, target);
+        };
+        return SolitaireMove;
+    }());
+    exports.SolitaireMove = SolitaireMove;
+});
+define("Stack", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.Stack = void 0;
     var Stack = /** @class */ (function () {
-        function Stack(data) {
-            this.x = data.x;
-            this.y = data.y;
-            this.type = data.type;
+        function Stack(x, y, type) {
+            this.x = x;
+            this.y = y;
             this.openx = 0;
             this.openy = -1;
             this.closedx = 0;
@@ -104,13 +190,8 @@ define("Stack", ["require", "exports", "PlayingCard"], function (require, export
             this.maxdrag = 52;
             this.maxaccept = 52;
             this.foundation = false;
-            if (!data.hasOwnProperty('cards')) {
-                data.cards = [];
-            }
             this.cards = [];
-            for (var i = 0; i < data.cards.length; i++) {
-                this.cards[i] = new PlayingCard_js_1.PlayingCard(data.cards[i]);
-            }
+            this.type = type;
         }
         Stack.prototype.onClick = function () {
             if (!this.cards.length)
@@ -133,15 +214,13 @@ define("Stack", ["require", "exports", "PlayingCard"], function (require, export
             }
         };
         Stack.prototype.pop = function (amount) {
-            if (!amount)
-                amount = 1;
+            if (amount === void 0) { amount = 1; }
             if (this.cards.length < amount)
                 amount = this.cards.length;
             return this.cards.splice(this.cards.length - amount, amount);
         };
         Stack.prototype.top = function (amount) {
-            if (!amount)
-                amount = 1;
+            if (amount === void 0) { amount = 1; }
             if (this.cards.length < amount)
                 amount = this.cards.length;
             return this.cards.slice(this.cards.length - amount, this.cards.length);
@@ -160,65 +239,141 @@ define("Stack", ["require", "exports", "PlayingCard"], function (require, export
                 this.cards[j] = tmp;
             }
         };
-        Stack.prototype.serialize = function (display) {
-            var cards = [];
-            for (var i = 0; i < this.cards.length; i++) {
-                cards[i] = this.cards[i].serialize(display);
-            }
-            return {
-                x: this.x,
-                y: this.y,
-                type: this.type,
-                cards: cards,
-                openx: this.openx,
-                openy: this.openy,
-                closedx: this.closedx,
-                closedy: this.closedy,
-                maxdrag: this.maxdrag
-            };
-        };
         return Stack;
     }());
     exports.Stack = Stack;
 });
-define("Stacks/DeckStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_1) {
+define("SolitaireGame", ["require", "exports", "PlayingCard"], function (require, exports, PlayingCard_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.DeckStack = void 0;
-    var DeckStack = /** @class */ (function (_super) {
-        __extends(DeckStack, _super);
-        function DeckStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.maxdrag = 1;
-            return _this;
+    exports.SolitaireGame = void 0;
+    var SolitaireGame = /** @class */ (function () {
+        function SolitaireGame(type, number, moves) {
+            this.stacks = [];
+            this.type = type;
+            this.number = number;
+            this.stacks = this.getStackLayout();
+            this.indices = {};
+            for (var i = 0; i < this.stacks.length; i++) {
+                var stack = this.stacks[i];
+                if (!this.indices[stack.type]) {
+                    this.indices[stack.type] = [];
+                }
+                this.indices[stack.type].push(i);
+            }
+            this.decks = 1;
+            this.suites = 4;
+            this.moves = [];
+            this.won = false;
+            this.onStartup();
+            this.onTurn();
+            for (var i = 0; i < moves.length; i++) {
+                this.move(moves[i]);
+            }
         }
-        return DeckStack;
-    }(Stack_js_1.Stack));
-    exports.DeckStack = DeckStack;
+        SolitaireGame.prototype.onTurn = function () {
+            // do nothing
+        };
+        SolitaireGame.prototype.onClick = function (stack) {
+            return this.stacks[stack].onClick();
+        };
+        SolitaireGame.prototype.onDoubleClick = function (stack) {
+            // implement later
+            return false;
+        };
+        SolitaireGame.prototype.onMove = function (source, amount, target) {
+            if (this.stacks[target].accept(this.stacks[source].top(amount))) {
+                this.stacks[target].push(this.stacks[source].pop(amount));
+                return true;
+            }
+            return false;
+        };
+        SolitaireGame.prototype.isWon = function () {
+            var count = 0;
+            for (var i = 0; i < this.stacks.length; i++) {
+                if (this.stacks[i].foundation) {
+                    count += this.stacks[i].cards.length;
+                }
+            }
+            return count == this.decks * 52;
+        };
+        SolitaireGame.prototype.createCards = function (stack) {
+            var cards = [];
+            for (var i = 0; i < 52; i++) {
+                var color = (i % this.suites == 1 || i % this.suites == 2) ? 'red' : 'black';
+                var suit = ['clubs', 'diamonds', 'hearts', 'spades'][i % this.suites];
+                var rank = Math.floor(i / 4) + 1;
+                var open = false;
+                cards[i] = new PlayingCard_js_1.PlayingCard(color, suit, rank, open);
+            }
+            this.stacks[stack].push(cards);
+        };
+        SolitaireGame.prototype.getTitle = function () {
+            var humanize = function (s) {
+                var w = s.split('-');
+                for (var i = 0; i < w.length; i++) {
+                    w[i] = w[i].charAt(0).toUpperCase() + w[i].slice(1);
+                }
+                return w.join(' ');
+            };
+            return humanize(this.type);
+        };
+        SolitaireGame.prototype.getStacks = function () {
+            return this.stacks;
+        };
+        SolitaireGame.prototype.move = function (move) {
+            var hasChanged = false;
+            switch (move.action) {
+                case 'click':
+                    hasChanged = this.onClick(move.stack);
+                    break;
+                case 'doubleClick':
+                    hasChanged = this.onDoubleClick(move.stack);
+                    break;
+                case 'move':
+                    hasChanged = this.onMove(move.source, move.amount, move.target);
+                    break;
+            }
+            if (hasChanged) {
+                this.onTurn();
+                this.moves.push(move);
+                this.won = this.isWon();
+            }
+            return hasChanged;
+        };
+        SolitaireGame.prototype.toHashString = function () {
+            var s = '0123456789abcdefghijklmnopqrstuvwxyz';
+            var str = this.type + '_' + this.number;
+            for (var i = 0; i < this.moves.length; i++) {
+                str += (i == 0 ? ':' : ',');
+                var data = this.moves[i];
+                str += data.action.charAt(0);
+                switch (data.action) {
+                    case 'click':
+                        str += s.charAt(data.stack);
+                        break;
+                    case 'doubleClick':
+                        str += s.charAt(data.stack);
+                        break;
+                    case 'move':
+                        str += s.charAt(data.amount) + s.charAt(data.source) + s.charAt(data.target);
+                        break;
+                }
+            }
+            return str;
+        };
+        return SolitaireGame;
+    }());
+    exports.SolitaireGame = SolitaireGame;
 });
-define("Stacks/WasteStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_2) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.WasteStack = void 0;
-    var WasteStack = /** @class */ (function (_super) {
-        __extends(WasteStack, _super);
-        function WasteStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.maxdrag = 1;
-            return _this;
-        }
-        return WasteStack;
-    }(Stack_js_2.Stack));
-    exports.WasteStack = WasteStack;
-});
-define("Stacks/AceStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_3) {
+define("Stacks/AceStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.AceStack = void 0;
     var AceStack = /** @class */ (function (_super) {
         __extends(AceStack, _super);
-        function AceStack(data) {
-            var _this = _super.call(this, data) || this;
+        function AceStack(x, y) {
+            var _this = _super.call(this, x, y, 'ace') || this;
             _this.maxdrag = -1;
             _this.foundation = true;
             return _this;
@@ -243,17 +398,32 @@ define("Stacks/AceStack", ["require", "exports", "Stack"], function (require, ex
             return true;
         };
         return AceStack;
-    }(Stack_js_3.Stack));
+    }(Stack_js_1.Stack));
     exports.AceStack = AceStack;
 });
-define("Stacks/KingStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_4) {
+define("Stacks/DeckStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_2) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.DeckStack = void 0;
+    var DeckStack = /** @class */ (function (_super) {
+        __extends(DeckStack, _super);
+        function DeckStack(x, y) {
+            var _this = _super.call(this, x, y, 'deck') || this;
+            _this.maxdrag = 1;
+            return _this;
+        }
+        return DeckStack;
+    }(Stack_js_2.Stack));
+    exports.DeckStack = DeckStack;
+});
+define("Stacks/KingStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_3) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.KingStack = void 0;
     var KingStack = /** @class */ (function (_super) {
         __extends(KingStack, _super);
-        function KingStack(data) {
-            var _this = _super.call(this, data) || this;
+        function KingStack(x, y) {
+            var _this = _super.call(this, x, y, 'king') || this;
             _this.closedy = 10;
             _this.openy = 33;
             return _this;
@@ -278,450 +448,48 @@ define("Stacks/KingStack", ["require", "exports", "Stack"], function (require, e
             return true;
         };
         return KingStack;
-    }(Stack_js_4.Stack));
+    }(Stack_js_3.Stack));
     exports.KingStack = KingStack;
 });
-define("Stacks/FreeStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_5) {
+define("Stacks/WasteStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_4) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.FreeStack = void 0;
-    var FreeStack = /** @class */ (function (_super) {
-        __extends(FreeStack, _super);
-        function FreeStack(data) {
-            return _super.call(this, data) || this;
-        }
-        FreeStack.prototype.accept = function (cards) {
-            var top = this.top();
-            if (top.length)
-                return false;
-            if (cards.length > 1)
-                return false;
-            return true;
-        };
-        return FreeStack;
-    }(Stack_js_5.Stack));
-    exports.FreeStack = FreeStack;
-});
-define("Stacks/FreeKingStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_6) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.FreeKingStack = void 0;
-    var FreeKingStack = /** @class */ (function (_super) {
-        __extends(FreeKingStack, _super);
-        function FreeKingStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.closedy = 10;
-            _this.openy = 33;
-            return _this;
-        }
-        FreeKingStack.prototype.accept = function (cards) {
-            if (cards.length > this.maxaccept)
-                return false;
-            var top = this.top();
-            for (var i = 0; i < cards.length; i++) {
-                if (!cards[i].open)
-                    return false;
-                if (top.length) {
-                    if (!top[0].open)
-                        return false;
-                    if (cards[i].rank != top[0].rank - 1 || cards[i].color == top[0].color)
-                        return false;
-                }
-                top = [cards[i]];
-            }
-            return true;
-        };
-        return FreeKingStack;
-    }(Stack_js_6.Stack));
-    exports.FreeKingStack = FreeKingStack;
-});
-define("Stacks/BakersDozenStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_7) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.BakersDozenStack = void 0;
-    var BakersDozenStack = /** @class */ (function (_super) {
-        __extends(BakersDozenStack, _super);
-        function BakersDozenStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.maxdrag = 1;
-            _this.openy = 33;
-            return _this;
-        }
-        BakersDozenStack.prototype.accept = function (cards) {
-            var top = this.top();
-            if (top.length < 1)
-                return false;
-            for (var i = 0; i < cards.length; i++) {
-                if (cards[i].rank != top[0].rank - 1)
-                    return false;
-                top = [cards[i]];
-            }
-            return true;
-        };
-        return BakersDozenStack;
-    }(Stack_js_7.Stack));
-    exports.BakersDozenStack = BakersDozenStack;
-});
-define("Stacks/YukonKingStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_8) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.YukonKingStack = void 0;
-    var YukonKingStack = /** @class */ (function (_super) {
-        __extends(YukonKingStack, _super);
-        function YukonKingStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.closedy = 10;
-            _this.openy = 33;
-            return _this;
-        }
-        YukonKingStack.prototype.accept = function (cards) {
-            var top = this.top();
-            if (top.length == 0) {
-                if (cards[0].rank != 13)
-                    return false;
-            }
-            else {
-                if (cards[0].rank != top[0].rank - 1)
-                    return false;
-                if (cards[0].color == top[0].color)
-                    return false;
-            }
-            return true;
-        };
-        return YukonKingStack;
-    }(Stack_js_8.Stack));
-    exports.YukonKingStack = YukonKingStack;
-});
-define("Stacks/GolfWasteStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_9) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.GolfWasteStack = void 0;
-    var GolfWasteStack = /** @class */ (function (_super) {
-        __extends(GolfWasteStack, _super);
-        function GolfWasteStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.maxdrag = 0;
-            _this.foundation = true;
-            return _this;
-        }
-        GolfWasteStack.prototype.accept = function (cards) {
-            var top = this.top();
-            if (top.length == 0) {
-                return false;
-            }
-            else {
-                if (cards[0].rank != top[0].rank - 1 && cards[0].rank != top[0].rank + 1)
-                    return false;
-            }
-            return true;
-        };
-        return GolfWasteStack;
-    }(Stack_js_9.Stack));
-    exports.GolfWasteStack = GolfWasteStack;
-});
-define("Stacks/GolfStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_10) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.GolfStack = void 0;
-    var GolfStack = /** @class */ (function (_super) {
-        __extends(GolfStack, _super);
-        function GolfStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.openy = 33;
+    exports.WasteStack = void 0;
+    var WasteStack = /** @class */ (function (_super) {
+        __extends(WasteStack, _super);
+        function WasteStack(x, y) {
+            var _this = _super.call(this, x, y, 'waste') || this;
             _this.maxdrag = 1;
             return _this;
         }
-        return GolfStack;
-    }(Stack_js_10.Stack));
-    exports.GolfStack = GolfStack;
+        return WasteStack;
+    }(Stack_js_4.Stack));
+    exports.WasteStack = WasteStack;
 });
-define("Stacks/EightOffStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_11) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.EightOffStack = void 0;
-    var EightOffStack = /** @class */ (function (_super) {
-        __extends(EightOffStack, _super);
-        function EightOffStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.openy = 33;
-            return _this;
-        }
-        EightOffStack.prototype.accept = function (cards) {
-            var top = this.top();
-            for (var i = 0; i < cards.length; i++) {
-                if (!cards[i].open)
-                    return false;
-                if (top.length) {
-                    if (!top[0].open)
-                        return false;
-                    if (cards[i].rank != top[0].rank - 1 || cards[i].suit != top[0].suit)
-                        return false;
-                }
-                top = [cards[i]];
-            }
-            return true;
-        };
-        return EightOffStack;
-    }(Stack_js_11.Stack));
-    exports.EightOffStack = EightOffStack;
-});
-define("Stacks/FortressStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_12) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.FortressStack = void 0;
-    var FortressStack = /** @class */ (function (_super) {
-        __extends(FortressStack, _super);
-        function FortressStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.openy = 33;
-            _this.maxdrag = 1;
-            return _this;
-        }
-        FortressStack.prototype.accept = function (cards) {
-            var top = this.top();
-            for (var i = 0; i < cards.length; i++) {
-                if (!cards[i].open)
-                    return false;
-                if (!top.length) {
-                    if (cards[i].rank != 13)
-                        return false;
-                }
-                else {
-                    if (!top[0].open)
-                        return false;
-                    if (cards[i].rank != top[0].rank - 1 && cards[i].rank != top[0].rank + 1 /* || cards[i].suit != top[0].suit*/)
-                        return false;
-                }
-                top = [cards[i]];
-            }
-            return true;
-        };
-        return FortressStack;
-    }(Stack_js_12.Stack));
-    exports.FortressStack = FortressStack;
-});
-define("Stacks/SpiderAceStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_13) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.SpiderAceStack = void 0;
-    var SpiderAceStack = /** @class */ (function (_super) {
-        __extends(SpiderAceStack, _super);
-        function SpiderAceStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.maxdrag = -1;
-            _this.foundation = true;
-            return _this;
-        }
-        SpiderAceStack.prototype.accept = function (cards) {
-            if (cards.length != 13)
-                return false;
-            var top = this.top();
-            for (var i = 0; i < cards.length; i++) {
-                if (!cards[i].open)
-                    return false;
-                if (!top.length) {
-                    if (cards[i].rank != 13)
-                        return false;
-                }
-                else {
-                    if (!top[0].open)
-                        return false;
-                    if (cards[i].rank != top[0].rank - 1 || cards[i].suit != cards[0].suit)
-                        return false;
-                }
-                top = [cards[i]];
-            }
-            return true;
-        };
-        return SpiderAceStack;
-    }(Stack_js_13.Stack));
-    exports.SpiderAceStack = SpiderAceStack;
-});
-define("Stacks/SpiderStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_14) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.SpiderStack = void 0;
-    var SpiderStack = /** @class */ (function (_super) {
-        __extends(SpiderStack, _super);
-        function SpiderStack(data) {
-            var _this = _super.call(this, data) || this;
-            _this.closedy = 10;
-            _this.openy = 33;
-            _this.maxdrag = 1;
-            return _this;
-        }
-        SpiderStack.prototype.accept = function (cards) {
-            var top = this.top();
-            for (var i = 0; i < cards.length; i++) {
-                if (!cards[i].open)
-                    return false;
-                if (top.length) {
-                    if (!top[0].open)
-                        return false;
-                    if (cards[i].rank != top[0].rank - 1 || cards[i].suit != cards[0].suit)
-                        return false;
-                }
-                top = [cards[i]];
-            }
-            return true;
-        };
-        return SpiderStack;
-    }(Stack_js_14.Stack));
-    exports.SpiderStack = SpiderStack;
-});
-define("SolitaireGame", ["require", "exports", "PlayingCard", "Stacks/DeckStack", "Stacks/WasteStack", "Stacks/AceStack", "Stacks/KingStack", "Stacks/FreeStack", "Stacks/FreeKingStack", "Stacks/BakersDozenStack", "Stacks/YukonKingStack", "Stacks/GolfWasteStack", "Stacks/GolfStack", "Stacks/EightOffStack", "Stacks/FortressStack", "Stacks/SpiderAceStack", "Stacks/SpiderStack"], function (require, exports, PlayingCard_js_2, DeckStack_js_1, WasteStack_js_1, AceStack_js_1, KingStack_js_1, FreeStack_js_1, FreeKingStack_js_1, BakersDozenStack_js_1, YukonKingStack_js_1, GolfWasteStack_js_1, GolfStack_js_1, EightOffStack_js_1, FortressStack_js_1, SpiderAceStack_js_1, SpiderStack_js_1) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.SolitaireGame = void 0;
-    var SolitaireGame = /** @class */ (function () {
-        function SolitaireGame(data, decks, suites) {
-            if (decks === void 0) { decks = 1; }
-            if (suites === void 0) { suites = 4; }
-            this.stacks = [];
-            this.type = data.type;
-            this.number = data.number;
-            var humanize = function (s) {
-                var w = s.split('-');
-                for (var i = 0; i < w.length; i++) {
-                    w[i] = w[i].charAt(0).toUpperCase() + w[i].slice(1);
-                }
-                return w.join(' ');
-            };
-            this.title = humanize(this.type);
-            var startup = false;
-            if (!data.hasOwnProperty('stacks')) {
-                data.stacks = this.getStacksData();
-                startup = true;
-            }
-            var stackTypes = {
-                'deck': DeckStack_js_1.DeckStack,
-                'waste': WasteStack_js_1.WasteStack,
-                'ace': AceStack_js_1.AceStack,
-                'king': KingStack_js_1.KingStack,
-                'free': FreeStack_js_1.FreeStack,
-                'free-king': FreeKingStack_js_1.FreeKingStack,
-                'bakers-dozen': BakersDozenStack_js_1.BakersDozenStack,
-                'yukon-king': YukonKingStack_js_1.YukonKingStack,
-                'golf-waste': GolfWasteStack_js_1.GolfWasteStack,
-                'golf': GolfStack_js_1.GolfStack,
-                'eight-off': EightOffStack_js_1.EightOffStack,
-                'fortress': FortressStack_js_1.FortressStack,
-                'spider-ace': SpiderAceStack_js_1.SpiderAceStack,
-                'spider': SpiderStack_js_1.SpiderStack
-            };
-            this.stacks = [];
-            this.indices = {};
-            for (var i = 0; i < data.stacks.length; i++) {
-                var stack = data.stacks[i];
-                if (stackTypes[stack.type]) {
-                    this.stacks[i] = new stackTypes[stack.type](stack);
-                    if (!this.indices[stack.type]) {
-                        this.indices[stack.type] = [];
-                    }
-                    this.indices[stack.type].push(i);
-                }
-            }
-            this.decks = decks;
-            this.suites = suites;
-            if (startup)
-                this.onStartup();
-        }
-        SolitaireGame.prototype.getStacksData = function () {
-            // implement later
-            return {};
-        };
-        ;
-        SolitaireGame.prototype.onStartup = function () {
-            // implement later
-        };
-        ;
-        SolitaireGame.prototype.onTurn = function () {
-            // implement later
-        };
-        ;
-        SolitaireGame.prototype.onClick = function (stack) {
-            return this.stacks[stack].onClick();
-        };
-        ;
-        SolitaireGame.prototype.onDoubleClick = function (stack) {
-            // implement later
-            return false;
-        };
-        ;
-        SolitaireGame.prototype.onMove = function (source, amount, target) {
-            if (this.stacks[target].accept(this.stacks[source].top(amount))) {
-                this.stacks[target].push(this.stacks[source].pop(amount));
-                return true;
-            }
-            return false;
-        };
-        ;
-        SolitaireGame.prototype.isWon = function () {
-            var count = 0;
-            for (var i = 0; i < this.stacks.length; i++) {
-                if (this.stacks[i].foundation) {
-                    count += this.stacks[i].cards.length;
-                }
-            }
-            return count == this.decks * 52;
-        };
-        ;
-        SolitaireGame.prototype.createCards = function (stack) {
-            var cards = [];
-            for (var i = 0; i < 52; i++) {
-                var card = {
-                    color: (i % this.suites == 1 || i % this.suites == 2) ? 'red' : 'black',
-                    suit: ['clubs', 'diamonds', 'hearts', 'spades'][i % this.suites],
-                    rank: Math.floor(i / 4) + 1,
-                    open: false
-                };
-                cards[i] = new PlayingCard_js_2.PlayingCard(card);
-            }
-            this.stacks[stack].push(cards);
-        };
-        ;
-        SolitaireGame.prototype.serialize = function (display) {
-            var stacks = [];
-            for (var i = 0; i < this.stacks.length; i++) {
-                stacks[i] = this.stacks[i].serialize(display);
-            }
-            return {
-                type: this.type,
-                number: this.number,
-                title: this.title,
-                won: this.isWon(),
-                stacks: stacks
-            };
-        };
-        ;
-        return SolitaireGame;
-    }());
-    exports.SolitaireGame = SolitaireGame;
-});
-define("Games/Klondike", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_1) {
+define("Games/Klondike", ["require", "exports", "Stacks/AceStack", "Stacks/DeckStack", "Stacks/KingStack", "Stacks/WasteStack", "SolitaireGame"], function (require, exports, AceStack_js_1, DeckStack_js_1, KingStack_js_1, WasteStack_js_1, SolitaireGame_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.Klondike = void 0;
     var Klondike = /** @class */ (function (_super) {
         __extends(Klondike, _super);
-        function Klondike(data) {
-            return _super.call(this, data) || this;
+        function Klondike() {
+            return _super !== null && _super.apply(this, arguments) || this;
         }
-        Klondike.prototype.getStacksData = function () {
+        Klondike.prototype.getStackLayout = function () {
             return [
-                { x: 0, y: 0, type: 'deck' },
-                { x: 1, y: 0, type: 'waste' },
-                { x: 3, y: 0, type: 'ace' },
-                { x: 4, y: 0, type: 'ace' },
-                { x: 5, y: 0, type: 'ace' },
-                { x: 6, y: 0, type: 'ace' },
-                { x: 0, y: 1, type: 'king' },
-                { x: 1, y: 1, type: 'king' },
-                { x: 2, y: 1, type: 'king' },
-                { x: 3, y: 1, type: 'king' },
-                { x: 4, y: 1, type: 'king' },
-                { x: 5, y: 1, type: 'king' },
-                { x: 6, y: 1, type: 'king' }
+                new DeckStack_js_1.DeckStack(0, 0),
+                new WasteStack_js_1.WasteStack(1, 0),
+                new AceStack_js_1.AceStack(3, 0),
+                new AceStack_js_1.AceStack(4, 0),
+                new AceStack_js_1.AceStack(5, 0),
+                new AceStack_js_1.AceStack(6, 0),
+                new KingStack_js_1.KingStack(0, 1),
+                new KingStack_js_1.KingStack(1, 1),
+                new KingStack_js_1.KingStack(2, 1),
+                new KingStack_js_1.KingStack(3, 1),
+                new KingStack_js_1.KingStack(4, 1),
+                new KingStack_js_1.KingStack(5, 1),
+                new KingStack_js_1.KingStack(6, 1),
             ];
         };
         Klondike.prototype.onStartup = function () {
@@ -786,36 +554,89 @@ define("Games/Klondike", ["require", "exports", "SolitaireGame"], function (requ
     }(SolitaireGame_js_1.SolitaireGame));
     exports.Klondike = Klondike;
 });
-define("Games/FreeCell", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_2) {
+define("Stacks/FreeKingStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_5) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.FreeKingStack = void 0;
+    var FreeKingStack = /** @class */ (function (_super) {
+        __extends(FreeKingStack, _super);
+        function FreeKingStack(x, y) {
+            var _this = _super.call(this, x, y, 'free-king') || this;
+            _this.closedy = 10;
+            _this.openy = 33;
+            return _this;
+        }
+        FreeKingStack.prototype.accept = function (cards) {
+            if (cards.length > this.maxaccept)
+                return false;
+            var top = this.top();
+            for (var i = 0; i < cards.length; i++) {
+                if (!cards[i].open)
+                    return false;
+                if (top.length) {
+                    if (!top[0].open)
+                        return false;
+                    if (cards[i].rank != top[0].rank - 1 || cards[i].color == top[0].color)
+                        return false;
+                }
+                top = [cards[i]];
+            }
+            return true;
+        };
+        return FreeKingStack;
+    }(Stack_js_5.Stack));
+    exports.FreeKingStack = FreeKingStack;
+});
+define("Stacks/FreeStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_6) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.FreeStack = void 0;
+    var FreeStack = /** @class */ (function (_super) {
+        __extends(FreeStack, _super);
+        function FreeStack(x, y) {
+            return _super.call(this, x, y, 'free') || this;
+        }
+        FreeStack.prototype.accept = function (cards) {
+            var top = this.top();
+            if (top.length)
+                return false;
+            if (cards.length > 1)
+                return false;
+            return true;
+        };
+        return FreeStack;
+    }(Stack_js_6.Stack));
+    exports.FreeStack = FreeStack;
+});
+define("Games/FreeCell", ["require", "exports", "Stacks/AceStack", "Stacks/FreeKingStack", "Stacks/FreeStack", "SolitaireGame"], function (require, exports, AceStack_js_2, FreeKingStack_js_1, FreeStack_js_1, SolitaireGame_js_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.FreeCell = void 0;
     var FreeCell = /** @class */ (function (_super) {
         __extends(FreeCell, _super);
-        function FreeCell(data) {
-            return _super.call(this, data) || this;
+        function FreeCell() {
+            return _super !== null && _super.apply(this, arguments) || this;
         }
-        FreeCell.prototype.getStacksData = function () {
+        FreeCell.prototype.getStackLayout = function () {
             return [
-                { x: 0, y: 0, type: 'free' },
-                { x: 1, y: 0, type: 'free' },
-                { x: 2, y: 0, type: 'free' },
-                { x: 3, y: 0, type: 'free' },
-                { x: 4, y: 0, type: 'ace' },
-                { x: 5, y: 0, type: 'ace' },
-                { x: 6, y: 0, type: 'ace' },
-                { x: 7, y: 0, type: 'ace' },
-                { x: 0, y: 1, type: 'free-king' },
-                { x: 1, y: 1, type: 'free-king' },
-                { x: 2, y: 1, type: 'free-king' },
-                { x: 3, y: 1, type: 'free-king' },
-                { x: 4, y: 1, type: 'free-king' },
-                { x: 5, y: 1, type: 'free-king' },
-                { x: 6, y: 1, type: 'free-king' },
-                { x: 7, y: 1, type: 'free-king' }
+                new FreeStack_js_1.FreeStack(0, 0),
+                new FreeStack_js_1.FreeStack(1, 0),
+                new FreeStack_js_1.FreeStack(2, 0),
+                new FreeStack_js_1.FreeStack(3, 0),
+                new AceStack_js_2.AceStack(4, 0),
+                new AceStack_js_2.AceStack(5, 0),
+                new AceStack_js_2.AceStack(6, 0),
+                new AceStack_js_2.AceStack(7, 0),
+                new FreeKingStack_js_1.FreeKingStack(0, 1),
+                new FreeKingStack_js_1.FreeKingStack(1, 1),
+                new FreeKingStack_js_1.FreeKingStack(2, 1),
+                new FreeKingStack_js_1.FreeKingStack(3, 1),
+                new FreeKingStack_js_1.FreeKingStack(4, 1),
+                new FreeKingStack_js_1.FreeKingStack(5, 1),
+                new FreeKingStack_js_1.FreeKingStack(6, 1),
+                new FreeKingStack_js_1.FreeKingStack(7, 1),
             ];
         };
-        ;
         FreeCell.prototype.onStartup = function () {
             var deck = this.indices['free'][0];
             var kings = this.indices['free-king'];
@@ -828,7 +649,6 @@ define("Games/FreeCell", ["require", "exports", "SolitaireGame"], function (requ
                 this.stacks[stack].push(card);
             }
         };
-        ;
         FreeCell.prototype.onTurn = function () {
             var frees = this.indices['free'];
             var kings = this.indices['free-king'];
@@ -892,42 +712,67 @@ define("Games/FreeCell", ["require", "exports", "SolitaireGame"], function (requ
             }
             return false;
         };
-        ;
         return FreeCell;
     }(SolitaireGame_js_2.SolitaireGame));
     exports.FreeCell = FreeCell;
 });
-define("Games/BakersDozen", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_3) {
+define("Stacks/BakersDozenStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_7) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.BakersDozenStack = void 0;
+    var BakersDozenStack = /** @class */ (function (_super) {
+        __extends(BakersDozenStack, _super);
+        function BakersDozenStack(x, y) {
+            var _this = _super.call(this, x, y, 'bakers-dozen') || this;
+            _this.maxdrag = 1;
+            _this.openy = 33;
+            return _this;
+        }
+        BakersDozenStack.prototype.accept = function (cards) {
+            var top = this.top();
+            if (top.length < 1)
+                return false;
+            for (var i = 0; i < cards.length; i++) {
+                if (cards[i].rank != top[0].rank - 1)
+                    return false;
+                top = [cards[i]];
+            }
+            return true;
+        };
+        return BakersDozenStack;
+    }(Stack_js_7.Stack));
+    exports.BakersDozenStack = BakersDozenStack;
+});
+define("Games/BakersDozen", ["require", "exports", "Stacks/AceStack", "Stacks/BakersDozenStack", "SolitaireGame"], function (require, exports, AceStack_js_3, BakersDozenStack_js_1, SolitaireGame_js_3) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.BakersDozen = void 0;
     var BakersDozen = /** @class */ (function (_super) {
         __extends(BakersDozen, _super);
-        function BakersDozen(data) {
-            return _super.call(this, data) || this;
+        function BakersDozen() {
+            return _super !== null && _super.apply(this, arguments) || this;
         }
-        BakersDozen.prototype.getStacksData = function () {
+        BakersDozen.prototype.getStackLayout = function () {
             return [
-                { x: 0, y: 0, type: 'bakers-dozen' },
-                { x: 1, y: 0, type: 'bakers-dozen' },
-                { x: 2, y: 0, type: 'bakers-dozen' },
-                { x: 3, y: 0, type: 'bakers-dozen' },
-                { x: 4, y: 0, type: 'bakers-dozen' },
-                { x: 5, y: 0, type: 'bakers-dozen' },
-                { x: 6, y: 0, type: 'bakers-dozen' },
-                { x: 7, y: 0, type: 'ace' },
-                { x: 7, y: 1, type: 'ace' },
-                { x: 0, y: 2, type: 'bakers-dozen' },
-                { x: 1, y: 2, type: 'bakers-dozen' },
-                { x: 2, y: 2, type: 'bakers-dozen' },
-                { x: 3, y: 2, type: 'bakers-dozen' },
-                { x: 4, y: 2, type: 'bakers-dozen' },
-                { x: 5, y: 2, type: 'bakers-dozen' },
-                { x: 7, y: 2, type: 'ace' },
-                { x: 7, y: 3, type: 'ace' }
+                new BakersDozenStack_js_1.BakersDozenStack(0, 0),
+                new BakersDozenStack_js_1.BakersDozenStack(1, 0),
+                new BakersDozenStack_js_1.BakersDozenStack(2, 0),
+                new BakersDozenStack_js_1.BakersDozenStack(3, 0),
+                new BakersDozenStack_js_1.BakersDozenStack(4, 0),
+                new BakersDozenStack_js_1.BakersDozenStack(5, 0),
+                new BakersDozenStack_js_1.BakersDozenStack(6, 0),
+                new AceStack_js_3.AceStack(7, 0),
+                new AceStack_js_3.AceStack(7, 1),
+                new BakersDozenStack_js_1.BakersDozenStack(0, 2),
+                new BakersDozenStack_js_1.BakersDozenStack(1, 2),
+                new BakersDozenStack_js_1.BakersDozenStack(2, 2),
+                new BakersDozenStack_js_1.BakersDozenStack(3, 2),
+                new BakersDozenStack_js_1.BakersDozenStack(4, 2),
+                new BakersDozenStack_js_1.BakersDozenStack(5, 2),
+                new AceStack_js_3.AceStack(7, 2),
+                new AceStack_js_3.AceStack(7, 3),
             ];
         };
-        ;
         BakersDozen.prototype.onStartup = function () {
             var deck = this.indices['ace'][0];
             var dozen = this.indices['bakers-dozen'];
@@ -966,31 +811,60 @@ define("Games/BakersDozen", ["require", "exports", "SolitaireGame"], function (r
     }(SolitaireGame_js_3.SolitaireGame));
     exports.BakersDozen = BakersDozen;
 });
-define("Games/Yukon", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_4) {
+define("Stacks/YukonKingStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_8) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.YukonKingStack = void 0;
+    var YukonKingStack = /** @class */ (function (_super) {
+        __extends(YukonKingStack, _super);
+        function YukonKingStack(x, y) {
+            var _this = _super.call(this, x, y, 'yukon-king') || this;
+            _this.closedy = 10;
+            _this.openy = 33;
+            return _this;
+        }
+        YukonKingStack.prototype.accept = function (cards) {
+            var top = this.top();
+            if (top.length == 0) {
+                if (cards[0].rank != 13)
+                    return false;
+            }
+            else {
+                if (cards[0].rank != top[0].rank - 1)
+                    return false;
+                if (cards[0].color == top[0].color)
+                    return false;
+            }
+            return true;
+        };
+        return YukonKingStack;
+    }(Stack_js_8.Stack));
+    exports.YukonKingStack = YukonKingStack;
+});
+define("Games/Yukon", ["require", "exports", "Stacks/AceStack", "Stacks/YukonKingStack", "SolitaireGame"], function (require, exports, AceStack_js_4, YukonKingStack_js_1, SolitaireGame_js_4) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.Yukon = void 0;
     var Yukon = /** @class */ (function (_super) {
         __extends(Yukon, _super);
-        function Yukon(data) {
-            return _super.call(this, data) || this;
+        function Yukon() {
+            return _super !== null && _super.apply(this, arguments) || this;
         }
-        Yukon.prototype.getStacksData = function () {
+        Yukon.prototype.getStackLayout = function () {
             return [
-                { x: 1.5, y: 0, type: 'ace' },
-                { x: 2.5, y: 0, type: 'ace' },
-                { x: 3.5, y: 0, type: 'ace' },
-                { x: 4.5, y: 0, type: 'ace' },
-                { x: 0, y: 1, type: 'yukon-king' },
-                { x: 1, y: 1, type: 'yukon-king' },
-                { x: 2, y: 1, type: 'yukon-king' },
-                { x: 3, y: 1, type: 'yukon-king' },
-                { x: 4, y: 1, type: 'yukon-king' },
-                { x: 5, y: 1, type: 'yukon-king' },
-                { x: 6, y: 1, type: 'yukon-king' }
+                new AceStack_js_4.AceStack(1.5, 0),
+                new AceStack_js_4.AceStack(2.5, 0),
+                new AceStack_js_4.AceStack(3.5, 0),
+                new AceStack_js_4.AceStack(4.5, 0),
+                new YukonKingStack_js_1.YukonKingStack(0, 1),
+                new YukonKingStack_js_1.YukonKingStack(1, 1),
+                new YukonKingStack_js_1.YukonKingStack(2, 1),
+                new YukonKingStack_js_1.YukonKingStack(3, 1),
+                new YukonKingStack_js_1.YukonKingStack(4, 1),
+                new YukonKingStack_js_1.YukonKingStack(5, 1),
+                new YukonKingStack_js_1.YukonKingStack(6, 1),
             ];
         };
-        ;
         Yukon.prototype.onStartup = function () {
             var deck = this.indices['ace'][0];
             var kings = this.indices['yukon-king'];
@@ -1014,7 +888,6 @@ define("Games/Yukon", ["require", "exports", "SolitaireGame"], function (require
                 }
             }
         };
-        ;
         Yukon.prototype.onDoubleClick = function (stack) {
             var aces = this.indices['ace'];
             for (var i = 0; i < aces.length; i++) {
@@ -1026,51 +899,49 @@ define("Games/Yukon", ["require", "exports", "SolitaireGame"], function (require
             }
             return false;
         };
-        ;
         return Yukon;
     }(SolitaireGame_js_4.SolitaireGame));
     exports.Yukon = Yukon;
 });
-define("Games/Carpet", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_5) {
+define("Games/Carpet", ["require", "exports", "Stacks/AceStack", "Stacks/DeckStack", "Stacks/FreeStack", "Stacks/WasteStack", "SolitaireGame"], function (require, exports, AceStack_js_5, DeckStack_js_2, FreeStack_js_2, WasteStack_js_2, SolitaireGame_js_5) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.Carpet = void 0;
     var Carpet = /** @class */ (function (_super) {
         __extends(Carpet, _super);
-        function Carpet(data) {
-            return _super.call(this, data) || this;
+        function Carpet() {
+            return _super !== null && _super.apply(this, arguments) || this;
         }
-        Carpet.prototype.getStacksData = function () {
+        Carpet.prototype.getStackLayout = function () {
             return [
-                { x: 0, y: 1, type: 'deck' },
-                { x: 0, y: 2, type: 'waste' },
-                { x: 1.5, y: 0, type: 'free' },
-                { x: 2.5, y: 0, type: 'free' },
-                { x: 3.5, y: 0, type: 'free' },
-                { x: 4.5, y: 0, type: 'free' },
-                { x: 5.5, y: 0, type: 'free' },
-                { x: 1.5, y: 1, type: 'free' },
-                { x: 2.5, y: 1, type: 'free' },
-                { x: 3.5, y: 1, type: 'free' },
-                { x: 4.5, y: 1, type: 'free' },
-                { x: 5.5, y: 1, type: 'free' },
-                { x: 1.5, y: 2, type: 'free' },
-                { x: 2.5, y: 2, type: 'free' },
-                { x: 3.5, y: 2, type: 'free' },
-                { x: 4.5, y: 2, type: 'free' },
-                { x: 5.5, y: 2, type: 'free' },
-                { x: 1.5, y: 3, type: 'free' },
-                { x: 2.5, y: 3, type: 'free' },
-                { x: 3.5, y: 3, type: 'free' },
-                { x: 4.5, y: 3, type: 'free' },
-                { x: 5.5, y: 3, type: 'free' },
-                { x: 7, y: 0, type: 'ace' },
-                { x: 7, y: 1, type: 'ace' },
-                { x: 7, y: 2, type: 'ace' },
-                { x: 7, y: 3, type: 'ace' }
+                new DeckStack_js_2.DeckStack(0, 1),
+                new WasteStack_js_2.WasteStack(0, 2),
+                new FreeStack_js_2.FreeStack(1.5, 0),
+                new FreeStack_js_2.FreeStack(2.5, 0),
+                new FreeStack_js_2.FreeStack(3.5, 0),
+                new FreeStack_js_2.FreeStack(4.5, 0),
+                new FreeStack_js_2.FreeStack(5.5, 0),
+                new FreeStack_js_2.FreeStack(1.5, 1),
+                new FreeStack_js_2.FreeStack(2.5, 1),
+                new FreeStack_js_2.FreeStack(3.5, 1),
+                new FreeStack_js_2.FreeStack(4.5, 1),
+                new FreeStack_js_2.FreeStack(5.5, 1),
+                new FreeStack_js_2.FreeStack(1.5, 2),
+                new FreeStack_js_2.FreeStack(2.5, 2),
+                new FreeStack_js_2.FreeStack(3.5, 2),
+                new FreeStack_js_2.FreeStack(4.5, 2),
+                new FreeStack_js_2.FreeStack(5.5, 2),
+                new FreeStack_js_2.FreeStack(1.5, 3),
+                new FreeStack_js_2.FreeStack(2.5, 3),
+                new FreeStack_js_2.FreeStack(3.5, 3),
+                new FreeStack_js_2.FreeStack(4.5, 3),
+                new FreeStack_js_2.FreeStack(5.5, 3),
+                new AceStack_js_5.AceStack(7, 0),
+                new AceStack_js_5.AceStack(7, 1),
+                new AceStack_js_5.AceStack(7, 2),
+                new AceStack_js_5.AceStack(7, 3),
             ];
         };
-        ;
         Carpet.prototype.onStartup = function () {
             var deck = this.indices['deck'][0];
             var free = this.indices['free'];
@@ -1082,7 +953,6 @@ define("Games/Carpet", ["require", "exports", "SolitaireGame"], function (requir
                 this.stacks[stack].onClick();
             }
         };
-        ;
         Carpet.prototype.onClick = function (stack) {
             var deck = this.indices['deck'][0];
             var waste = this.indices['waste'][0];
@@ -1099,7 +969,6 @@ define("Games/Carpet", ["require", "exports", "SolitaireGame"], function (requir
             }
             return false;
         };
-        ;
         Carpet.prototype.onDoubleClick = function (stack) {
             var aces = this.indices['ace'];
             for (var i = 0; i < aces.length; i++) {
@@ -1123,29 +992,29 @@ define("Games/Carpet", ["require", "exports", "SolitaireGame"], function (requir
     }(SolitaireGame_js_5.SolitaireGame));
     exports.Carpet = Carpet;
 });
-define("Games/PasSeul", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_6) {
+define("Games/PasSeul", ["require", "exports", "Stacks/AceStack", "Stacks/DeckStack", "Stacks/FreeKingStack", "Stacks/WasteStack", "SolitaireGame"], function (require, exports, AceStack_js_6, DeckStack_js_3, FreeKingStack_js_2, WasteStack_js_3, SolitaireGame_js_6) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.PasSeul = void 0;
     var PasSeul = /** @class */ (function (_super) {
         __extends(PasSeul, _super);
-        function PasSeul(data) {
-            return _super.call(this, data) || this;
+        function PasSeul() {
+            return _super !== null && _super.apply(this, arguments) || this;
         }
-        PasSeul.prototype.getStacksData = function () {
+        PasSeul.prototype.getStackLayout = function () {
             return [
-                { x: 0, y: 0, type: 'deck' },
-                { x: 1, y: 0, type: 'waste' },
-                { x: 3, y: 0, type: 'ace' },
-                { x: 4, y: 0, type: 'ace' },
-                { x: 5, y: 0, type: 'ace' },
-                { x: 6, y: 0, type: 'ace' },
-                { x: 0.5, y: 1, type: 'free-king' },
-                { x: 1.5, y: 1, type: 'free-king' },
-                { x: 2.5, y: 1, type: 'free-king' },
-                { x: 3.5, y: 1, type: 'free-king' },
-                { x: 4.5, y: 1, type: 'free-king' },
-                { x: 5.5, y: 1, type: 'free-king' }
+                new DeckStack_js_3.DeckStack(0, 0),
+                new WasteStack_js_3.WasteStack(1, 0),
+                new AceStack_js_6.AceStack(3, 0),
+                new AceStack_js_6.AceStack(4, 0),
+                new AceStack_js_6.AceStack(5, 0),
+                new AceStack_js_6.AceStack(6, 0),
+                new FreeKingStack_js_2.FreeKingStack(0.5, 1),
+                new FreeKingStack_js_2.FreeKingStack(1.5, 1),
+                new FreeKingStack_js_2.FreeKingStack(2.5, 1),
+                new FreeKingStack_js_2.FreeKingStack(3.5, 1),
+                new FreeKingStack_js_2.FreeKingStack(4.5, 1),
+                new FreeKingStack_js_2.FreeKingStack(5.5, 1),
             ];
         };
         PasSeul.prototype.onStartup = function () {
@@ -1188,30 +1057,72 @@ define("Games/PasSeul", ["require", "exports", "SolitaireGame"], function (requi
             }
             return false;
         };
-        ;
         return PasSeul;
     }(SolitaireGame_js_6.SolitaireGame));
     exports.PasSeul = PasSeul;
 });
-define("Games/Golf", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_7) {
+define("Stacks/GolfStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_9) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.GolfStack = void 0;
+    var GolfStack = /** @class */ (function (_super) {
+        __extends(GolfStack, _super);
+        function GolfStack(x, y) {
+            var _this = _super.call(this, x, y, 'golf') || this;
+            _this.openy = 33;
+            _this.maxdrag = 1;
+            return _this;
+        }
+        return GolfStack;
+    }(Stack_js_9.Stack));
+    exports.GolfStack = GolfStack;
+});
+define("Stacks/GolfWasteStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_10) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.GolfWasteStack = void 0;
+    var GolfWasteStack = /** @class */ (function (_super) {
+        __extends(GolfWasteStack, _super);
+        function GolfWasteStack(x, y) {
+            var _this = _super.call(this, x, y, 'golf-waste') || this;
+            _this.maxdrag = 0;
+            _this.foundation = true;
+            return _this;
+        }
+        GolfWasteStack.prototype.accept = function (cards) {
+            var top = this.top();
+            if (top.length == 0) {
+                return false;
+            }
+            else {
+                if (cards[0].rank != top[0].rank - 1 && cards[0].rank != top[0].rank + 1)
+                    return false;
+            }
+            return true;
+        };
+        return GolfWasteStack;
+    }(Stack_js_10.Stack));
+    exports.GolfWasteStack = GolfWasteStack;
+});
+define("Games/Golf", ["require", "exports", "Stacks/DeckStack", "Stacks/GolfStack", "Stacks/GolfWasteStack", "SolitaireGame"], function (require, exports, DeckStack_js_4, GolfStack_js_1, GolfWasteStack_js_1, SolitaireGame_js_7) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.Golf = void 0;
     var Golf = /** @class */ (function (_super) {
         __extends(Golf, _super);
-        function Golf(data) {
-            return _super.call(this, data) || this;
+        function Golf() {
+            return _super !== null && _super.apply(this, arguments) || this;
         }
-        Golf.prototype.getStacksData = function () {
+        Golf.prototype.getStackLayout = function () {
             return [
-                { x: 2, y: 0, type: 'deck' },
-                { x: 3, y: 0, type: 'golf-waste' },
-                { x: 0, y: 1, type: 'golf' },
-                { x: 1, y: 1, type: 'golf' },
-                { x: 2, y: 1, type: 'golf' },
-                { x: 3, y: 1, type: 'golf' },
-                { x: 4, y: 1, type: 'golf' },
-                { x: 5, y: 1, type: 'golf' }
+                new DeckStack_js_4.DeckStack(2, 0),
+                new GolfWasteStack_js_1.GolfWasteStack(3, 0),
+                new GolfStack_js_1.GolfStack(0, 1),
+                new GolfStack_js_1.GolfStack(1, 1),
+                new GolfStack_js_1.GolfStack(2, 1),
+                new GolfStack_js_1.GolfStack(3, 1),
+                new GolfStack_js_1.GolfStack(4, 1),
+                new GolfStack_js_1.GolfStack(5, 1),
             ];
         };
         Golf.prototype.onStartup = function () {
@@ -1249,41 +1160,70 @@ define("Games/Golf", ["require", "exports", "SolitaireGame"], function (require,
             }
             return false;
         };
-        ;
         return Golf;
     }(SolitaireGame_js_7.SolitaireGame));
     exports.Golf = Golf;
 });
-define("Games/EightOff", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_8) {
+define("Stacks/EightOffStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_11) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.EightOffStack = void 0;
+    var EightOffStack = /** @class */ (function (_super) {
+        __extends(EightOffStack, _super);
+        function EightOffStack(x, y) {
+            var _this = _super.call(this, x, y, 'eight-off') || this;
+            _this.openy = 33;
+            return _this;
+        }
+        EightOffStack.prototype.accept = function (cards) {
+            var top = this.top();
+            for (var i = 0; i < cards.length; i++) {
+                if (!cards[i].open)
+                    return false;
+                if (top.length) {
+                    if (!top[0].open)
+                        return false;
+                    if (cards[i].rank != top[0].rank - 1 || cards[i].suit != top[0].suit)
+                        return false;
+                }
+                top = [cards[i]];
+            }
+            return true;
+        };
+        return EightOffStack;
+    }(Stack_js_11.Stack));
+    exports.EightOffStack = EightOffStack;
+});
+define("Games/EightOff", ["require", "exports", "Stacks/AceStack", "Stacks/EightOffStack", "Stacks/FreeStack", "SolitaireGame"], function (require, exports, AceStack_js_7, EightOffStack_js_1, FreeStack_js_3, SolitaireGame_js_8) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.EightOff = void 0;
     var EightOff = /** @class */ (function (_super) {
         __extends(EightOff, _super);
-        function EightOff(data) {
-            var _this = _super.call(this, data) || this;
-            _this.getStacksData = function () {
+        function EightOff() {
+            var _this = _super !== null && _super.apply(this, arguments) || this;
+            _this.getStackLayout = function () {
                 return [
-                    { x: 3, y: 0, type: 'ace' },
-                    { x: 4, y: 0, type: 'ace' },
-                    { x: 5, y: 0, type: 'ace' },
-                    { x: 6, y: 0, type: 'ace' },
-                    { x: 0, y: 0, type: 'free' },
-                    { x: 0, y: 1, type: 'free' },
-                    { x: 0, y: 2, type: 'free' },
-                    { x: 0, y: 3, type: 'free' },
-                    { x: 9, y: 0, type: 'free' },
-                    { x: 9, y: 1, type: 'free' },
-                    { x: 9, y: 2, type: 'free' },
-                    { x: 9, y: 3, type: 'free' },
-                    { x: 1, y: 1, type: 'eight-off' },
-                    { x: 2, y: 1, type: 'eight-off' },
-                    { x: 3, y: 1, type: 'eight-off' },
-                    { x: 4, y: 1, type: 'eight-off' },
-                    { x: 5, y: 1, type: 'eight-off' },
-                    { x: 6, y: 1, type: 'eight-off' },
-                    { x: 7, y: 1, type: 'eight-off' },
-                    { x: 8, y: 1, type: 'eight-off' }
+                    new AceStack_js_7.AceStack(3, 0),
+                    new AceStack_js_7.AceStack(4, 0),
+                    new AceStack_js_7.AceStack(5, 0),
+                    new AceStack_js_7.AceStack(6, 0),
+                    new FreeStack_js_3.FreeStack(0, 0),
+                    new FreeStack_js_3.FreeStack(0, 1),
+                    new FreeStack_js_3.FreeStack(0, 2),
+                    new FreeStack_js_3.FreeStack(0, 3),
+                    new FreeStack_js_3.FreeStack(9, 0),
+                    new FreeStack_js_3.FreeStack(9, 1),
+                    new FreeStack_js_3.FreeStack(9, 2),
+                    new FreeStack_js_3.FreeStack(9, 3),
+                    new EightOffStack_js_1.EightOffStack(1, 1),
+                    new EightOffStack_js_1.EightOffStack(2, 1),
+                    new EightOffStack_js_1.EightOffStack(3, 1),
+                    new EightOffStack_js_1.EightOffStack(4, 1),
+                    new EightOffStack_js_1.EightOffStack(5, 1),
+                    new EightOffStack_js_1.EightOffStack(6, 1),
+                    new EightOffStack_js_1.EightOffStack(7, 1),
+                    new EightOffStack_js_1.EightOffStack(8, 1),
                 ];
             };
             return _this;
@@ -1353,34 +1293,68 @@ define("Games/EightOff", ["require", "exports", "SolitaireGame"], function (requ
     }(SolitaireGame_js_8.SolitaireGame));
     exports.EightOff = EightOff;
 });
-define("Games/Fortress", ["require", "exports", "SolitaireGame"], function (require, exports, SolitaireGame_js_9) {
+define("Stacks/FortressStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_12) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.FortressStack = void 0;
+    var FortressStack = /** @class */ (function (_super) {
+        __extends(FortressStack, _super);
+        function FortressStack(x, y) {
+            var _this = _super.call(this, x, y, 'fortress') || this;
+            _this.openy = 33;
+            _this.maxdrag = 1;
+            return _this;
+        }
+        FortressStack.prototype.accept = function (cards) {
+            var top = this.top();
+            for (var i = 0; i < cards.length; i++) {
+                if (!cards[i].open)
+                    return false;
+                if (!top.length) {
+                    if (cards[i].rank != 13)
+                        return false;
+                }
+                else {
+                    if (!top[0].open)
+                        return false;
+                    if (cards[i].rank != top[0].rank - 1 && cards[i].rank != top[0].rank + 1 /* || cards[i].suit != top[0].suit*/)
+                        return false;
+                }
+                top = [cards[i]];
+            }
+            return true;
+        };
+        return FortressStack;
+    }(Stack_js_12.Stack));
+    exports.FortressStack = FortressStack;
+});
+define("Games/Fortress", ["require", "exports", "Stacks/AceStack", "Stacks/FortressStack", "SolitaireGame"], function (require, exports, AceStack_js_8, FortressStack_js_1, SolitaireGame_js_9) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.Fortress = void 0;
     var Fortress = /** @class */ (function (_super) {
         __extends(Fortress, _super);
-        function Fortress(data) {
-            return _super.call(this, data) || this;
+        function Fortress() {
+            return _super !== null && _super.apply(this, arguments) || this;
         }
-        Fortress.prototype.getStacksData = function () {
+        Fortress.prototype.getStackLayout = function () {
             return [
-                { x: 3, y: 0, type: 'ace' },
-                { x: 4, y: 0, type: 'ace' },
-                { x: 5, y: 0, type: 'ace' },
-                { x: 6, y: 0, type: 'ace' },
-                { x: 0, y: 1, type: 'fortress' },
-                { x: 1, y: 1, type: 'fortress' },
-                { x: 2, y: 1, type: 'fortress' },
-                { x: 3, y: 1, type: 'fortress' },
-                { x: 4, y: 1, type: 'fortress' },
-                { x: 5, y: 1, type: 'fortress' },
-                { x: 6, y: 1, type: 'fortress' },
-                { x: 7, y: 1, type: 'fortress' },
-                { x: 8, y: 1, type: 'fortress' },
-                { x: 9, y: 1, type: 'fortress' }
+                new AceStack_js_8.AceStack(3, 0),
+                new AceStack_js_8.AceStack(4, 0),
+                new AceStack_js_8.AceStack(5, 0),
+                new AceStack_js_8.AceStack(6, 0),
+                new FortressStack_js_1.FortressStack(0, 1),
+                new FortressStack_js_1.FortressStack(1, 1),
+                new FortressStack_js_1.FortressStack(2, 1),
+                new FortressStack_js_1.FortressStack(3, 1),
+                new FortressStack_js_1.FortressStack(4, 1),
+                new FortressStack_js_1.FortressStack(5, 1),
+                new FortressStack_js_1.FortressStack(6, 1),
+                new FortressStack_js_1.FortressStack(7, 1),
+                new FortressStack_js_1.FortressStack(8, 1),
+                new FortressStack_js_1.FortressStack(9, 1),
             ];
         };
-        ;
         Fortress.prototype.onStartup = function () {
             var deck = this.indices['ace'][0];
             var fortress = this.indices['fortress'];
@@ -1393,7 +1367,6 @@ define("Games/Fortress", ["require", "exports", "SolitaireGame"], function (requ
                 this.stacks[stack].push(card);
             }
         };
-        ;
         Fortress.prototype.onDoubleClick = function (stack) {
             var aces = this.indices['ace'];
             for (var i = 0; i < aces.length; i++) {
@@ -1409,40 +1382,110 @@ define("Games/Fortress", ["require", "exports", "SolitaireGame"], function (requ
     }(SolitaireGame_js_9.SolitaireGame));
     exports.Fortress = Fortress;
 });
-define("Games/SpiderFourSuits", ["require", "exports", "SolitaireGame", "Stacks/SpiderStack"], function (require, exports, SolitaireGame_js_10, SpiderStack_js_2) {
+define("Stacks/SpiderAceStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_13) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.SpiderAceStack = void 0;
+    var SpiderAceStack = /** @class */ (function (_super) {
+        __extends(SpiderAceStack, _super);
+        function SpiderAceStack(x, y) {
+            var _this = _super.call(this, x, y, 'spider-ace') || this;
+            _this.maxdrag = -1;
+            _this.foundation = true;
+            return _this;
+        }
+        SpiderAceStack.prototype.accept = function (cards) {
+            if (cards.length != 13)
+                return false;
+            var top = this.top();
+            for (var i = 0; i < cards.length; i++) {
+                if (!cards[i].open)
+                    return false;
+                if (!top.length) {
+                    if (cards[i].rank != 13)
+                        return false;
+                }
+                else {
+                    if (!top[0].open)
+                        return false;
+                    if (cards[i].rank != top[0].rank - 1 || cards[i].suit != cards[0].suit)
+                        return false;
+                }
+                top = [cards[i]];
+            }
+            return true;
+        };
+        return SpiderAceStack;
+    }(Stack_js_13.Stack));
+    exports.SpiderAceStack = SpiderAceStack;
+});
+define("Stacks/SpiderStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_14) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.SpiderStack = void 0;
+    var SpiderStack = /** @class */ (function (_super) {
+        __extends(SpiderStack, _super);
+        function SpiderStack(x, y) {
+            var _this = _super.call(this, x, y, 'spider') || this;
+            _this.closedy = 10;
+            _this.openy = 33;
+            _this.maxdrag = 1;
+            return _this;
+        }
+        SpiderStack.prototype.accept = function (cards) {
+            var top = this.top();
+            for (var i = 0; i < cards.length; i++) {
+                if (!cards[i].open)
+                    return false;
+                if (top.length) {
+                    if (!top[0].open)
+                        return false;
+                    if (cards[i].rank != top[0].rank - 1 || cards[i].suit != cards[0].suit)
+                        return false;
+                }
+                top = [cards[i]];
+            }
+            return true;
+        };
+        return SpiderStack;
+    }(Stack_js_14.Stack));
+    exports.SpiderStack = SpiderStack;
+});
+define("Games/SpiderFourSuits", ["require", "exports", "Stacks/DeckStack", "Stacks/SpiderAceStack", "Stacks/SpiderStack", "SolitaireGame"], function (require, exports, DeckStack_js_5, SpiderAceStack_js_1, SpiderStack_js_1, SolitaireGame_js_10) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SpiderFourSuits = void 0;
     var SpiderFourSuits = /** @class */ (function (_super) {
         __extends(SpiderFourSuits, _super);
-        function SpiderFourSuits(data, suits) {
-            if (suits === void 0) { suits = 4; }
-            return _super.call(this, data, 2, suits) || this;
+        function SpiderFourSuits(type, number, moves) {
+            var _this = _super.call(this, type, number, moves) || this;
+            _this.decks = 2;
+            _this.suites = 4;
+            return _this;
         }
-        SpiderFourSuits.prototype.getStacksData = function () {
+        SpiderFourSuits.prototype.getStackLayout = function () {
             return [
-                { x: 0, y: 0, type: 'deck' },
-                { x: 2, y: 0, type: 'spider-ace' },
-                { x: 3, y: 0, type: 'spider-ace' },
-                { x: 4, y: 0, type: 'spider-ace' },
-                { x: 5, y: 0, type: 'spider-ace' },
-                { x: 6, y: 0, type: 'spider-ace' },
-                { x: 7, y: 0, type: 'spider-ace' },
-                { x: 8, y: 0, type: 'spider-ace' },
-                { x: 9, y: 0, type: 'spider-ace' },
-                { x: 0, y: 1, type: 'spider' },
-                { x: 1, y: 1, type: 'spider' },
-                { x: 2, y: 1, type: 'spider' },
-                { x: 3, y: 1, type: 'spider' },
-                { x: 4, y: 1, type: 'spider' },
-                { x: 5, y: 1, type: 'spider' },
-                { x: 6, y: 1, type: 'spider' },
-                { x: 7, y: 1, type: 'spider' },
-                { x: 8, y: 1, type: 'spider' },
-                { x: 9, y: 1, type: 'spider' }
+                new DeckStack_js_5.DeckStack(0, 0),
+                new SpiderAceStack_js_1.SpiderAceStack(2, 0),
+                new SpiderAceStack_js_1.SpiderAceStack(3, 0),
+                new SpiderAceStack_js_1.SpiderAceStack(4, 0),
+                new SpiderAceStack_js_1.SpiderAceStack(5, 0),
+                new SpiderAceStack_js_1.SpiderAceStack(6, 0),
+                new SpiderAceStack_js_1.SpiderAceStack(7, 0),
+                new SpiderAceStack_js_1.SpiderAceStack(8, 0),
+                new SpiderAceStack_js_1.SpiderAceStack(9, 0),
+                new SpiderStack_js_1.SpiderStack(0, 1),
+                new SpiderStack_js_1.SpiderStack(1, 1),
+                new SpiderStack_js_1.SpiderStack(2, 1),
+                new SpiderStack_js_1.SpiderStack(3, 1),
+                new SpiderStack_js_1.SpiderStack(4, 1),
+                new SpiderStack_js_1.SpiderStack(5, 1),
+                new SpiderStack_js_1.SpiderStack(6, 1),
+                new SpiderStack_js_1.SpiderStack(7, 1),
+                new SpiderStack_js_1.SpiderStack(8, 1),
+                new SpiderStack_js_1.SpiderStack(9, 1),
             ];
         };
-        ;
         SpiderFourSuits.prototype.onStartup = function () {
             var deck = this.indices['deck'][0];
             var spiders = this.indices['spider'];
@@ -1458,14 +1501,13 @@ define("Games/SpiderFourSuits", ["require", "exports", "SolitaireGame", "Stacks/
                 this.stacks[stack].onClick();
             }
         };
-        ;
         SpiderFourSuits.prototype.onTurn = function () {
             var spiders = this.indices['spider'];
             for (var i = 0; i < spiders.length; i++) {
                 var stack = spiders[i];
                 var maxdrag = this.stacks[stack].height();
                 this.stacks[stack].maxdrag = maxdrag;
-                var dummy = new SpiderStack_js_2.SpiderStack({ x: 0, y: 0 });
+                var dummy = new SpiderStack_js_1.SpiderStack(0, 0);
                 for (var j = 1; j <= maxdrag; j++) {
                     var cards = this.stacks[stack].pop(j);
                     var accept = dummy.accept(cards);
@@ -1495,11 +1537,9 @@ define("Games/SpiderFourSuits", ["require", "exports", "SolitaireGame", "Stacks/
                 return this.stacks[stack].onClick();
             }
         };
-        ;
         SpiderFourSuits.prototype.onDoubleClick = function (stack) {
             return false;
         };
-        ;
         return SpiderFourSuits;
     }(SolitaireGame_js_10.SolitaireGame));
     exports.SpiderFourSuits = SpiderFourSuits;
@@ -1510,8 +1550,11 @@ define("Games/SpiderTwoSuits", ["require", "exports", "Games/SpiderFourSuits"], 
     exports.SpiderTwoSuits = void 0;
     var SpiderTwoSuits = /** @class */ (function (_super) {
         __extends(SpiderTwoSuits, _super);
-        function SpiderTwoSuits(data) {
-            return _super.call(this, data, 2) || this;
+        function SpiderTwoSuits(type, number, moves) {
+            var _this = _super.call(this, type, number, moves) || this;
+            _this.decks = 2;
+            _this.suites = 1;
+            return _this;
         }
         return SpiderTwoSuits;
     }(SpiderFourSuits_js_1.SpiderFourSuits));
@@ -1523,208 +1566,17 @@ define("Games/SpiderOneSuit", ["require", "exports", "Games/SpiderFourSuits"], f
     exports.SpiderOneSuit = void 0;
     var SpiderOneSuit = /** @class */ (function (_super) {
         __extends(SpiderOneSuit, _super);
-        function SpiderOneSuit(data) {
-            return _super.call(this, data, 1) || this;
+        function SpiderOneSuit(type, number, moves) {
+            var _this = _super.call(this, type, number, moves) || this;
+            _this.decks = 2;
+            _this.suites = 2;
+            return _this;
         }
         return SpiderOneSuit;
     }(SpiderFourSuits_js_2.SpiderFourSuits));
     exports.SpiderOneSuit = SpiderOneSuit;
 });
-define("CardGame", ["require", "exports", "SolitaireMove", "Games/Klondike", "Games/FreeCell", "Games/BakersDozen", "Games/Yukon", "Games/Carpet", "Games/PasSeul", "Games/Golf", "Games/EightOff", "Games/Fortress", "Games/SpiderFourSuits", "Games/SpiderTwoSuits", "Games/SpiderOneSuit"], function (require, exports, SolitaireMove_js_1, Klondike_js_1, FreeCell_js_1, BakersDozen_js_1, Yukon_js_1, Carpet_js_1, PasSeul_js_1, Golf_js_1, EightOff_js_1, Fortress_js_1, SpiderFourSuits_js_3, SpiderTwoSuits_js_1, SpiderOneSuit_js_1) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.CardGame = void 0;
-    var CardGame = /** @class */ (function () {
-        function CardGame(str) {
-            var parts = str.split(':');
-            var parts2 = parts[0].split('_');
-            this.type = parts2[0];
-            if (parts2.length > 1) {
-                this.number = parseInt(parts2[1]);
-            }
-            else {
-                this.number = Math.floor(Math.random() * 1000000);
-            }
-            this.moves = [];
-            if (parts.length > 1) {
-                var moves = parts[1].split(',');
-                for (var i = 0; i < moves.length; i++) {
-                    this.moves[i] = new SolitaireMove_js_1.SolitaireMove(moves[i]);
-                }
-            }
-            this.restart(this.moves);
-        }
-        CardGame.prototype.restart = function (moves) {
-            var data = { type: this.type, number: this.number };
-            var gameTypes = {
-                'klondike': Klondike_js_1.Klondike,
-                'free-cell': FreeCell_js_1.FreeCell,
-                'bakers-dozen': BakersDozen_js_1.BakersDozen,
-                'yukon': Yukon_js_1.Yukon,
-                'carpet': Carpet_js_1.Carpet,
-                'pas-seul': PasSeul_js_1.PasSeul,
-                'golf': Golf_js_1.Golf,
-                'eight-off': EightOff_js_1.EightOff,
-                'fortress': Fortress_js_1.Fortress,
-                'spider-four-suits': SpiderFourSuits_js_3.SpiderFourSuits,
-                'spider-two-suits': SpiderTwoSuits_js_1.SpiderTwoSuits,
-                'spider-one-suit': SpiderOneSuit_js_1.SpiderOneSuit,
-            };
-            this.solitaire = new gameTypes[this.type](data);
-            this.moves = [];
-            this.solitaire.onTurn();
-            for (var i = 0; i < moves.length; i++) {
-                this.move(moves[i]);
-            }
-        };
-        CardGame.prototype.undo = function () {
-            this.restart(this.moves.slice(0, -1));
-            return true;
-        };
-        CardGame.prototype.move = function (data) {
-            var result = false;
-            switch (data.action) {
-                case 'click':
-                    result = this.solitaire.onClick(data.stack);
-                    break;
-                case 'doubleClick':
-                    result = this.solitaire.onDoubleClick(data.stack);
-                    break;
-                case 'move':
-                    result = this.solitaire.onMove(data.source, data.amount, data.target);
-                    break;
-                case 'undo': result = this.undo();
-            }
-            if (result && data.action != 'undo') {
-                this.solitaire.onTurn();
-                this.moves.push(data);
-            }
-            return result;
-        };
-        ;
-        CardGame.prototype.save = function () {
-            var s = '0123456789abcdefghijklmnopqrstuvwxyz';
-            var str = this.type + '_' + this.number;
-            for (var i = 0; i < this.moves.length; i++) {
-                str += (i == 0 ? ':' : ',');
-                var data = this.moves[i];
-                str += data.action.charAt(0);
-                switch (data.action) {
-                    case 'click':
-                        str += s.charAt(data.stack);
-                        break;
-                    case 'doubleClick':
-                        str += s.charAt(data.stack);
-                        break;
-                    case 'move':
-                        str += s.charAt(data.amount) + s.charAt(data.source) + s.charAt(data.target);
-                        break;
-                }
-            }
-            return str;
-        };
-        CardGame.prototype.serialize = function () {
-            return this.solitaire.serialize(true);
-        };
-        ;
-        return CardGame;
-    }());
-    exports.CardGame = CardGame;
-});
-define("Rectangle", ["require", "exports"], function (require, exports) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.Rectangle = void 0;
-    var Rectangle = /** @class */ (function () {
-        function Rectangle(x, y, w, h) {
-            this.x = x;
-            this.y = y;
-            this.w = w;
-            this.h = h;
-        }
-        return Rectangle;
-    }());
-    exports.Rectangle = Rectangle;
-});
-define("Dialogs/AlertDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_1) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.AlertDialog = void 0;
-    var AlertDialog = /** @class */ (function (_super) {
-        __extends(AlertDialog, _super);
-        function AlertDialog(parent, message, then) {
-            var _this = this;
-            var zoom = parent.zoom;
-            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
-            var label = $(document.createElement('label')).html(message + ' &nbsp;');
-            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
-            var form = $(document.createElement('form')).append(label).append(ok);
-            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-            _this = _super.call(this, parent, form, then) || this;
-            ok.on(click, _this.close.bind(_this, then, true));
-            form.on("submit", _this.close.bind(_this, then, true));
-            return _this;
-        }
-        return AlertDialog;
-    }(Dialog_js_1.Dialog));
-    exports.AlertDialog = AlertDialog;
-});
-define("Dialogs/PromptDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_2) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.PromptDialog = void 0;
-    var PromptDialog = /** @class */ (function (_super) {
-        __extends(PromptDialog, _super);
-        function PromptDialog(parent, message, value, then) {
-            var _this = this;
-            var zoom = parent.zoom;
-            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
-            var input = $(document.createElement('input')).attr('style', style + ' width:' + (zoom * 150) + 'px;').val(value);
-            var label = $(document.createElement('label')).html(message);
-            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
-            var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
-            var form = $(document.createElement('form')).append(label).append(input).append(ok).append(cancel);
-            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-            _this = _super.call(this, parent, form, then) || this;
-            _this.input = input;
-            ok.on(click, _this.onOk.bind(_this, then));
-            cancel.on(click, _this.close.bind(_this, then, false));
-            form.on("submit", _this.onOk.bind(_this, then));
-            return _this;
-        }
-        PromptDialog.prototype.onOk = function (then) {
-            this.close(then, this.input.val());
-        };
-        return PromptDialog;
-    }(Dialog_js_2.Dialog));
-    exports.PromptDialog = PromptDialog;
-});
-define("Dialogs/ConfirmDialog", ["require", "exports", "Dialog"], function (require, exports, Dialog_js_3) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.ConfirmDialog = void 0;
-    var ConfirmDialog = /** @class */ (function (_super) {
-        __extends(ConfirmDialog, _super);
-        function ConfirmDialog(parent, message, then) {
-            var _this = this;
-            var zoom = parent.zoom;
-            var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
-            var label = $(document.createElement('label')).html(message + ' &nbsp;');
-            var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
-            var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
-            var form = $(document.createElement('form')).append(label).append(ok).append(cancel);
-            var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-            _this = _super.call(this, parent, form, then) || this;
-            ok.on(click, _this.close.bind(_this, then, true));
-            cancel.on(click, _this.close.bind(_this, then, false));
-            form.on("submit", _this.close.bind(_this, then, true));
-            return _this;
-        }
-        return ConfirmDialog;
-    }(Dialog_js_3.Dialog));
-    exports.ConfirmDialog = ConfirmDialog;
-});
-define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialogs/AlertDialog", "Dialogs/PromptDialog", "Dialogs/ConfirmDialog"], function (require, exports, Rectangle_js_1, CardGame_js_1, AlertDialog_js_1, PromptDialog_js_1, ConfirmDialog_js_1) {
+define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDialog", "Dialogs/PromptDialog", "Dialogs/ConfirmDialog", "SolitaireMove", "Games/Klondike", "Games/FreeCell", "Games/BakersDozen", "Games/Yukon", "Games/Carpet", "Games/PasSeul", "Games/Golf", "Games/EightOff", "Games/Fortress", "Games/SpiderFourSuits", "Games/SpiderTwoSuits", "Games/SpiderOneSuit"], function (require, exports, Rectangle_js_1, AlertDialog_js_1, PromptDialog_js_1, ConfirmDialog_js_1, SolitaireMove_js_1, Klondike_js_1, FreeCell_js_1, BakersDozen_js_1, Yukon_js_1, Carpet_js_1, PasSeul_js_1, Golf_js_1, EightOff_js_1, Fortress_js_1, SpiderFourSuits_js_3, SpiderTwoSuits_js_1, SpiderOneSuit_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SolitairePlayer = void 0;
@@ -1733,25 +1585,63 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             this.zoom = 2;
             this.offsetx = 0;
             this.measured = new Rectangle_js_1.Rectangle(0, 0, 0, 0);
-            this.initialized = false;
             this.updating = false;
             var _this = this;
             this.id = id;
             this.returnUrl = returnUrl;
             this.width = window.innerWidth;
             this.height = window.innerHeight;
-            this.cardGame = new CardGame_js_1.CardGame(game);
+            this.cardGame = this.createGame(game);
             $(window).on('hashchange', function () { _this.hashChange(game, ''); });
             this.resizeTimer = 0;
             $(window).on('resize', function () { _this.resizeGame(); });
-            this.move(false);
+            this.redraw();
         }
+        SolitairePlayer.prototype.createGame = function (type, number, moves) {
+            if (number === void 0) { number = false; }
+            if (moves === void 0) { moves = []; }
+            if (number === false) {
+                number = Math.floor(Math.random() * 1000000);
+            }
+            switch (type) {
+                case 'klondike': return new Klondike_js_1.Klondike(type, number, moves);
+                case 'free-cell': return new FreeCell_js_1.FreeCell(type, number, moves);
+                case 'bakers-dozen': return new BakersDozen_js_1.BakersDozen(type, number, moves);
+                case 'yukon': return new Yukon_js_1.Yukon(type, number, moves);
+                case 'carpet': return new Carpet_js_1.Carpet(type, number, moves);
+                case 'pas-seul': return new PasSeul_js_1.PasSeul(type, number, moves);
+                case 'golf': return new Golf_js_1.Golf(type, number, moves);
+                case 'eight-off': return new EightOff_js_1.EightOff(type, number, moves);
+                case 'fortress': return new Fortress_js_1.Fortress(type, number, moves);
+                case 'spider-four-suits': return new SpiderFourSuits_js_3.SpiderFourSuits(type, number, moves);
+                case 'spider-two-suits': return new SpiderTwoSuits_js_1.SpiderTwoSuits(type, number, moves);
+                case 'spider-one-suit': return new SpiderOneSuit_js_1.SpiderOneSuit(type, number, moves);
+            }
+            throw "Unknown solitaire game type: " + type;
+        };
+        SolitairePlayer.prototype.createGameFromString = function (str) {
+            var parts = str.split(':');
+            var parts2 = parts[0].split('_');
+            var type = parts2[0];
+            var number = false;
+            if (parts2.length > 1) {
+                number = parseInt(parts2[1]);
+            }
+            var moves = [];
+            if (parts.length > 1) {
+                var moveParts = parts[1].split(',');
+                for (var i = 0; i < moveParts.length; i++) {
+                    moves[i] = SolitaireMove_js_1.SolitaireMove.fromString(moveParts[i]);
+                }
+            }
+            return this.createGame(type, number, moves);
+        };
         SolitairePlayer.prototype.hashChange = function (game, hash) {
             if (this.updating)
                 return;
             var hash = window.location.hash.substring(1);
-            this.cardGame = new CardGame_js_1.CardGame(hash || game);
-            this.move(false);
+            this.cardGame = this.createGameFromString(hash || game);
+            this.redraw();
         };
         SolitairePlayer.prototype.drawButton = function (text, title, className) {
             var html = '';
@@ -1762,7 +1652,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             html += text + '</a>';
             return html;
         };
-        SolitairePlayer.prototype.drawGameState = function (gameState) {
+        SolitairePlayer.prototype.drawGame = function () {
             var html = '';
             html += '<div style="-webkit-touch-callout: none;-webkit-user-select: none;-khtml-user-select: none;-moz-user-select: none;-ms-user-select: none;';
             html += 'user-select: none; background-color: #060; position: absolute;width: ' + this.width + 'px; height: ' + this.height + 'px;">';
@@ -1774,15 +1664,17 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
                 html += '</div>';
             }
             html += '<div style="float:left;">';
-            html += this.drawButton(gameState.title + '&nbsp; #' + gameState.number, 'Choose Game', 'number') + ' ';
+            var title = this.cardGame.getTitle();
+            html += this.drawButton(title + '&nbsp; #' + this.cardGame.number, 'Choose Game', 'number') + ' ';
             html += this.drawButton('&nbsp;<i class="icon-reply"></i>&nbsp;', 'Undo Move', 'undo') + ' ';
             html += '</div>';
             html += '<div style="float:right;">';
             html += this.drawButton('&nbsp;<i class="icon-reload"></i>&nbsp;', 'Restart Game', 'restart') + ' ';
             html += this.drawButton('&nbsp;<i class="icon-cross_mark"></i>&nbsp;', 'Exit Game', 'end') + ' ';
             html += '</div></div>';
-            for (var i = 0; i < gameState.stacks.length; i++) {
-                html += this.drawStack(gameState.stacks[i], i);
+            var stacks = this.cardGame.getStacks();
+            for (var i = 0; i < stacks.length; i++) {
+                html += this.drawStack(stacks[i], i);
             }
             html += '</div>';
             return html;
@@ -1821,7 +1713,6 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             html += '</div>';
             return html;
         };
-        ;
         SolitairePlayer.prototype.drawCard = function (x, y, card, drag, top, num) {
             var classes = ['card'];
             var html = '';
@@ -1839,21 +1730,19 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             }
             return html;
         };
-        ;
-        SolitairePlayer.prototype.round = function (val, precision) {
-            var p = Math.pow(10, precision);
-            return Math.round(p * val) / p;
-        };
-        ;
         SolitairePlayer.prototype.getPosition = function (x, y) {
+            var round = function (val, precision) {
+                var p = Math.pow(10, precision);
+                return Math.round(p * val) / p;
+            };
             var mx = 40 * this.zoom; // horizontal stack spacing
             var my = 50 * this.zoom; // vertical stack spacing
             var w = 150 * this.zoom; // card width
             var h = 200 * this.zoom; // card height
             var ox = this.offsetx; // x offset
             var oy = 65 * this.zoom; // y offset
-            var x = ox + this.round(mx / 2 + x * (w + mx), 2);
-            var y = oy + this.round(my / 2 + y * (h + my), 2);
+            var x = ox + round(mx / 2 + x * (w + mx), 2);
+            var y = oy + round(my / 2 + y * (h + my), 2);
             var r = x + w + mx / 2;
             var b = y + h + my / 2;
             this.measured.x = x;
@@ -1864,7 +1753,6 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
                 this.measured.h = b;
             return new Rectangle_js_1.Rectangle(x, y, w, h);
         };
-        ;
         SolitairePlayer.prototype.getCardPosition = function (x, y) {
             var mx = 20 * this.zoom; // horizontal card margin
             var my = 20 * this.zoom; // vertical card margin
@@ -1882,7 +1770,6 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
                 this.measured.h = b;
             return new Rectangle_js_1.Rectangle(x, y, w, h);
         };
-        ;
         SolitairePlayer.prototype.addGraphic = function (pos, name, classes, num) {
             var html = '';
             html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;';
@@ -1891,7 +1778,6 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             html += '<img src="img/cards.svg#' + name + '" alt="' + name + '" style="width:' + pos.w + 'px;height:' + pos.h + 'px;" />';
             return html;
         };
-        ;
         SolitairePlayer.prototype.bestDropTarget = function (card, source) {
             var left = $(card).offset().left;
             var top = $(card).offset().top;
@@ -1927,21 +1813,26 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             var target = $(e.target).parents('.stack').addBack('.stack').attr('data-num');
             var bestTarget = this.bestDropTarget(ui.draggable, source);
             if (target == bestTarget) {
-                this.move({ action: 'move', source: source, target: bestTarget, amount: amount });
+                if (this.cardGame.move(new SolitaireMove_js_1.SolitaireMove('move', 0, source, amount, bestTarget))) {
+                    this.redraw();
+                }
             }
         };
-        ;
         SolitairePlayer.prototype.clickCard = function (e) {
-            var stack = $(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num');
-            this.move({ action: 'click', stack: stack });
+            var stack = parseInt($(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num'));
+            if (this.cardGame.move(new SolitaireMove_js_1.SolitaireMove('move', stack))) {
+                this.redraw();
+            }
             return false;
         };
-        ;
         SolitairePlayer.prototype.doubleClickCard = function (e) {
             var target = e.currentTarget;
             if (parseInt($(target).attr('data-click') || '') == 1) {
-                var stack = $(target).parents('.stack').addBack('.stack').attr('data-num');
-                this.move({ action: 'doubleClick', stack: stack });
+                var stack = parseInt($(target).parents('.stack').addBack('.stack').attr('data-num'));
+                if (this.cardGame.move(new SolitaireMove_js_1.SolitaireMove('doubleClick', stack))) {
+                    this.redraw();
+                }
+                ;
                 $(target).attr('data-click', 0);
             }
             else {
@@ -1950,35 +1841,27 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             }
             return false;
         };
-        ;
         SolitairePlayer.prototype.chooseGameNumber = function () {
             var _this = this;
-            var gameState = this.cardGame.serialize();
-            new PromptDialog_js_1.PromptDialog(this, gameState.title + ', game', "" + gameState.number, function (number) {
-                if (number !== false) {
-                    var str = gameState.type;
-                    if (number.length && !isNaN(parseInt(number))) {
-                        str += '_' + parseInt(number);
-                    }
-                    _this.cardGame = new CardGame_js_1.CardGame(str);
-                    _this.move(false);
+            var title = this.cardGame.getTitle();
+            new PromptDialog_js_1.PromptDialog(this, title + ', game', "" + this.cardGame.number, function (number) {
+                if (number.length) {
+                    _this.cardGame = _this.createGame(_this.cardGame.type, parseInt(number));
+                    _this.redraw();
                 }
             });
             return false;
         };
-        ;
         SolitairePlayer.prototype.restartGame = function () {
             var _this = this;
             new ConfirmDialog_js_1.ConfirmDialog(this, 'Are you sure you want to restart?', function (confirmed) {
                 if (!confirmed)
                     return;
-                var gameState = _this.cardGame.serialize();
-                _this.cardGame = new CardGame_js_1.CardGame(gameState.type);
-                _this.move(false);
+                _this.cardGame = _this.createGame(_this.cardGame.type, _this.cardGame.number);
+                _this.redraw();
             });
             return false;
         };
-        ;
         SolitairePlayer.prototype.endGame = function () {
             var _this = this;
             new ConfirmDialog_js_1.ConfirmDialog(this, 'Are you sure you want to quit?', function (confirmed) {
@@ -2004,7 +1887,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
             }
         };
         SolitairePlayer.prototype.isFullScreen = function () {
-            return window.document.fullscreenElement;
+            return window.document.fullscreenElement ? true : false;
         };
         SolitairePlayer.prototype.hasFullScreen = function () {
             if (this.isFullScreen())
@@ -2033,58 +1916,52 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "CardGame", "Dialo
         SolitairePlayer.prototype.delayedResizeGame = function () {
             this.width = $(window).width();
             this.height = $(window).height();
-            this.move(false);
-        };
-        SolitairePlayer.prototype.showHelp = function () {
-            document.location = this.returnUrl;
-            return false;
+            this.redraw();
         };
         SolitairePlayer.prototype.undoMove = function () {
-            this.move({ action: 'undo' });
+            if (this.cardGame.moves.length > 0) {
+                this.cardGame = this.createGame(this.cardGame.type, this.cardGame.number, this.cardGame.moves.slice(0, -1));
+                this.redraw();
+            }
             return false;
         };
-        SolitairePlayer.prototype.move = function (data) {
+        SolitairePlayer.prototype.redraw = function () {
             var _this = this;
-            if (!data || this.cardGame.move(data)) {
-                this.updating = true;
-                var state = this.cardGame.save();
-                history.replaceState(null, '', '#' + state);
-                window.setTimeout(function () {
-                    _this.updating = false;
-                }, 0);
-                var gameState = this.cardGame.serialize();
-                this.zoom = 1;
-                this.offsetx = 0;
-                this.measured = { x: 0, y: 0, w: 0, h: 0 };
-                this.drawGameState(gameState);
-                this.zoom = Math.min(this.width / (this.measured.w - this.offsetx), this.height / this.measured.h);
-                this.offsetx = Math.max(0, (this.width - this.measured.w * this.zoom) / 2);
-                var idElement = document.querySelector("#" + this.id);
-                idElement.innerHTML = this.drawGameState(gameState);
-                var click = ('MouseEvent' in window) ? 'click' : 'touchend';
-                $('.card.drag').draggable({ revert: true, scroll: false, revertDuration: 100 });
-                $('.card.open.top').on(click, this.doubleClickCard.bind(this));
-                $('.stack.empty,.card.open.top').droppable({ tolerance: "touch", drop: this.dropCards.bind(this) });
-                $('.stack.empty,.card.closed.top').on(click, this.clickCard.bind(this));
-                $('.stack.deck,.card.closed.top').css('cursor', 'pointer');
-                $('.button.number').on(click, this.chooseGameNumber.bind(this));
-                $('.button.undo').on(click, this.undoMove.bind(this));
-                if (this.hasFullScreen()) {
-                    $('.button.fullscreen').on(click, this.toggleFullScreen.bind(this));
-                }
-                $('.button.restart').on(click, this.restartGame.bind(this));
-                $('.button.end').on(click, this.endGame.bind(this));
-                if (gameState.won) {
-                    setTimeout(function () {
-                        new AlertDialog_js_1.AlertDialog(_this, 'Congratulations, you\'ve won!', function () {
-                            _this.cardGame = new CardGame_js_1.CardGame(gameState.type);
-                            _this.move(false);
-                        });
-                    }.bind(this), 0);
-                }
+            this.updating = true;
+            history.replaceState(null, '', '#' + this.cardGame.toHashString());
+            window.setTimeout(function () {
+                _this.updating = false;
+            }, 0);
+            this.zoom = 1;
+            this.offsetx = 0;
+            this.measured = { x: 0, y: 0, w: 0, h: 0 };
+            this.drawGame();
+            this.zoom = Math.min(this.width / (this.measured.w - this.offsetx), this.height / this.measured.h);
+            this.offsetx = Math.max(0, (this.width - this.measured.w * this.zoom) / 2);
+            var idElement = document.querySelector("#" + this.id);
+            idElement.innerHTML = this.drawGame();
+            var click = ('MouseEvent' in window) ? 'click' : 'touchend';
+            $('.card.drag').draggable({ revert: true, scroll: false, revertDuration: 100 });
+            $('.card.open.top').on(click, this.doubleClickCard.bind(this));
+            $('.stack.empty,.card.open.top').droppable({ tolerance: "touch", drop: this.dropCards.bind(this) });
+            $('.stack.empty,.card.closed.top').on(click, this.clickCard.bind(this));
+            $('.stack.deck,.card.closed.top').css('cursor', 'pointer');
+            $('.button.number').on(click, this.chooseGameNumber.bind(this));
+            $('.button.undo').on(click, this.undoMove.bind(this));
+            if (this.hasFullScreen()) {
+                $('.button.fullscreen').on(click, this.toggleFullScreen.bind(this));
+            }
+            $('.button.restart').on(click, this.restartGame.bind(this));
+            $('.button.end').on(click, this.endGame.bind(this));
+            if (this.cardGame.won) {
+                setTimeout(function () {
+                    new AlertDialog_js_1.AlertDialog(_this, 'Congratulations, you\'ve won!', function () {
+                        _this.cardGame = _this.createGame(_this.cardGame.type);
+                        _this.redraw();
+                    });
+                }.bind(this), 0);
             }
         };
-        ;
         return SolitairePlayer;
     }());
     exports.SolitairePlayer = SolitairePlayer;

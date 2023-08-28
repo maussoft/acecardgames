@@ -3,8 +3,8 @@ import { Stack } from "../Stack.js";
 
 class BakersDozenStack extends Stack {
 
-	constructor(data: any) {
-		super(data);
+	constructor(x: number, y: number) {
+		super(x, y, 'bakers-dozen');
 		this.maxdrag = 1;
 		this.openy = 33;
 	}

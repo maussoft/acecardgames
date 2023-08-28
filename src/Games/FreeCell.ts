@@ -1,30 +1,31 @@
+import { Stack } from "../Stack.js";
+import { AceStack } from "../Stacks/AceStack.js";
+import { FreeKingStack } from "../Stacks/FreeKingStack.js";
+import { FreeStack } from "../Stacks/FreeStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 class FreeCell extends SolitaireGame {
-	constructor(data: any) {
-		super(data);
-	}
 
-	getStacksData(): object {
+	protected getStackLayout(): Stack[] {
 		return [
-			{ x: 0, y: 0, type: 'free' },
-			{ x: 1, y: 0, type: 'free' },
-			{ x: 2, y: 0, type: 'free' },
-			{ x: 3, y: 0, type: 'free' },
-			{ x: 4, y: 0, type: 'ace' },
-			{ x: 5, y: 0, type: 'ace' },
-			{ x: 6, y: 0, type: 'ace' },
-			{ x: 7, y: 0, type: 'ace' },
-			{ x: 0, y: 1, type: 'free-king' },
-			{ x: 1, y: 1, type: 'free-king' },
-			{ x: 2, y: 1, type: 'free-king' },
-			{ x: 3, y: 1, type: 'free-king' },
-			{ x: 4, y: 1, type: 'free-king' },
-			{ x: 5, y: 1, type: 'free-king' },
-			{ x: 6, y: 1, type: 'free-king' },
-			{ x: 7, y: 1, type: 'free-king' }
+			new FreeStack(0, 0),
+			new FreeStack(1, 0),
+			new FreeStack(2, 0),
+			new FreeStack(3, 0),
+			new AceStack(4, 0),
+			new AceStack(5, 0),
+			new AceStack(6, 0),
+			new AceStack(7, 0),
+			new FreeKingStack(0, 1),
+			new FreeKingStack(1, 1),
+			new FreeKingStack(2, 1),
+			new FreeKingStack(3, 1),
+			new FreeKingStack(4, 1),
+			new FreeKingStack(5, 1),
+			new FreeKingStack(6, 1),
+			new FreeKingStack(7, 1),
 		];
-	};
+	}
 
 	onStartup(): void {
 		var deck = this.indices['free'][0];
@@ -38,7 +39,7 @@ class FreeCell extends SolitaireGame {
 			card[0].open = true;
 			this.stacks[stack].push(card);
 		}
-	};
+	}
 
 	onTurn(): void {
 		var frees = this.indices['free'];
@@ -98,7 +99,7 @@ class FreeCell extends SolitaireGame {
 			}
 		}
 		return false;
-	};
+	}
 
 }
 

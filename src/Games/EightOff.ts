@@ -1,32 +1,32 @@
+import { AceStack } from "../Stacks/AceStack.js";
+import { EightOffStack } from "../Stacks/EightOffStack.js";
+import { FreeStack } from "../Stacks/FreeStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 class EightOff extends SolitaireGame {
-	constructor(data: any) {
-		super(data);
-	}
 
-	getStacksData = function () {
+	protected getStackLayout = function () {
 		return [
-			{ x: 3, y: 0, type: 'ace' },
-			{ x: 4, y: 0, type: 'ace' },
-			{ x: 5, y: 0, type: 'ace' },
-			{ x: 6, y: 0, type: 'ace' },
-			{ x: 0, y: 0, type: 'free' },
-			{ x: 0, y: 1, type: 'free' },
-			{ x: 0, y: 2, type: 'free' },
-			{ x: 0, y: 3, type: 'free' },
-			{ x: 9, y: 0, type: 'free' },
-			{ x: 9, y: 1, type: 'free' },
-			{ x: 9, y: 2, type: 'free' },
-			{ x: 9, y: 3, type: 'free' },
-			{ x: 1, y: 1, type: 'eight-off' },
-			{ x: 2, y: 1, type: 'eight-off' },
-			{ x: 3, y: 1, type: 'eight-off' },
-			{ x: 4, y: 1, type: 'eight-off' },
-			{ x: 5, y: 1, type: 'eight-off' },
-			{ x: 6, y: 1, type: 'eight-off' },
-			{ x: 7, y: 1, type: 'eight-off' },
-			{ x: 8, y: 1, type: 'eight-off' }
+			new AceStack(3, 0),
+			new AceStack(4, 0),
+			new AceStack(5, 0),
+			new AceStack(6, 0),
+			new FreeStack(0, 0),
+			new FreeStack(0, 1),
+			new FreeStack(0, 2),
+			new FreeStack(0, 3),
+			new FreeStack(9, 0),
+			new FreeStack(9, 1),
+			new FreeStack(9, 2),
+			new FreeStack(9, 3),
+			new EightOffStack(1, 1),
+			new EightOffStack(2, 1),
+			new EightOffStack(3, 1),
+			new EightOffStack(4, 1),
+			new EightOffStack(5, 1),
+			new EightOffStack(6, 1),
+			new EightOffStack(7, 1),
+			new EightOffStack(8, 1),
 		];
 	}
 
