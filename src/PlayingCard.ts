@@ -12,7 +12,7 @@ export class PlayingCard {
 		this.open = open;
 	}
 
-	onClick() {
+	public onClick(): boolean {
 		if (!this.open) {
 			this.open = true;
 			return true;

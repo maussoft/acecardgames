@@ -24,7 +24,7 @@ export class Fortress extends SolitaireGame {
 		];
 	}
 
-	onStartup(): void {
+	public onStartup(): void {
 		var deck = this.indices['ace'][0];
 		var fortress = this.indices['fortress'];
 		this.createCards(deck);
@@ -37,7 +37,7 @@ export class Fortress extends SolitaireGame {
 		}
 	}
 
-	onDoubleClick(stack: number): boolean {
+	public onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

@@ -24,7 +24,7 @@ export class PasSeul extends SolitaireGame {
 		];
 	}
 
-	onStartup(): void {
+	public onStartup(): void {
 		var deck = this.indices['deck'][0];
 		var waste = this.indices['waste'][0];
 		this.stacks[waste].openx = 0;
@@ -38,7 +38,7 @@ export class PasSeul extends SolitaireGame {
 		}
 	}
 
-	onClick(stack: number): boolean {
+	public onClick(stack: number): boolean {
 		var deck = this.indices['deck'][0];
 		var waste = this.indices['waste'][0];
 		if (stack == deck) {
@@ -54,7 +54,7 @@ export class PasSeul extends SolitaireGame {
 		return false;
 	}
 
-	onDoubleClick(stack: number): boolean {
+	public onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

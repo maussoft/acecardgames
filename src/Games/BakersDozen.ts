@@ -27,7 +27,7 @@ export class BakersDozen extends SolitaireGame {
 		];
 	}
 
-	onStartup(): void {
+	public onStartup(): void {
 		var deck = this.indices['ace'][0];
 		var dozen = this.indices['bakers-dozen'];
 		var aces = this.indices['ace'];
@@ -51,7 +51,7 @@ export class BakersDozen extends SolitaireGame {
 		}
 	}
 
-	onDoubleClick(stack: number): boolean {
+	public onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

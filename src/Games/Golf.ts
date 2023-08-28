@@ -19,7 +19,7 @@ export class Golf extends SolitaireGame {
 		];
 	}
 
-	onStartup(): void {
+	public onStartup(): void {
 		var deck = this.indices['deck'][0];
 		var golfs = this.indices['golf'];
 		this.createCards(deck);
@@ -31,7 +31,7 @@ export class Golf extends SolitaireGame {
 		}
 	}
 
-	onClick(stack: number): boolean {
+	public onClick(stack: number): boolean {
 		var deck = this.indices['deck'][0];
 		var waste = this.indices['golf-waste'][0];
 		if (stack == deck) {
@@ -47,7 +47,7 @@ export class Golf extends SolitaireGame {
 		return false;
 	}
 
-	onDoubleClick(stack: number): boolean {
+	public onDoubleClick(stack: number): boolean {
 		var target = this.indices['golf-waste'][0];
 		if (this.stacks[target].accept(this.stacks[stack].top())) {
 			this.stacks[target].push(this.stacks[stack].pop());

@@ -27,7 +27,7 @@ export class FreeCell extends SolitaireGame {
 		];
 	}
 
-	onStartup(): void {
+	public onStartup(): void {
 		var deck = this.indices['free'][0];
 		var kings = this.indices['free-king'];
 		this.createCards(deck);
@@ -81,7 +81,7 @@ export class FreeCell extends SolitaireGame {
 		}
 	}
 
-	onDoubleClick(stack: number): boolean {
+	public onDoubleClick(stack: number): boolean {
 		var aces = this.indices['ace'];
 		for (var i = 0; i < aces.length; i++) {
 			var target = aces[i];

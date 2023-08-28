@@ -37,7 +37,7 @@ export class SpiderFourSuits extends SolitaireGame {
 		];
 	}
 
-	onStartup(): void {
+	public onStartup(): void {
 		var deck = this.indices['deck'][0];
 		var spiders = this.indices['spider'];
 		this.createCards(deck);
@@ -72,7 +72,7 @@ export class SpiderFourSuits extends SolitaireGame {
 		}
 	}
 
-	onClick(stack: number): boolean {
+	public onClick(stack: number): boolean {
 		var deck = this.indices['deck'][0];
 		var spiders = this.indices['spider'];
 		if (stack == deck) {
@@ -90,7 +90,7 @@ export class SpiderFourSuits extends SolitaireGame {
 		}
 	}
 
-	onDoubleClick(stack: number): boolean {
+	public onDoubleClick(stack: number): boolean {
 		return false;
 	}
 
