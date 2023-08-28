@@ -1,20 +1,20 @@
 import { PlayingCard } from "./PlayingCard.js";
 
-export class Stack {
+export abstract class Stack {
 
-	x: number;
-	y: number;
-	openx: number;
-	openy: number;
-	closedx: number;
-	closedy: number;
-	maxdrag: number;
-	maxaccept: number;
-	foundation: boolean;
-	cards: PlayingCard[];
-	type: string;
+	public x: number;
+	public y: number;
+	public openx: number;
+	public openy: number;
+	public closedx: number;
+	public closedy: number;
+	public maxdrag: number;
+	public maxaccept: number;
+	public foundation: boolean;
+	public cards: PlayingCard[];
+	public type: string;
 
-	constructor(x: number, y: number, type: string) {
+	public constructor(x: number, y: number, type: string) {
 		this.x = x;
 		this.y = y;
 
@@ -31,16 +31,16 @@ export class Stack {
 		this.type = type;
 	}
 
-	onClick() {
+	public onClick(): boolean {
 		if (!this.cards.length) return false;
 		return this.cards[this.cards.length - 1].onClick();
 	}
 
-	empty(): boolean {
+	public empty(): boolean {
 		return this.cards.length == 0;
 	}
 
-	height(): number {
+	public height(): number {
 		return this.cards.length;
 	}
 
@@ -48,23 +48,23 @@ export class Stack {
 		return false;
 	}
 
-	push(cards: PlayingCard[]) {
+	public push(cards: PlayingCard[]) {
 		for (var i = 0; i < cards.length; i++) {
 			if (cards[i]) this.cards.push(cards[i]);
 		}
 	}
 
-	pop(amount: number = 1): PlayingCard[] {
+	public pop(amount: number = 1): PlayingCard[] {
 		if (this.cards.length < amount) amount = this.cards.length;
 		return this.cards.splice(this.cards.length - amount, amount);
 	}
 
-	top(amount: number = 1) {
+	public top(amount: number = 1) {
 		if (this.cards.length < amount) amount = this.cards.length;
 		return this.cards.slice(this.cards.length - amount, this.cards.length);
 	}
 
-	shuffle(seed: number): void {
+	public shuffle(seed: number): void {
 		// magic constants
 		var rand = function (max: number) {
 			seed = (seed * 214013 + 2531011) & 0x7fffffff;

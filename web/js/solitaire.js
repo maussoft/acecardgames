@@ -1775,7 +1775,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;';
             html += 'position:absolute;" data-num="' + num + '" ';
             html += 'class="' + classes.join(' ') + '">';
-            html += '<img src="img/cards.svg#' + name + '" alt="' + name + '" style="width:' + pos.w + 'px;height:' + pos.h + 'px;" />';
+            html += '<img src="img/cards.svg#' + name + '" style="width:' + pos.w + 'px;height:' + pos.h + 'px;" />';
             return html;
         };
         SolitairePlayer.prototype.bestDropTarget = function (card, source) {
