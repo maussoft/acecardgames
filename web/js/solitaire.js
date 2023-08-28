@@ -1666,11 +1666,11 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             html += '<div style="float:left;">';
             var title = this.cardGame.getTitle();
             html += this.drawButton(title + '&nbsp; #' + this.cardGame.number, 'Choose Game', 'number') + ' ';
-            html += this.drawButton('&nbsp;<i class="icon-reply"></i>&nbsp;', 'Undo Move', 'undo') + ' ';
+            html += this.drawButton('&nbsp;&#9100;&nbsp;', 'Undo Move', 'undo') + ' ';
             html += '</div>';
             html += '<div style="float:right;">';
-            html += this.drawButton('&nbsp;<i class="icon-reload"></i>&nbsp;', 'Restart Game', 'restart') + ' ';
-            html += this.drawButton('&nbsp;<i class="icon-cross_mark"></i>&nbsp;', 'Exit Game', 'end') + ' ';
+            html += this.drawButton('&nbsp;&#8635;&nbsp;', 'Restart Game', 'restart') + ' ';
+            html += this.drawButton('&nbsp;&#10006;&nbsp;', 'Exit Game', 'end') + ' ';
             html += '</div></div>';
             var stacks = this.cardGame.getStacks();
             for (var i = 0; i < stacks.length; i++) {
