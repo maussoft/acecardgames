@@ -2008,9 +2008,12 @@ define("index", ["require", "exports", "SolitairePlayer"], function (require, ex
         var game = $('#game').data("game");
         var returnUrl = $('#game').data("return-url");
         var sprites = $('#game').data("sprites");
-        var svgDoc = document.getElementById(sprites).contentDocument;
-        $('#' + sprites).replaceWith(svgDoc.getElementsByTagNameNS('http://www.w3.org/2000/svg', 'svg')[0].outerHTML);
-        new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl);
+        var svg = document.getElementById(sprites);
+        svg.addEventListener("load", function () {
+            var svgDoc = svg.contentDocument;
+            $('#' + sprites).replaceWith(svgDoc.getElementsByTagNameNS('http://www.w3.org/2000/svg', 'svg')[0].outerHTML);
+            new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl);
+        }, false);
     });
     $(document).on('touchmove', function (evt) {
         evt.preventDefault();
