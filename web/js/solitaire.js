@@ -1773,7 +1773,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.addGraphic = function (pos, name, classes, num) {
             var html = '';
             html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;width:' + pos.w + 'px;height:' + pos.h + 'px;';
-            html += 'background-image:url(\'img/cards.svg#' + name + '\');';
+            html += 'background-image:url(\'/img/cards.svg#' + name + '\');';
             html += 'position:absolute;" data-num="' + num + '" ';
             html += 'class="' + classes.join(' ') + '">';
             return html;
