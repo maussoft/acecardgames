@@ -28,15 +28,17 @@ export class SolitairePlayer {
     private measured = new Rectangle(0, 0, 0, 0);
     private updating = false;
     private returnUrl: string;
+    private spritesUrl: string;
     private width: number;
     private height: number;
     private resizeTimer: ReturnType<typeof setTimeout>;
     private cardGame: SolitaireGame;
 
-    public constructor(id: string, game: string, returnUrl: string) {
+    public constructor(id: string, game: string, returnUrl: string, spritesUrl: string) {
         var _this = this;
         this.id = id;
         this.returnUrl = returnUrl;
+        this.spritesUrl = spritesUrl;
         this.width = window.innerWidth;
         this.height = window.innerHeight;
         this.cardGame = this.createGame(game);
@@ -217,13 +219,11 @@ export class SolitairePlayer {
     private addGraphic(pos: Rectangle, name: string, classes: string[], num: number) {
         var html = '';
         html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;';
-        //html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;width:' + pos.w + 'px;height:' + pos.h + 'px;';
-        //html += 'background-image:url(\'/img/cards.svg#' + name + '\');';
         html += 'position:absolute;" data-num="' + num + '" ';
         html += 'class="' + classes.join(' ') + '">';
         html += '<svg role="img" viewBox="0,0,150,200" ';
         html += 'width="' + pos.w + '" height="' + pos.h + '">';
-        html += '<use xlink:href="#' + name + '"/></svg>';
+        html += '<use xlink:href="' + this.spritesUrl + '#' + name + '"/></svg>';
         return html;
     }
 

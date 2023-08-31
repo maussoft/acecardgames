@@ -1581,7 +1581,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SolitairePlayer = void 0;
     var SolitairePlayer = /** @class */ (function () {
-        function SolitairePlayer(id, game, returnUrl) {
+        function SolitairePlayer(id, game, returnUrl, spritesUrl) {
             this.zoom = 2;
             this.offsetx = 0;
             this.measured = new Rectangle_js_1.Rectangle(0, 0, 0, 0);
@@ -1589,6 +1589,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var _this = this;
             this.id = id;
             this.returnUrl = returnUrl;
+            this.spritesUrl = spritesUrl;
             this.width = window.innerWidth;
             this.height = window.innerHeight;
             this.cardGame = this.createGame(game);
@@ -1773,13 +1774,11 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.addGraphic = function (pos, name, classes, num) {
             var html = '';
             html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;';
-            //html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;width:' + pos.w + 'px;height:' + pos.h + 'px;';
-            //html += 'background-image:url(\'/img/cards.svg#' + name + '\');';
             html += 'position:absolute;" data-num="' + num + '" ';
             html += 'class="' + classes.join(' ') + '">';
             html += '<svg role="img" viewBox="0,0,150,200" ';
             html += 'width="' + pos.w + '" height="' + pos.h + '">';
-            html += '<use xlink:href="#' + name + '"/></svg>';
+            html += '<use xlink:href="' + this.spritesUrl + '#' + name + '"/></svg>';
             return html;
         };
         SolitairePlayer.prototype.bestDropTarget = function (card, source) {
@@ -2005,16 +2004,10 @@ define("index", ["require", "exports", "SolitairePlayer"], function (require, ex
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     $(function () {
-        $.ajax({
-            url: $('#game').data("sprites-url"),
-            dataType: "text",
-            success: function (response) {
-                $(document.body).prepend('<div style="display:none">' + response + '</div>');
-                var game = $('#game').data("game");
-                var returnUrl = $('#game').data("return-url");
-                new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl);
-            }
-        });
+        var game = $('#game').data("game");
+        var returnUrl = $('#game').data("return-url");
+        var spritesUrl = $('#game').data("sprites-url");
+        new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl, spritesUrl);
     });
     $(document).on('touchmove', function (evt) {
         evt.preventDefault();
