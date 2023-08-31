@@ -2003,12 +2003,10 @@ define("Dialog", ["require", "exports"], function (require, exports) {
 define("index", ["require", "exports", "SolitairePlayer"], function (require, exports, SolitairePlayer_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    $(function () {
-        var game = $('#game').data("game");
-        var returnUrl = $('#game').data("return-url");
-        var spritesUrl = $('#game').data("sprites-url");
-        new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl, spritesUrl);
-    });
+    var game = $('#game').data("game");
+    var returnUrl = $('#game').data("return-url");
+    var spritesUrl = $('#game').data("sprites-url");
+    new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl, spritesUrl);
     $(document).on('touchmove', function (evt) {
         evt.preventDefault();
     });
