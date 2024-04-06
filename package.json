@@ -3,9 +3,11 @@
     "@types/jquery": "^3.5.17",
     "@types/jqueryui": "^1.12.17",
     "live-server": "^1.2.2",
-    "typescript": "^5.2.2"
+    "typescript": "^5.2.2",
+    "javascript-obfuscator": "4.1.0"
   },
   "scripts": {
-    "dev": "node_modules/live-server/live-server.js --mount=/src:src web & node_modules/typescript/bin/tsc -w"
+    "dev": "node_modules/live-server/live-server.js --mount=/src:src web & node_modules/typescript/bin/tsc -w",
+    "build": "node_modules/javascript-obfuscator/bin/javascript-obfuscator web/js/solitaire.js --output dist/solitaire.js"
   }
 }
