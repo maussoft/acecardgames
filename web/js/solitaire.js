@@ -1201,33 +1201,32 @@ define("Games/EightOff", ["require", "exports", "Stacks/AceStack", "Stacks/Eight
     var EightOff = /** @class */ (function (_super) {
         __extends(EightOff, _super);
         function EightOff() {
-            var _this = _super !== null && _super.apply(this, arguments) || this;
-            _this.getStackLayout = function () {
-                return [
-                    new AceStack_js_7.AceStack(3, 0),
-                    new AceStack_js_7.AceStack(4, 0),
-                    new AceStack_js_7.AceStack(5, 0),
-                    new AceStack_js_7.AceStack(6, 0),
-                    new FreeStack_js_3.FreeStack(0, 0),
-                    new FreeStack_js_3.FreeStack(0, 1),
-                    new FreeStack_js_3.FreeStack(0, 2),
-                    new FreeStack_js_3.FreeStack(0, 3),
-                    new FreeStack_js_3.FreeStack(9, 0),
-                    new FreeStack_js_3.FreeStack(9, 1),
-                    new FreeStack_js_3.FreeStack(9, 2),
-                    new FreeStack_js_3.FreeStack(9, 3),
-                    new EightOffStack_js_1.EightOffStack(1, 1),
-                    new EightOffStack_js_1.EightOffStack(2, 1),
-                    new EightOffStack_js_1.EightOffStack(3, 1),
-                    new EightOffStack_js_1.EightOffStack(4, 1),
-                    new EightOffStack_js_1.EightOffStack(5, 1),
-                    new EightOffStack_js_1.EightOffStack(6, 1),
-                    new EightOffStack_js_1.EightOffStack(7, 1),
-                    new EightOffStack_js_1.EightOffStack(8, 1),
-                ];
-            };
-            return _this;
+            return _super !== null && _super.apply(this, arguments) || this;
         }
+        EightOff.prototype.getStackLayout = function () {
+            return [
+                new AceStack_js_7.AceStack(3, 0),
+                new AceStack_js_7.AceStack(4, 0),
+                new AceStack_js_7.AceStack(5, 0),
+                new AceStack_js_7.AceStack(6, 0),
+                new FreeStack_js_3.FreeStack(0, 0),
+                new FreeStack_js_3.FreeStack(0, 1),
+                new FreeStack_js_3.FreeStack(0, 2),
+                new FreeStack_js_3.FreeStack(0, 3),
+                new FreeStack_js_3.FreeStack(9, 0),
+                new FreeStack_js_3.FreeStack(9, 1),
+                new FreeStack_js_3.FreeStack(9, 2),
+                new FreeStack_js_3.FreeStack(9, 3),
+                new EightOffStack_js_1.EightOffStack(1, 1),
+                new EightOffStack_js_1.EightOffStack(2, 1),
+                new EightOffStack_js_1.EightOffStack(3, 1),
+                new EightOffStack_js_1.EightOffStack(4, 1),
+                new EightOffStack_js_1.EightOffStack(5, 1),
+                new EightOffStack_js_1.EightOffStack(6, 1),
+                new EightOffStack_js_1.EightOffStack(7, 1),
+                new EightOffStack_js_1.EightOffStack(8, 1),
+            ];
+        };
         EightOff.prototype.onStartup = function () {
             var free = this.indices['free'];
             var eight = this.indices['eight-off'];

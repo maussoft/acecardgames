@@ -2,10 +2,11 @@ import { AceStack } from "../Stacks/AceStack.js";
 import { EightOffStack } from "../Stacks/EightOffStack.js";
 import { FreeStack } from "../Stacks/FreeStack.js";
 import { SolitaireGame } from "../SolitaireGame.js";
+import { Stack } from "../Stack.js";
 
 export class EightOff extends SolitaireGame {
 
-	protected getStackLayout = function () {
+	protected getStackLayout(): Stack[] {
 		return [
 			new AceStack(3, 0),
 			new AceStack(4, 0),
