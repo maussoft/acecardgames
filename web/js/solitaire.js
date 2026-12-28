@@ -2213,6 +2213,8 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game.fx .card.flip-in { animation: acg-flip 0.35s ease-out; transform-origin: 50% 50%; }',
                 '@keyframes acg-flip { 0% { transform: perspective(900px) rotateY(-90deg) scale(1.08); } 60% { transform: perspective(900px) rotateY(12deg) scale(1.04); } 100% { transform: perspective(900px) rotateY(0) scale(1); } }',
                 // the deal: cards fly with an ease out like cards4win (fast at first, slow at the end)
+                '#game .hint-ghost { position: absolute; z-index: 150; pointer-events: none; opacity: 0.6; transition: transform 0.5s cubic-bezier(0.45, 0, 0.25, 1) 0.15s, opacity 0.3s; }',
+                '#game .hint-ghost img { box-shadow: 0 8px 18px rgba(0,0,0,0.35) !important; animation: none !important; }',
                 '#game .deal-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 100; }',
                 '#game .deal-card { position: absolute; transition: transform 0.26s cubic-bezier(0.33, 1, 0.68, 1); border-radius: 4%; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }',
                 '#game.fx .card > img { transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; }',
@@ -2451,6 +2453,8 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.offsetx = 0;
             this.measured = new Rectangle_js_1.Rectangle(0, 0, 0, 0);
             this.updating = false;
+            // no game in the address yet: the game list is shown and the address stays bare until a game is picked or played
+            this.picking = false;
             this.redoStack = [];
             this.hints = [];
             this.hintKey = '';
@@ -2485,6 +2489,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     loaded = null;
                 }
             }
+            this.picking = !loaded;
             this.cardGame = loaded || this.createGame(game);
             this.resumeOrStartSession();
             this.markSeen();
@@ -2501,6 +2506,8 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             $(window).on('beforeunload pagehide', function () { Store_js_1.Store.save(); });
             setInterval(function () { _this.tick(); }, 1000);
             this.redraw();
+            if (this.picking)
+                this.showGames();
         }
         // ---------- games and sessions ----------
         SolitairePlayer.prototype.createGame = function (type, number, moves) {
@@ -2585,6 +2592,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             if (daily === void 0) { daily = ''; }
             if (restart === void 0) { restart = false; }
             this.stopDemo('');
+            this.picking = false;
             var old = Store_js_1.Store.data.session;
             var counted = restart && old && old.started && !old.finished;
             if (!counted)
@@ -2636,6 +2644,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 return false;
             if (!fromDemo)
                 this.stopDemo('');
+            this.picking = false;
             var stacks = this.cardGame.getStacks();
             var target = move.action == 'move' ? stacks[move.target] : null;
             var foundation = target ? target.foundation : false;
@@ -2788,14 +2797,52 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var stacks = this.cardGame.getStacks();
             if (move.action == 'move') {
                 var first = stacks[move.source].cards.length - move.amount;
-                root.find('.stack[data-num="' + move.source + '"]').find('.card[data-num="' + first + '"]').first().addClass('hint');
+                var card = root.find('.stack[data-num="' + move.source + '"]').find('.card[data-num="' + first + '"]').first();
+                card.addClass('hint');
                 this.targetElement(move.target).addClass('hint-target');
+                this.ghostMove(card, move.target);
             }
             else {
                 this.targetElement(move.stack).addClass('hint-target');
             }
             var _this = this;
             this.hintTimer = setTimeout(function () { _this.clearHighlight(); }, 1600);
+        };
+        // A see-through copy of the cards of a hint flies from where they lie to where they can go.
+        SolitairePlayer.prototype.ghostMove = function (card, target) {
+            var board = $('#' + this.id).find('.c4w-board')[0];
+            var img = card.children('img')[0];
+            if (!board || !img)
+                return;
+            var area = board.getBoundingClientRect();
+            var from = img.getBoundingClientRect();
+            // where the cards land: on the top card of the target, as far down as the stack fans out, or in the empty place
+            var stack = this.cardGame.getStacks()[target];
+            var el = $('#' + this.id).find('.stack[data-num="' + target + '"]');
+            var to;
+            if (stack.cards.length) {
+                var top = el.find('.card.top > img')[0].getBoundingClientRect();
+                var last = stack.cards[stack.cards.length - 1];
+                var ox = last.open ? stack.openx : stack.closedx;
+                var oy = last.open ? stack.openy : stack.closedy;
+                to = { left: top.left + Math.max(0, ox) * this.zoom, top: top.top + Math.max(0, oy) * this.zoom };
+            }
+            else {
+                var slot = el.children('.c4w-slot')[0] || el[0];
+                var r = slot.getBoundingClientRect();
+                to = { left: r.left, top: r.top };
+            }
+            var ghost = card[0].cloneNode(true);
+            $(ghost).find('*').addBack().removeClass('hint hint-target flip-in drag').removeAttr('data-num data-id');
+            ghost.className = 'hint-ghost';
+            ghost.style.left = (from.left - area.left) + 'px';
+            ghost.style.top = (from.top - area.top) + 'px';
+            board.appendChild(ghost);
+            ghost.getBoundingClientRect(); // start the flight from here
+            ghost.style.transform = 'translate(' + (to.left - from.left) + 'px,' + (to.top - from.top) + 'px)';
+            setTimeout(function () { ghost.style.opacity = '0'; }, 900);
+            setTimeout(function () { if (ghost.parentNode)
+                ghost.parentNode.removeChild(ghost); }, 1200);
         };
         SolitairePlayer.prototype.targetElement = function (stack) {
             var el = $('#' + this.id).find('.stack[data-num="' + stack + '"]');
@@ -2808,6 +2855,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.hintTimer = null;
             $('#' + this.id).find('.hint').removeClass('hint');
             $('#' + this.id).find('.hint-target').removeClass('hint-target');
+            $('#' + this.id).find('.hint-ghost').remove();
         };
         SolitairePlayer.prototype.startDemo = function () {
             var _this = this;
@@ -3428,7 +3476,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 var fav = Store_js_1.Store.isFavorite(g.type);
                 var pct = Math.round(g.winRate * 100);
                 var level = pct >= 40 ? 'easy' : (pct >= 10 ? 'medium' : 'hard');
-                var current = g.type == _this.cardGame.type;
+                var current = !_this.picking && g.type == _this.cardGame.type;
                 var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
                 html += '<a href="#" class="gl-star' + (fav ? ' on' : '') + '" data-action="fav" data-value="' + g.type + '" role="button" aria-pressed="' + fav + '" title="' + (fav ? 'Remove from favorites' : 'Add to favorites') + '">' + (fav ? '&#9733;' : '&#9734;') + '</a>';
                 html += '<span class="gl-name">' + g.title + (current ? '<span class="gl-tag">Playing</span>' : '') + '</span>';
@@ -3885,7 +3933,8 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var _this = this;
             this.clearHighlight();
             this.updating = true;
-            history.replaceState(null, '', '#' + this.cardGame.toHashString());
+            if (!this.picking)
+                history.replaceState(null, '', '#' + this.cardGame.toHashString());
             window.setTimeout(function () {
                 _this.updating = false;
             }, 0);

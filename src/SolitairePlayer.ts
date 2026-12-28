@@ -22,6 +22,8 @@ export class SolitairePlayer {
     private offsetx = 0;
     private measured = new Rectangle(0, 0, 0, 0);
     private updating = false;
+    // no game in the address yet: the game list is shown and the address stays bare until a game is picked or played
+    private picking = false;
     private returnUrl: string;
     private cardsUrl: string;
     private width: number;
@@ -65,6 +67,7 @@ export class SolitairePlayer {
                 loaded = null;
             }
         }
+        this.picking = !loaded;
         this.cardGame = loaded || this.createGame(game);
         this.resumeOrStartSession();
         this.markSeen();
@@ -79,6 +82,7 @@ export class SolitairePlayer {
         $(window).on('beforeunload pagehide', function () { Store.save(); });
         setInterval(function () { _this.tick(); }, 1000);
         this.redraw();
+        if (this.picking) this.showGames();
     }
 
     // ---------- games and sessions ----------
@@ -163,6 +167,7 @@ export class SolitairePlayer {
     // A restart keeps a game that was started counted: it stays the same game in the statistics.
     private setGame(game: SolitaireGame, daily: string = '', restart: boolean = false): void {
         this.stopDemo('');
+        this.picking = false;
         var old = Store.data.session;
         var counted = restart && old && old.started && !old.finished;
         if (!counted) this.abandonSession();
@@ -208,6 +213,7 @@ export class SolitairePlayer {
     private userMove(move: SolitaireMove, fromDemo: boolean = false): boolean {
         if (this.paused || this.celebrating) return false;
         if (!fromDemo) this.stopDemo('');
+        this.picking = false;
         var stacks = this.cardGame.getStacks();
         var target = move.action == 'move' ? stacks[move.target] : null;
         var foundation = target ? target.foundation : false;
@@ -349,13 +355,49 @@ export class SolitairePlayer {
         var stacks = this.cardGame.getStacks();
         if (move.action == 'move') {
             var first = stacks[move.source].cards.length - move.amount;
-            root.find('.stack[data-num="' + move.source + '"]').find('.card[data-num="' + first + '"]').first().addClass('hint');
+            var card = root.find('.stack[data-num="' + move.source + '"]').find('.card[data-num="' + first + '"]').first();
+            card.addClass('hint');
             this.targetElement(move.target).addClass('hint-target');
+            this.ghostMove(card, move.target);
         } else {
             this.targetElement(move.stack).addClass('hint-target');
         }
         var _this = this;
         this.hintTimer = setTimeout(function () { _this.clearHighlight(); }, 1600);
+    }
+
+    // A see-through copy of the cards of a hint flies from where they lie to where they can go.
+    private ghostMove(card: JQuery<HTMLElement>, target: number): void {
+        var board = $('#' + this.id).find('.c4w-board')[0];
+        var img = card.children('img')[0];
+        if (!board || !img) return;
+        var area = board.getBoundingClientRect();
+        var from = img.getBoundingClientRect();
+        // where the cards land: on the top card of the target, as far down as the stack fans out, or in the empty place
+        var stack = this.cardGame.getStacks()[target];
+        var el = $('#' + this.id).find('.stack[data-num="' + target + '"]');
+        var to: { left: number, top: number };
+        if (stack.cards.length) {
+            var top = el.find('.card.top > img')[0].getBoundingClientRect();
+            var last = stack.cards[stack.cards.length - 1];
+            var ox = last.open ? stack.openx : stack.closedx;
+            var oy = last.open ? stack.openy : stack.closedy;
+            to = { left: top.left + Math.max(0, ox) * this.zoom, top: top.top + Math.max(0, oy) * this.zoom };
+        } else {
+            var slot = el.children('.c4w-slot')[0] || el[0];
+            var r = slot.getBoundingClientRect();
+            to = { left: r.left, top: r.top };
+        }
+        var ghost = card[0].cloneNode(true) as HTMLElement;
+        $(ghost).find('*').addBack().removeClass('hint hint-target flip-in drag').removeAttr('data-num data-id');
+        ghost.className = 'hint-ghost';
+        ghost.style.left = (from.left - area.left) + 'px';
+        ghost.style.top = (from.top - area.top) + 'px';
+        board.appendChild(ghost);
+        ghost.getBoundingClientRect(); // start the flight from here
+        ghost.style.transform = 'translate(' + (to.left - from.left) + 'px,' + (to.top - from.top) + 'px)';
+        setTimeout(function () { ghost.style.opacity = '0'; }, 900);
+        setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 1200);
     }
 
     private targetElement(stack: number): JQuery<HTMLElement> {
@@ -369,6 +411,7 @@ export class SolitairePlayer {
         this.hintTimer = null;
         $('#' + this.id).find('.hint').removeClass('hint');
         $('#' + this.id).find('.hint-target').removeClass('hint-target');
+        $('#' + this.id).find('.hint-ghost').remove();
     }
 
     private startDemo(): void {
@@ -888,7 +931,7 @@ export class SolitairePlayer {
             var fav = Store.isFavorite(g.type);
             var pct = Math.round(g.winRate * 100);
             var level = pct >= 40 ? 'easy' : (pct >= 10 ? 'medium' : 'hard');
-            var current = g.type == _this.cardGame.type;
+            var current = !_this.picking && g.type == _this.cardGame.type;
             var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
             html += '<a href="#" class="gl-star' + (fav ? ' on' : '') + '" data-action="fav" data-value="' + g.type + '" role="button" aria-pressed="' + fav + '" title="' + (fav ? 'Remove from favorites' : 'Add to favorites') + '">' + (fav ? '&#9733;' : '&#9734;') + '</a>';
             html += '<span class="gl-name">' + g.title + (current ? '<span class="gl-tag">Playing</span>' : '') + '</span>';
@@ -1343,7 +1386,7 @@ export class SolitairePlayer {
         var _this = this;
         this.clearHighlight();
         this.updating = true;
-        history.replaceState(null, '', '#' + this.cardGame.toHashString());
+        if (!this.picking) history.replaceState(null, '', '#' + this.cardGame.toHashString());
         window.setTimeout(function () {
             _this.updating = false;
         }, 0);

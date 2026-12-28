@@ -16,6 +16,8 @@ export class Styles {
             '#game.fx .card.flip-in { animation: acg-flip 0.35s ease-out; transform-origin: 50% 50%; }',
             '@keyframes acg-flip { 0% { transform: perspective(900px) rotateY(-90deg) scale(1.08); } 60% { transform: perspective(900px) rotateY(12deg) scale(1.04); } 100% { transform: perspective(900px) rotateY(0) scale(1); } }',
             // the deal: cards fly with an ease out like cards4win (fast at first, slow at the end)
+            '#game .hint-ghost { position: absolute; z-index: 150; pointer-events: none; opacity: 0.6; transition: transform 0.5s cubic-bezier(0.45, 0, 0.25, 1) 0.15s, opacity 0.3s; }',
+            '#game .hint-ghost img { box-shadow: 0 8px 18px rgba(0,0,0,0.35) !important; animation: none !important; }',
             '#game .deal-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 100; }',
             '#game .deal-card { position: absolute; transition: transform 0.26s cubic-bezier(0.33, 1, 0.68, 1); border-radius: 4%; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }',
             '#game.fx .card > img { transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; }',
