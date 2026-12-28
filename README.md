@@ -66,7 +66,7 @@ These games were created by Maurits van der Schee in 2003.
 
 ### How long does this exist?
 
-This collection of 13 card games, online since 2003.
+This collection of 13 card games is online since 2003.
 
 ### What technique did you use?
 
