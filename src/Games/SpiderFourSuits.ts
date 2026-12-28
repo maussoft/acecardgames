@@ -2,15 +2,12 @@ import { Stack } from "../Stack.js";
 import { DeckStack } from "../Stacks/DeckStack.js";
 import { SpiderAceStack } from "../Stacks/SpiderAceStack.js";
 import { SpiderStack } from "../Stacks/SpiderStack.js"
-import { SolitaireMove } from "../SolitaireMove.js";
 import { SolitaireGame } from "../SolitaireGame.js";
 
 export class SpiderFourSuits extends SolitaireGame {
 
-	public constructor(type: string, number: number, moves: SolitaireMove[]) {
-		super(type, number, moves);
-		this.decks = 2;
-		this.suites = 4;
+	protected getDecks(): number {
+		return 2;
 	}
 
 	protected getStackLayout(): Stack[] {

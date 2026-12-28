@@ -29,8 +29,8 @@ export abstract class SolitaireGame {
 			this.indices[stack.type].push(i);
 
 		}
-		this.decks = 1;
-		this.suites = 4;
+		this.decks = this.getDecks();
+		this.suites = this.getSuites();
 		this.moves = [];
 		this.won = false;
 		this.onStartup();
@@ -41,6 +41,15 @@ export abstract class SolitaireGame {
 	}
 
 	protected abstract getStackLayout(): Stack[];
+
+	// set before the cards are made, so subclasses override these instead of assigning the fields
+	protected getDecks(): number {
+		return 1;
+	}
+
+	protected getSuites(): number {
+		return 4;
+	}
 
 	protected abstract onStartup(): void;
 
@@ -77,9 +86,11 @@ export abstract class SolitaireGame {
 
 	protected createCards(stack: number): void {
 		var cards: PlayingCard[] = [];
+		// with fewer suits the cards are spades, or spades and hearts (as in cards4win)
+		var suits = this.suites == 1 ? ['spades'] : (this.suites == 2 ? ['spades', 'hearts'] : ['clubs', 'diamonds', 'hearts', 'spades']);
 		for (var i = 0; i < 52; i++) {
-			var color = (i % this.suites == 1 || i % this.suites == 2) ? 'red' : 'black';
-			var suit = ['clubs', 'diamonds', 'hearts', 'spades'][i % this.suites];
+			var suit = suits[i % suits.length];
+			var color = (suit == 'diamonds' || suit == 'hearts') ? 'red' : 'black';
 			var rank = Math.floor(i / 4) + 1;
 			var open = false;
 			cards[i] = new PlayingCard(color, suit, rank, open);
@@ -123,7 +134,7 @@ export abstract class SolitaireGame {
 		for (var i = 0; i < this.moves.length; i++) {
 			str += (i == 0 ? ':' : ',');
 			var data = this.moves[i];
-			str += data.action.charAt(0);
+			str += data.auto ? data.action.charAt(0).toUpperCase() : data.action.charAt(0);
 			switch (data.action) {
 				case 'click': str += s.charAt(data.stack); break;
 				case 'doubleClick': str += s.charAt(data.stack); break;
