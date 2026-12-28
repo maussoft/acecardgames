@@ -30,6 +30,9 @@ export class Klondike extends SolitaireGame {
 		var waste = this.indices['waste'][0];
 		this.stacks[waste].openx = 27;
 		var kings = this.indices['king'];
+		// like cards4win (and Microsoft Solitaire) a card may come back from a foundation to the columns
+		var aces = this.indices['ace'];
+		for (var i = 0; i < aces.length; i++) this.stacks[aces[i]].maxdrag = 1;
 		this.createCards(deck);
 		this.stacks[deck].shuffle(this.number);
 		for (var i = 0; i < kings.length * 7; i++) {

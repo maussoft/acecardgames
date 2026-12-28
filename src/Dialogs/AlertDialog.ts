@@ -3,17 +3,12 @@ import { SolitairePlayer } from "../SolitairePlayer.js";
 
 export class AlertDialog extends Dialog {
 
-	public constructor(parent: SolitairePlayer, message: string, then: Function) {
-		var zoom = parent.zoom;
-		var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
-		var label = $(document.createElement('label')).html(message + ' &nbsp;');
-		var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
-		var form = $(document.createElement('form')).append(label).append(ok) as JQuery<HTMLElement>;
-		var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-		super(parent, form, then);
-		ok.on(click, this.close.bind(this, then, true));
-		form.on("submit", this.close.bind(this, then, true));
+	public constructor(parent: SolitairePlayer, message: string, then: Function, title: string = '', okLabel: string = 'OK') {
+		var body = $('<div></div>').html(message);
+		var ok = Dialog.makeButton(okLabel, true);
+		super(parent, title, body, [ok], then, true);
+		var _this = this;
+		ok.on(Dialog.click, function () { _this.close(then, true); return false; });
 	}
 
 }
-

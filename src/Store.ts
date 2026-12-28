@@ -9,34 +9,21 @@ export interface Options {
     autoplay: string;   // 'off', 'safe' or 'all'
     autoflip: boolean;  // turn face down tableau cards automatically
     sound: boolean;
-    counters: boolean;  // show score, time and moves
+    counters: boolean;  // show the moves and the time
     confirm: boolean;   // ask before restart and quit
     animation: number;  // seconds of the winning animation, 0 is off
     effects: boolean;   // card animations (flip, slide, tilt)
+    back: string;       // card back: 'blue' or 'red'
 }
 
+// What is kept of a game, like cards4win: there is no score.
 export interface GameStats {
-    played: number;
+    played: number;      // games in which a move was made
     won: number;
-    lost: number;
-    streak: number;      // positive: wins in a row, negative: losses in a row
-    bestStreak: number;
-    worstStreak: number;
-    history: string;     // 'W' and 'L', oldest first, for the graph
-    bestScore: number | null;
-    bestTime: number | null;   // seconds
-    fewestMoves: number | null;
-    totalScore: number;
-}
-
-export interface HighScore {
-    player: string;
-    type: string;
-    number: number;
-    score: number;
-    time: number;
-    moves: number;
-    date: string;
+    streak: number;      // games won in a row, until now
+    bestStreak: number;  // the most games won in a row
+    bestTime: number | null;   // the shortest game that was won, in seconds
+    bestMoves: number | null;  // the fewest moves of a game that was won
 }
 
 export interface Session {
@@ -47,21 +34,17 @@ export interface Session {
     finished: boolean;    // the result has been counted
     demo: boolean;        // the demo played in it, so it does not count
     daily: string;        // date (yyyy-mm-dd) when started as the solitaire of the day
-    score: number;
     moves: number;
 }
 
 export interface Data {
     players: Player[];
     player: string;
-    multi: boolean;
     options: Options;
     favorites: string[];
     stats: { [player: string]: { [type: string]: GameStats } };
     daily: { [player: string]: { [date: string]: string } };
-    hiscores: HighScore[];
     session: Session | null;
-    bookmark: { key: string, hash: string } | null;
 }
 
 export class Store {
@@ -71,16 +54,13 @@ export class Store {
 
     private static defaults(): Data {
         return {
-            players: [{ id: 'p1', name: 'Player 1' }],
+            players: Store.fixedPlayers(),
             player: 'p1',
-            multi: false,
-            options: { autoplay: 'safe', autoflip: true, sound: true, counters: true, confirm: true, animation: 8, effects: true },
+            options: { autoplay: 'safe', autoflip: true, sound: true, counters: true, confirm: true, animation: 8, effects: true, back: 'blue' },
             favorites: [],
             stats: {},
             daily: {},
-            hiscores: [],
             session: null,
-            bookmark: null,
         };
     }
 
@@ -100,9 +80,14 @@ export class Store {
         } catch (e) {
             // ignore broken or blocked storage
         }
-        if (!data.players.length) data.players = Store.defaults().players;
+        // always the same four players
+        data.players = Store.fixedPlayers();
         if (!Store.findPlayer(data, data.player)) data.player = data.players[0].id;
         return data;
+    }
+
+    public static fixedPlayers(): Player[] {
+        return [1, 2, 3, 4].map(function (n) { return { id: 'p' + n, name: 'Player ' + n }; });
     }
 
     public static save(): void {
@@ -129,92 +114,52 @@ export class Store {
         return p ? p.name : '?';
     }
 
-    public static addPlayer(name: string): Player {
-        var n = 1;
-        while (Store.findPlayer(Store.data, 'p' + n)) n++;
-        var p = { id: 'p' + n, name: name };
-        Store.data.players.push(p);
-        Store.save();
-        return p;
-    }
-
-    public static removePlayer(id: string): void {
-        if (Store.data.players.length <= 1) return;
-        Store.data.players = Store.data.players.filter(function (p) { return p.id != id; });
-        delete Store.data.stats[id];
-        delete Store.data.daily[id];
-        Store.data.hiscores = Store.data.hiscores.filter(function (h) { return h.player != id; });
-        if (Store.data.player == id) Store.data.player = Store.data.players[0].id;
-        Store.save();
-    }
-
-    public static nextPlayer(): Player {
-        var players = Store.data.players;
-        for (var i = 0; i < players.length; i++) {
-            if (players[i].id == Store.data.player) {
-                Store.data.player = players[(i + 1) % players.length].id;
-                break;
-            }
-        }
-        Store.save();
-        return Store.player();
-    }
-
-    public static emptyStats(): GameStats {
+    public static stats(player: string, type: string): GameStats {
+        var all = Store.data.stats[player] || {};
+        var s: any = all[type] || {};
+        // statistics kept by an older version have more fields and losing streaks
         return {
-            played: 0, won: 0, lost: 0, streak: 0, bestStreak: 0, worstStreak: 0, history: '',
-            bestScore: null, bestTime: null, fewestMoves: null, totalScore: 0,
+            played: s.played || 0, won: s.won || 0, streak: Math.max(0, s.streak || 0), bestStreak: s.bestStreak || 0,
+            bestTime: s.bestTime == null ? null : s.bestTime,
+            bestMoves: s.bestMoves != null ? s.bestMoves : (s.fewestMoves != null ? s.fewestMoves : null),
         };
     }
 
-    public static stats(player: string, type: string): GameStats {
-        var all = Store.data.stats[player] || {};
-        return all[type] || Store.emptyStats();
+    private static put(player: string, type: string, s: GameStats): void {
+        if (!Store.data.stats[player]) Store.data.stats[player] = {};
+        Store.data.stats[player][type] = s;
+        Store.save();
     }
 
-    public static record(player: string, type: string, number: number, won: boolean, score: number, time: number, moves: number): void {
-        if (!Store.data.stats[player]) Store.data.stats[player] = {};
+    // a game counts as played when its first move is made
+    public static start(player: string, type: string): void {
         var s = Store.stats(player, type);
         s.played++;
-        s.totalScore += score;
-        s.history = (s.history + (won ? 'W' : 'L')).slice(-1000);
-        if (won) {
-            s.won++;
-            s.streak = s.streak > 0 ? s.streak + 1 : 1;
-            s.bestStreak = Math.max(s.bestStreak, s.streak);
-            if (s.bestTime === null || time < s.bestTime) s.bestTime = time;
-            if (s.fewestMoves === null || moves < s.fewestMoves) s.fewestMoves = moves;
-        } else {
-            s.lost++;
-            s.streak = s.streak < 0 ? s.streak - 1 : -1;
-            s.worstStreak = Math.max(s.worstStreak, -s.streak);
-        }
-        if (s.bestScore === null || score > s.bestScore) s.bestScore = score;
-        Store.data.stats[player][type] = s;
-        if (won) {
-            var list = Store.data.hiscores;
-            list.push({ player: player, type: type, number: number, score: score, time: time, moves: moves, date: Store.today() });
-            list.sort(function (a, b) { return b.score - a.score || a.time - b.time || a.moves - b.moves; });
-            Store.data.hiscores = list.slice(0, 20);
-        }
-        Store.save();
+        Store.put(player, type, s);
+    }
+
+    // a game that was started is won
+    public static win(player: string, type: string, seconds: number, moves: number): void {
+        var s = Store.stats(player, type);
+        s.won++;
+        s.played = Math.max(s.played, s.won);
+        s.streak++;
+        s.bestStreak = Math.max(s.bestStreak, s.streak);
+        if (s.bestTime === null || seconds < s.bestTime) s.bestTime = seconds;
+        if (s.bestMoves === null || moves < s.bestMoves) s.bestMoves = moves;
+        Store.put(player, type, s);
+    }
+
+    // a game that was started is given up: the row of games won ends
+    public static lose(player: string, type: string): void {
+        var s = Store.stats(player, type);
+        s.streak = 0;
+        Store.put(player, type, s);
     }
 
     public static clearStats(player: string): void {
         delete Store.data.stats[player];
-        delete Store.data.daily[player];
-        Store.data.hiscores = Store.data.hiscores.filter(function (h) { return h.player != player; });
         Store.save();
-    }
-
-    // sum of the best scores of all games
-    public static overallScore(player: string): number {
-        var all = Store.data.stats[player] || {};
-        var total = 0;
-        for (var type in all) {
-            if (all[type].bestScore !== null) total += all[type].bestScore as number;
-        }
-        return total;
     }
 
     public static dailyResult(player: string, date: string): string {

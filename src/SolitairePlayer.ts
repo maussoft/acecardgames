@@ -6,7 +6,7 @@ import { ConfirmDialog } from "./Dialogs/ConfirmDialog.js";
 import { PanelDialog } from "./Dialogs/PanelDialog.js";
 import { SolitaireMove } from "./SolitaireMove.js";
 import { SolitaireGame } from "./SolitaireGame.js";
-import { GameCatalog } from "./GameCatalog.js";
+import { GameCatalog, GameInfo } from "./GameCatalog.js";
 import { MoveFinder, Hint } from "./MoveFinder.js";
 import { Store, GameStats } from "./Store.js";
 import { Sound } from "./Sound.js";
@@ -23,7 +23,6 @@ export class SolitairePlayer {
     private measured = new Rectangle(0, 0, 0, 0);
     private updating = false;
     private returnUrl: string;
-    private spritesUrl: string;
     private cardsUrl: string;
     private width: number;
     private height: number;
@@ -39,18 +38,18 @@ export class SolitairePlayer {
     private demoTimer: ReturnType<typeof setInterval> | null = null;
     private demoSeen: { [key: string]: boolean } = {};
     private paused = false;
-    private peek = false;
     private celebrating = false;
     private dealing = false;
     private saveCounter = 0;
+    private noteText = '';
+    private noteTimer: ReturnType<typeof setTimeout> | null = null;
     private static cardIds = 0;
 
-    public constructor(id: string, game: string, returnUrl: string, spritesUrl: string, cardsUrl: string = '') {
+    public constructor(id: string, game: string, returnUrl: string, cardsUrl: string) {
         var _this = this;
         this.id = id;
         this.returnUrl = returnUrl;
-        this.spritesUrl = spritesUrl;
-        this.cardsUrl = cardsUrl || spritesUrl.replace(/[^\/]*$/, '') + 'cards/';
+        this.cardsUrl = cardsUrl;
         this.width = window.innerWidth;
         this.height = window.innerHeight;
         this.click = ('MouseEvent' in window) ? 'click' : 'touchend';
@@ -75,6 +74,7 @@ export class SolitairePlayer {
         $(document).on('keydown', function (e) { return _this.keyDown(e); });
         $(document).on('mousedown touchstart', function (e) {
             if (_this.demoTimer && !$(e.target).closest('.dialog').length) _this.stopDemo('');
+            if (!$(e.target).closest('.c4w-bar').length) $('#' + _this.id + ' .c4w-menu').removeClass('open');
         });
         $(window).on('beforeunload pagehide', function () { Store.save(); });
         setInterval(function () { _this.tick(); }, 1000);
@@ -123,8 +123,7 @@ export class SolitairePlayer {
     private newSession(daily: string = ''): void {
         Store.data.session = {
             key: this.gameKey(this.cardGame), player: Store.data.player, elapsed: 0,
-            started: this.userMoves() > 0, finished: false, demo: false, daily: daily,
-            score: MoveFinder.score(this.cardGame), moves: this.userMoves(),
+            started: false, finished: false, demo: false, daily: daily, moves: 0,
         };
         Store.save();
     }
@@ -139,46 +138,46 @@ export class SolitairePlayer {
         this.newSession();
     }
 
-    // Count a game that was started and not finished as lost.
-    // Returns the name of the next player in multi-player mode.
-    private abandonSession(): string {
+    // A game that was started and is left before it is won ends the row of games won.
+    private abandonSession(): void {
         var s = Store.data.session;
-        if (!s || !s.started || s.finished || s.demo) return '';
+        if (!s || !s.started || s.finished) return;
         s.finished = true;
-        var type = s.key.split('_')[0];
-        var number = parseInt(s.key.split('_')[1]);
-        Store.record(s.player, type, number, false, s.score, s.elapsed, s.moves);
+        Store.lose(s.player, s.key.split('_')[0]);
         if (s.daily) Store.setDailyResult(s.player, s.daily, 'played');
-        return Store.data.multi ? Store.nextPlayer().name : '';
     }
 
+    // Like cards4win, a game counts as played when its first move is made.
     private updateSession(): void {
         var s = Store.data.session;
         if (!s) return;
-        s.score = MoveFinder.score(this.cardGame);
         s.moves = this.userMoves();
-        if (s.moves > 0 && !s.started) {
+        if (s.moves > 0 && !s.started && !s.demo) {
             s.started = true;
+            Store.start(s.player, this.cardGame.type);
             if (s.daily) Store.setDailyResult(s.player, s.daily, 'played');
         }
     }
 
     // Start another deal (not used for undo and redo, which keep the session).
-    private setGame(game: SolitaireGame, daily: string = ''): void {
+    // A restart keeps a game that was started counted: it stays the same game in the statistics.
+    private setGame(game: SolitaireGame, daily: string = '', restart: boolean = false): void {
         this.stopDemo('');
-        var next = this.abandonSession();
+        var old = Store.data.session;
+        var counted = restart && old && old.started && !old.finished;
+        if (!counted) this.abandonSession();
         this.cardGame = game;
         this.redoStack = [];
         this.hints = [];
         this.paused = false;
         this.celebrating = false;
         this.newSession(daily);
+        if (counted) Store.data.session!.started = true;
         this.runAuto();
         this.updateSession();
         this.dealing = true;
         this.markSeen();
         this.redraw();
-        if (next) new AlertDialog(this, next + ', it is your turn.', function () { });
     }
 
     private newGame(type: string = '', daily: string = ''): void {
@@ -212,6 +211,8 @@ export class SolitairePlayer {
         var stacks = this.cardGame.getStacks();
         var target = move.action == 'move' ? stacks[move.target] : null;
         var foundation = target ? target.foundation : false;
+        // a card that the player takes back from a foundation must not go straight back up
+        var fromFoundation = move.action == 'move' && stacks[move.source].foundation;
         if (!this.cardGame.move(move)) {
             if (move.action == 'move') Sound.invalid();
             return false;
@@ -224,14 +225,14 @@ export class SolitairePlayer {
             }
         }
         this.redoStack = [];
-        this.runAuto();
+        this.runAuto(fromFoundation);
         this.updateSession();
         this.redraw();
         return true;
     }
 
     // Turn face down cards and put cards on the foundations, as the options say.
-    private runAuto(): void {
+    private runAuto(noAutoplay: boolean = false): void {
         var o = Store.data.options;
         var game = this.cardGame;
         var played = false;
@@ -244,7 +245,7 @@ export class SolitairePlayer {
                     continue;
                 }
             }
-            var move = o.autoplay != 'off' ? MoveFinder.autoMove(game, o.autoplay) : null;
+            var move = o.autoplay != 'off' && !noAutoplay ? MoveFinder.autoMove(game, o.autoplay) : null;
             if (!move || !game.move(move)) break;
             played = true;
         }
@@ -332,12 +333,12 @@ export class SolitairePlayer {
     private noMoreMoves(): void {
         var _this = this;
         if (!this.cardGame.moves.length) {
-            new AlertDialog(this, 'No moves found.', function () { });
+            new AlertDialog(this, 'There is nothing to play in this position.', function () { }, 'No moves found');
             return;
         }
-        new ConfirmDialog(this, 'No more moves. Undo the last move?', function (confirmed: boolean) {
+        new ConfirmDialog(this, 'There are no more moves. Do you want to undo the last move?', function (confirmed: boolean) {
             if (confirmed) _this.undoMove();
-        });
+        }, 'No more moves', 'Undo');
     }
 
     private highlight(move: SolitaireMove): void {
@@ -395,7 +396,7 @@ export class SolitairePlayer {
         clearInterval(this.demoTimer);
         this.demoTimer = null;
         this.redraw();
-        if (message) new AlertDialog(this, message, function () { });
+        if (message) new AlertDialog(this, message, function () { }, 'Demo');
     }
 
     // ---------- timer and keys ----------
@@ -418,15 +419,10 @@ export class SolitairePlayer {
 
     private statusText(): string {
         var s = Store.data.session;
-        var parts = [
-            'Score ' + MoveFinder.score(this.cardGame),
-            this.formatTime(s ? s.elapsed : 0),
-            this.userMoves() + ' moves',
-        ];
-        var text = parts.join(' &middot; ');
-        if (Store.data.players.length > 1 || Store.data.multi) text = Store.player().name + ' &middot; ' + text;
-        if (this.demoTimer) text = 'Demo &middot; ' + text;
-        return text;
+        if (window.innerWidth < 600) {
+            return this.userMoves() + ' moves  \u00b7  ' + this.formatTime(s ? s.elapsed : 0);
+        }
+        return 'Moves: ' + this.userMoves() + '    Time: ' + this.formatTime(s ? s.elapsed : 0);
     }
 
     private keyDown(e: JQuery.KeyDownEvent): boolean {
@@ -445,13 +441,15 @@ export class SolitairePlayer {
                 var deck = this.deckIndex();
                 if (deck >= 0) this.userMove(new SolitaireMove('click', deck));
                 return false;
-            case 'f4': this.showStatistics('game'); return false;
+            case 'f3': this.showGames(); return false;
+            case 'f4': this.showStatistics(); return false;
             case 'f7':
                 Store.data.options.autoplay = Store.data.options.autoplay == 'off' ? 'safe' : 'off';
                 Store.save();
-                new AlertDialog(this, 'Autoplay is ' + Store.data.options.autoplay + '.', function () { });
+                this.note('Automatic moves are ' + (Store.data.options.autoplay == 'off' ? 'off' : 'on') + '.');
                 return false;
             case 'm': this.showMenu(); return false;
+            case 'f1': this.runCommand('keys'); return false;
         }
         return true;
     }
@@ -462,7 +460,7 @@ export class SolitairePlayer {
         this.stopDemo('');
         this.paused = true;
         this.redraw();
-        new PanelDialog(this, 'Paused', PanelDialog.button('Continue', 'close'), {}, function () {
+        new PanelDialog(this, 'Paused', 'The clock is stopped. The cards are hidden until you continue.' + PanelDialog.actions(PanelDialog.primary('Continue', 'close')), {}, function () {
             _this.paused = false;
             _this.redraw();
         });
@@ -470,44 +468,170 @@ export class SolitairePlayer {
 
     // ---------- drawing ----------
 
-    private drawButton(text: string, title: string, className: string): string {
+    private drawStacks(): string {
         var html = '';
-        html += '<a title="' + title + '" href="#" style="text-decoration: none; padding: ' + (this.zoom * 5) + 'px ' + (this.zoom * 10) + 'px; color: #8b8"';
-        html += 'class="button ' + className + '" ';
-        html += 'onMouseOver="this.style.color=\'white\'; this.style.backgroundColor=\'#282\'" ';
-        html += 'onMouseOut="this.style.color=\'inherit\'; this.style.backgroundColor=\'inherit\'">';
-        html += text + '</a>';
-        return html;
-    }
-
-    private drawGame(): string {
-        var html = '';
-        html += '<div style="-webkit-touch-callout: none;-webkit-user-select: none;-khtml-user-select: none;-moz-user-select: none;-ms-user-select: none;';
-        html += 'user-select: none; background-color: #060; position: absolute;width: ' + this.width + 'px; height: ' + this.height + 'px;">';
-        html += '<div style="margin: ' + (this.zoom * 12) + 'px ' + (this.offsetx + this.zoom * 8) + 'px; color: #8b8; font-weight:bold; ';
-        html += 'font-family: Arial, Helvetica, sans-serif; font-size: ' + (this.zoom * 28) + 'px;">';
-        if (Store.data.options.counters) {
-            html += '<div class="status" style="position:absolute; left:0; width:' + this.width + 'px; text-align:center; pointer-events:none; ';
-            html += 'margin-top:' + (this.zoom * 5) + 'px; font-size: ' + (this.zoom * 20) + 'px;">' + this.statusText() + '</div>';
-        }
-        html += '<div style="float:left; position:relative;">';
-        var title = GameCatalog.info(this.cardGame.type).title;
-        html += this.drawButton(title + '&nbsp; #' + this.cardGame.number, 'Choose Game Number', 'number') + ' ';
-        html += this.drawButton('&nbsp;&#9100;&nbsp;', 'Undo Move (Ctrl+Z)', 'undo') + ' ';
-        html += this.drawButton('&nbsp;&#8631;&nbsp;', 'Redo Move (Ctrl+Y)', 'redo') + ' ';
-        html += this.drawButton('&nbsp;?&nbsp;', 'Suggest a Move (H)', 'hint') + ' ';
-        html += '</div>';
-        html += '<div style="float:right; position:relative;">';
-        html += this.drawButton('&nbsp;&#9776;&nbsp;', 'Menu (M)', 'menu') + ' ';
-        html += this.drawButton('&nbsp;&#8635;&nbsp;', 'Restart Game', 'restart') + ' ';
-        html += this.drawButton('&nbsp;&#10006;&nbsp;', 'Exit Game', 'end') + ' ';
-        html += '</div></div>';
         var stacks = this.cardGame.getStacks();
         for (var i = 0; i < stacks.length; i++) {
             html += this.drawStack(stacks[i], i);
         }
-        html += '</div>';
         return html;
+    }
+
+    // the menus of the cards4win style: [label, command, key] or null for a line
+    private menuItems(): { [menu: string]: (string[] | null)[] } {
+        var o = Store.data.options;
+        // the fourth field marks an item that can be ticked: 'on' or 'off'
+        var check = function (on: boolean) { return on ? 'on' : 'off'; };
+        var options: (string[] | null)[] = [
+            ['No Automatic Moves', 'autoplay-off', '', check(o.autoplay == 'off')],
+            ['Automatic Moves When Safe', 'autoplay-safe', 'F7', check(o.autoplay == 'safe')],
+            ['Always Automatic Moves', 'autoplay-all', '', check(o.autoplay == 'all')],
+            null,
+            ['Turn Cards Automatically', 'autoflip', '', check(o.autoflip)],
+            ['Card Animations', 'effects', '', check(o.effects)],
+            ['Winning Animation', 'animation', '', check(o.animation > 0)],
+            ['Sounds', 'sound', '', check(o.sound)],
+            ['Show Moves and Time', 'counters', '', check(o.counters)],
+            ['Ask Before Restart and Exit', 'confirm', '', check(o.confirm)],
+            null,
+            ['Blue Card Back', 'back-blue', '', check(o.back != 'red')],
+            ['Red Card Back', 'back-red', '', check(o.back == 'red')],
+        ];
+        options.push(null);
+        // four players, each with their own statistics
+        for (var i = 0; i < Store.data.players.length; i++) {
+            var p = Store.data.players[i];
+            options.push([p.name, 'player-' + p.id, '', check(p.id == Store.data.player)]);
+        }
+        if ((document.documentElement as any).requestFullscreen) options.push(null, ['Full Screen', 'fullscreen', '']);
+        return {
+            'Game': [
+                ['New Game', 'new', 'F2'],
+                ['Restart Game', 'restart', ''],
+                ['Select Game...', 'games', 'F3'],
+                ['Game Number...', 'number', ''],
+                ['Random Game', 'random', ''],
+                ['Solitaire of the Day...', 'daily', ''],
+                null,
+                ['Undo', 'undo', 'Ctrl+Z'],
+                ['Redo', 'redo', 'Ctrl+Y'],
+                ['Hint', 'hint', 'H'],
+                ['Demo', 'demo', ''],
+                ['Pause', 'pause', 'P'],
+                null,
+                ['Statistics...', 'stats', 'F4'],
+                null,
+                ['Exit', 'exit', ''],
+            ],
+            'Options': options,
+            'Help': [
+                ['Keys...', 'keys', 'F1'],
+                ['About...', 'about', ''],
+            ],
+        };
+    }
+
+    private drawShell(): string {
+        var html = '<div class="c4w-root">';
+        html += '<div class="c4w-bar">';
+        var menus = this.menuItems();
+        for (var title in menus) {
+            html += '<div class="c4w-menu"><a href="#" draggable="false">' + title + '</a><div class="c4w-drop">';
+            var items = menus[title];
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                if (!item) html += '<hr>';
+                // every item keeps room for a tick, so the labels line up
+                else html += '<a href="#" draggable="false" data-cmd="' + item[1] + '"><i class="tick">' + (item[3] == 'on' ? '&#10003;' : '') + '</i><b class="lbl">' + item[0] + '</b>' + (item[2] ? '<span class="key">' + item[2] + '</span>' : '') + '</a>';
+            }
+            html += '</div></div>';
+        }
+        html += '</div>';
+        html += '<div class="c4w-board"></div>';
+        html += '<div class="c4w-status">';
+        var left = GameCatalog.info(this.cardGame.type).title + (window.innerWidth < 600 ? ' #' : '&nbsp;&nbsp; Game ') + this.cardGame.number;
+        if (this.demoTimer) left = 'Demo&nbsp;&nbsp; ' + left;
+        html += '<span class="c4w-left">' + left + '</span>';
+        html += '<span class="c4w-note">' + this.escape(this.noteText) + '</span>';
+        if (Store.data.options.counters) html += '<span class="status">' + this.statusText() + '</span>';
+        html += '</div></div>';
+        return html;
+    }
+
+    // a remark in the status bar
+    private note(text: string): void {
+        var _this = this;
+        this.noteText = text;
+        $('#' + this.id + ' .c4w-note').text(text);
+        if (this.noteTimer) clearTimeout(this.noteTimer);
+        this.noteTimer = setTimeout(function () {
+            _this.noteText = '';
+            $('#' + _this.id + ' .c4w-note').text('');
+        }, 4000);
+    }
+
+    private runCommand(cmd: string): void {
+        var _this = this;
+        var o = Store.data.options;
+        var toggled = function (text: string) {
+            Store.save();
+            Sound.enabled = o.sound;
+            _this.runAuto();
+            _this.updateSession();
+            _this.redraw();
+            if (text) _this.note(text);
+        };
+        switch (cmd) {
+            case 'new': this.newGame(); break;
+            case 'restart': this.restartGame(); break;
+            case 'games': this.showGames(); break;
+            case 'number': this.chooseGameNumber(); break;
+            case 'random': this.randomGame(); break;
+            case 'daily': this.showDaily(0); break;
+            case 'undo': this.undoMove(); break;
+            case 'redo': this.redoMove(); break;
+            case 'hint': this.showHint(); break;
+            case 'demo': this.startDemo(); break;
+            case 'pause': this.togglePause(); break;
+            case 'stats': this.showStatistics(); break;
+            case 'fullscreen': this.toggleFullScreen(); break;
+            case 'exit': this.endGame(); break;
+            case 'autoplay': o.autoplay = o.autoplay == 'off' ? 'safe' : 'off'; toggled('Automatic moves are ' + (o.autoplay == 'off' ? 'off.' : 'on.')); break;
+            case 'autoplay-off': o.autoplay = 'off'; toggled('Automatic moves are off.'); break;
+            case 'autoplay-safe': o.autoplay = 'safe'; toggled('Cards go to the foundations when it is safe.'); break;
+            case 'autoplay-all': o.autoplay = 'all'; toggled('Cards always go to the foundations.'); break;
+            case 'animation': o.animation = o.animation > 0 ? 0 : 8; toggled('The winning animation is ' + (o.animation ? 'on.' : 'off.')); break;
+            case 'counters': o.counters = !o.counters; toggled('Moves and time are ' + (o.counters ? 'shown.' : 'hidden.')); break;
+            case 'confirm': o.confirm = !o.confirm; toggled(o.confirm ? 'Restart and exit ask first.' : 'Restart and exit no longer ask.'); break;
+            case 'autoflip': o.autoflip = !o.autoflip; toggled('Turning cards automatically is ' + (o.autoflip ? 'on.' : 'off.')); break;
+            case 'effects': o.effects = !o.effects; toggled('Animations are ' + (o.effects ? 'on.' : 'off.')); break;
+            case 'sound': o.sound = !o.sound; toggled('Sounds are ' + (o.sound ? 'on.' : 'off.')); break;
+            case 'back-blue': o.back = 'blue'; toggled(''); break;
+            case 'back-red': o.back = 'red'; toggled(''); break;
+            case 'keys':
+                new PanelDialog(this, 'Keys', '<table class="dlg-table">' +
+                    '<tr><td>F2, N</td><td>New game</td></tr><tr><td>F3</td><td>Select game</td></tr><tr><td>F4</td><td>Statistics</td></tr>' +
+                    '<tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / redo</td></tr><tr><td>H</td><td>Hint (again for the next)</td></tr>' +
+                    '<tr><td>D, Space</td><td>Deal from the stock</td></tr><tr><td>P</td><td>Pause</td></tr><tr><td>F7</td><td>Automatic moves on or off</td></tr>' +
+                    '<tr><td>M</td><td>Menu</td></tr></table><div class="dlg-small" style="margin-top:8px;">Double click (or tap on a touch screen) to put a card away.</div>' +
+                    PanelDialog.actions(PanelDialog.primary('Close', 'close')), {});
+                break;
+            case 'about':
+                new PanelDialog(this, 'About', '<div class="dlg-small">AceCardGames: ' + GameCatalog.games.length + ' solitaire games in the browser. ' +
+                    'Everything is kept in this browser; nothing is sent to a server.<br><br>' +
+                    'The cards are the Public Domain and CC0 Playing Cards of Austin Gabriel, as used by cards4win.</div>' +
+                    PanelDialog.actions(PanelDialog.primary('Close', 'close')), {});
+                break;
+            default:
+                if (cmd.indexOf('player-') == 0) {
+                    var id = cmd.slice(7);
+                    if (id != Store.data.player) {
+                        this.switchPlayer(id);
+                        this.note(Store.player().name + ' plays now.');
+                    }
+                }
+                break;
+        }
     }
 
     private drawStack(stack: Stack, num: number): string {
@@ -515,24 +639,25 @@ export class SolitairePlayer {
         var html = '';
         if (stack.cards.length == 0) classes.push('empty');
         if (stack.type == 'deck') classes.push('deck');
-        if (this.dealing) classes.push('deal-in');
         var pos = this.getPosition(stack.x, stack.y);
         if (this.paused) {
             html += this.addGraphic(pos, 'stack', classes, num);
             html += '</div>';
             return html;
         }
-        if (stack.type == 'ace') {
-            html += this.addGraphic(pos, 'object-stack', classes, num, this.dealing ? num * 0.04 : 0);
-        } else {
-            html += this.addGraphic(pos, 'stack', classes, num, this.dealing ? num * 0.04 : 0);
+        var slot = 'stack';
+        if (stack.type == 'ace' || stack.type == 'spider-ace') slot = 'object-stack';
+        if (stack.type == 'deck' && !stack.cards.length) {
+            // an arrow when the stock can be dealt again, like cards4win
+            slot = MoveFinder.deckMove(this.cardGame) ? 'deck-slot' : 'done-slot';
         }
+        html += this.addGraphic(pos, slot, classes, num);
         var dx = 0, dy = 0;
         for (var i = 0; i < stack.cards.length; i++) {
             var card = stack.cards[i];
             var drag = i + stack.maxdrag >= stack.cards.length;
             var top = i == stack.cards.length - 1;
-            html += this.drawCard(dx, dy, card, drag, top, i, stack.type != 'deck');
+            html += this.drawCard(dx, dy, card, drag, top, i);
             if (card.open) {
                 dx = stack.openx;
                 dy = stack.openy;
@@ -564,7 +689,7 @@ export class SolitairePlayer {
         }
     }
 
-    private drawCard(x: number, y: number, card: PlayingCard, drag: boolean, top: boolean, num: number, peekable: boolean): string {
+    private drawCard(x: number, y: number, card: PlayingCard, drag: boolean, top: boolean, num: number): string {
         var classes = ['card'];
         var html = '';
         var c = card as any;
@@ -575,16 +700,11 @@ export class SolitairePlayer {
             classes.push('open');
             if (!c._seen && !this.dealing) classes.push('flip-in');
             c._seen = true;
-            html += this.addGraphic(this.getCardPosition(x, y), card.suit + '-' + card.rank, classes, num, 0, id);
+            html += this.addGraphic(this.getCardPosition(x, y), card.suit + '-' + card.rank, classes, num, id);
         } else {
             c._seen = false;
             classes.push('closed');
-            if (this.peek && peekable) {
-                classes.push('peek');
-                html += this.addGraphic(this.getCardPosition(x, y), card.suit + '-' + card.rank, classes, num, 0, id);
-            } else {
-                html += this.addGraphic(this.getCardPosition(x, y), 'closed', classes, num, 0, id);
-            }
+            html += this.addGraphic(this.getCardPosition(x, y), 'closed', classes, num, id);
         }
         return html;
     }
@@ -594,12 +714,12 @@ export class SolitairePlayer {
             var p = Math.pow(10, precision);
             return Math.round(p * val) / p;
         }
-        var mx = 40 * this.zoom; // horizontal stack spacing
-        var my = 50 * this.zoom; // vertical stack spacing
+        var mx = (this.width < 600 ? 14 : 24) * this.zoom; // horizontal stack spacing (less on a phone)
+        var my = 40 * this.zoom; // vertical stack spacing
         var w = 150 * this.zoom; // card width
         var h = 210 * this.zoom; // card height
         var ox = this.offsetx; // x offset
-        var oy = 65 * this.zoom; // y offset
+        var oy = 16 * this.zoom; // y offset
         var x = ox + round(mx / 2 + x * (w + mx), 2);
         var y = oy + round(my / 2 + y * (h + my), 2);
         var r = x + w + mx / 2;
@@ -627,19 +747,18 @@ export class SolitairePlayer {
         return new Rectangle(x, y, w, h);
     }
 
-    private addGraphic(pos: Rectangle, name: string, classes: string[], num: number, delay: number = 0, id: number = 0) {
+    private addGraphic(pos: Rectangle, name: string, classes: string[], num: number, id: number = 0) {
         var html = '';
         html += '<div style="left:' + pos.x + 'px;top:' + pos.y + 'px;';
-        if (delay) html += 'animation-delay:' + delay.toFixed(2) + 's;';
         html += 'position:absolute;" data-num="' + num + '" ';
         if (id) html += 'data-id="' + id + '" ';
         html += 'class="' + classes.join(' ') + '">';
-        if (name == 'stack' || name == 'object-stack') {
-            html += '<svg role="img" viewBox="0,0,150,200" preserveAspectRatio="none" ';
-            html += 'width="' + pos.w + '" height="' + pos.h + '">';
-            html += '<use xlink:href="' + this.spritesUrl + '#' + name + '"/></svg>';
+        if (name == 'stack' || name == 'object-stack' || name == 'deck-slot' || name == 'done-slot') {
+            var kind = name == 'object-stack' ? ' ace' : '';
+            var glyph = name == 'deck-slot' ? '&#8635;' : '';
+            html += '<div class="c4w-slot' + kind + '" style="width:' + pos.w + 'px;height:' + pos.h + 'px;font-size:' + (pos.w * 0.45) + 'px;">' + glyph + '</div>';
         } else {
-            var file = name == 'closed' ? 'back-red' : name;
+            var file = name == 'closed' ? 'back-' + (Store.data.options.back == 'red' ? 'red' : 'blue') : name;
             html += '<img src="' + this.cardsUrl + file + '.svg" alt="" draggable="false" ';
             html += 'width="' + pos.w + '" height="' + pos.h + '">';
         }
@@ -705,11 +824,11 @@ export class SolitairePlayer {
     private chooseGameNumber() {
         var _this = this;
         var title = GameCatalog.info(this.cardGame.type).title;
-        new PromptDialog(this, title + ', game', "" + this.cardGame.number, function (number: string) {
+        new PromptDialog(this, 'Every number deals the same ' + this.escape(title) + ' game each time.', "" + this.cardGame.number, function (number: string) {
             if (number.length && !isNaN(parseInt(number))) {
                 _this.setGame(_this.createGame(_this.cardGame.type, Math.abs(parseInt(number))));
             }
-        });
+        }, 'Game number');
         return false;
     }
 
@@ -717,15 +836,15 @@ export class SolitairePlayer {
         var _this = this;
         var restart = function () {
             var s = Store.data.session;
-            _this.setGame(_this.createGame(_this.cardGame.type, _this.cardGame.number), s ? s.daily : '');
+            _this.setGame(_this.createGame(_this.cardGame.type, _this.cardGame.number), s ? s.daily : '', true);
         };
         if (!Store.data.options.confirm) {
             restart();
             return false;
         }
-        new ConfirmDialog(this, 'Are you sure you want to restart?', function (confirmed: boolean) {
+        new ConfirmDialog(this, 'Deal this game again from the start?', function (confirmed: boolean) {
             if (confirmed) restart();
-        });
+        }, 'Restart game', 'Restart');
         return false;
     }
 
@@ -735,81 +854,82 @@ export class SolitairePlayer {
             document.location = _this.returnUrl;
             return false;
         }
-        new ConfirmDialog(this, 'Are you sure you want to quit?', function (confirmed: boolean) {
+        new ConfirmDialog(this, 'Do you want to stop playing? A game you started counts as lost.', function (confirmed: boolean) {
             if (!confirmed) return;
             Store.save();
             document.location = _this.returnUrl;
-        });
+        }, 'Exit', 'Exit');
         return false;
     }
 
     private showMenu() {
-        var _this = this;
-        var b = PanelDialog.button;
-        var fs = (document.documentElement as any).requestFullscreen ? b('Full screen', 'fullscreen') : '';
-        var html = '';
-        html += '<div>' + b('Select game', 'games') + b('Solitaire of the day', 'daily') + b('Random game', 'random') + b('New game (N)', 'new') + b('Game number', 'number') + '</div>';
-        html += '<div>' + b('Undo', 'undo') + b('Redo', 'redo') + b('Hint (H)', 'hint') + b('Demo', 'demo', '', 'The computer plays; this game will not count') + b('Pause (P)', 'pause') + '</div>';
-        html += '<div>' + b('Set bookmark', 'bookmark') + b('Go to bookmark', 'goto') + b('Show hidden cards', 'peek') + b('Card counter', 'counter') + '</div>';
-        html += '<div>' + b('Statistics', 'stats') + b('Players', 'players') + b('Options', 'options') + fs + '</div>';
-        html += '<div class="dlg-small" style="margin-top:1em;">Keys: Ctrl+Z undo, Ctrl+Y redo, H hint, D deal, N new game, P pause, F4 statistics, F7 autoplay, M menu</div>';
-        new PanelDialog(this, 'Menu', html, {
-            games: function () { setTimeout(function () { _this.showGames(); }, 0); },
-            daily: function () { setTimeout(function () { _this.showDaily(0); }, 0); },
-            random: function () { setTimeout(function () { _this.randomGame(false); }, 0); },
-            new: function () { setTimeout(function () { _this.newGame(); }, 0); },
-            number: function () { setTimeout(function () { _this.chooseGameNumber(); }, 0); },
-            undo: function () { setTimeout(function () { _this.undoMove(); }, 0); },
-            redo: function () { setTimeout(function () { _this.redoMove(); }, 0); },
-            hint: function () { setTimeout(function () { _this.showHint(); }, 0); },
-            demo: function () { setTimeout(function () { _this.startDemo(); }, 0); },
-            pause: function () { setTimeout(function () { _this.togglePause(); }, 0); },
-            bookmark: function () { setTimeout(function () { _this.setBookmark(); }, 0); },
-            goto: function () { setTimeout(function () { _this.gotoBookmark(); }, 0); },
-            peek: function () { setTimeout(function () { _this.showHidden(); }, 0); },
-            counter: function () { setTimeout(function () { _this.showCardCounter(); }, 0); },
-            stats: function () { setTimeout(function () { _this.showStatistics('game'); }, 0); },
-            players: function () { setTimeout(function () { _this.showPlayers(); }, 0); },
-            options: function () { setTimeout(function () { _this.showOptions(); }, 0); },
-            fullscreen: function () { _this.toggleFullScreen(); },
-        });
+        var menu = $('#' + this.id + ' .c4w-menu').first();
+        var open = menu.hasClass('open');
+        $('#' + this.id + ' .c4w-menu').removeClass('open');
+        if (!open) menu.addClass('open');
         return false;
     }
 
-    private randomGame(favorites: boolean): void {
-        var list = favorites ? Store.data.favorites.slice() : GameCatalog.games.map(function (g) { return g.type; });
-        if (!list.length) {
-            new AlertDialog(this, 'You have no favorites yet.', function () { });
-            return;
-        }
-        this.newGame(list[Math.floor(Math.random() * list.length)]);
+    private randomGame(): void {
+        var list = GameCatalog.games;
+        this.newGame(list[Math.floor(Math.random() * list.length)].type);
     }
 
+    // every game in a list that scrolls, in groups with the favorites (gold star) as the first group;
+    // every row shows how often the game can be won
     private showGames(): void {
         var _this = this;
+        var row = function (g: GameInfo): string {
+            var fav = Store.isFavorite(g.type);
+            var pct = Math.round(g.winRate * 100);
+            var level = pct >= 40 ? 'easy' : (pct >= 10 ? 'medium' : 'hard');
+            var current = g.type == _this.cardGame.type;
+            var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
+            html += '<a href="#" class="gl-star' + (fav ? ' on' : '') + '" data-action="fav" data-value="' + g.type + '" role="button" aria-pressed="' + fav + '" title="' + (fav ? 'Remove from favorites' : 'Add to favorites') + '">' + (fav ? '&#9733;' : '&#9734;') + '</a>';
+            html += '<span class="gl-name">' + g.title + (current ? '<span class="gl-tag">Playing</span>' : '') + '</span>';
+            html += '<span class="gl-chance ' + level + '" title="About ' + Math.max(1, pct) + '% of the games can be won"><span class="gl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="gl-pct">' + Math.max(1, pct) + '%</span></span>';
+            html += '</div>';
+            return html;
+        };
+        var first = true;
+        var group = function (title: string, list: GameInfo[]): string {
+            if (!list.length) return '';
+            var html = '<div class="gl-head"><span>' + title + '</span>' + (first ? '<span class="gl-head-chance">Win chance</span>' : '') + '</div><div class="gl-group">';
+            first = false;
+            for (var i = 0; i < list.length; i++) html += row(list[i]);
+            return html + '</div>';
+        };
         var render = function (): string {
-            var html = '<table class="dlg-table" style="width:100%;">';
-            html += '<tr><th></th><th>Game</th><th class="num">Won</th><th class="num">Played</th><th>Medal</th></tr>';
-            for (var i = 0; i < GameCatalog.games.length; i++) {
-                var g = GameCatalog.games[i];
-                var s = Store.stats(Store.data.player, g.type);
-                var star = Store.isFavorite(g.type) ? '&#9733;' : '&#9734;';
-                html += '<tr><td><a href="#" class="dlg-button" data-action="fav" data-value="' + g.type + '" title="Favorite">' + star + '</a></td>';
-                html += '<td><a href="#" class="dlg-button" data-action="play" data-value="' + g.type + '">' + g.title + '</a></td>';
-                html += '<td class="num">' + s.won + '</td><td class="num">' + s.played + '</td><td>' + _this.medal(g.type, s.won) + '</td></tr>';
+            // a favorite is not repeated in its own group; within a group the most played game comes first
+            var easiest = function (a: GameInfo, b: GameInfo) { return b.winRate - a.winRate; };
+            first = true;
+            var html = '<div class="game-list">';
+            html += group('Favorites', _this.byPlayed(GameCatalog.games.filter(function (g) { return Store.isFavorite(g.type); }).sort(easiest)));
+            for (var k = 0; k < GameCatalog.groups.length; k++) {
+                var name = GameCatalog.groups[k];
+                html += group(name, _this.byPlayed(GameCatalog.games.filter(function (g) { return g.group == name && !Store.isFavorite(g.type); }).sort(easiest)));
             }
-            html += '</table><div style="margin-top:0.5em;">' + PanelDialog.button('Random game', 'random') + PanelDialog.button('Random favorite', 'randomfav') + PanelDialog.button('Close', 'close') + '</div>';
+            html += '</div>';
+            if (!Store.data.favorites.length) html += '<div class="dlg-small" style="margin-top:4px;">Tap a star to make a game a favorite; favorites come first.</div>';
+            html += PanelDialog.actions(PanelDialog.button('Close', 'close'));
             return html;
         };
         var dialog = new PanelDialog(this, 'Select a game', render(), {
             fav: function (el) {
                 Store.toggleFavorite(el.attr('data-value') as string);
-                dialog.body.find('.panel-content').html(render());
+                Store.save();
+                var scroll = dialog.body.scrollTop();
+                dialog.setContent(render());
+                dialog.body.scrollTop(scroll || 0);
                 return true;
             },
             play: function (el) { var t = el.attr('data-value') as string; setTimeout(function () { _this.newGame(t); }, 0); },
-            random: function () { setTimeout(function () { _this.randomGame(false); }, 0); },
-            randomfav: function () { setTimeout(function () { _this.randomGame(true); }, 0); },
+        });
+        // Enter on a focused row starts that game
+        var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click'; // as the dialogs listen
+        dialog.body.on('keydown', '.gl-row', function (e) {
+            if (e.key == 'Enter' || e.key == ' ') { $(this).trigger(click); return false; }
+            return true;
         });
     }
 
@@ -827,33 +947,56 @@ export class SolitairePlayer {
     private showDaily(monthOffset: number): void {
         var _this = this;
         var offset = monthOffset;
+        var today = Store.today();
+        var selected = today;
+        var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        var weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        var resultText: { [r: string]: string } = { won: 'Won', played: 'Played, not won yet', '': 'Not played yet' };
         var render = function (): string {
             var now = new Date();
             var first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
             var days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-            var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-            var html = '<div>' + PanelDialog.button('&lsaquo;', 'prev') + ' ' + months[first.getMonth()] + ' ' + first.getFullYear() + ' ' + PanelDialog.button('&rsaquo;', 'next') + '</div>';
-            html += '<table class="cal dlg-small"><tr><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th><th>Su</th></tr><tr>';
+            var html = '<div class="cal">';
+            html += '<div class="cal-head">' + PanelDialog.button('&lsaquo;', 'prev', '', 'Previous month');
+            html += '<span class="cal-month">' + months[first.getMonth()] + ' ' + first.getFullYear() + '</span>';
+            html += PanelDialog.button('&rsaquo;', 'next', '', 'Next month') + '</div>';
+            html += '<div class="cal-grid">';
+            var names = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+            for (var i = 0; i < names.length; i++) html += '<span class="cal-wd">' + names[i] + '</span>';
             var lead = (first.getDay() + 6) % 7;
-            for (var i = 0; i < lead; i++) html += '<td></td>';
-            var today = Store.today();
+            for (var i = 0; i < lead; i++) html += '<span></span>';
             for (var d = 1; d <= days; d++) {
                 var date = Store.dateString(new Date(first.getFullYear(), first.getMonth(), d));
-                var result = Store.dailyResult(Store.data.player, date);
-                var g = _this.dailyGame(date);
-                var cls = result + (date == today ? ' today' : '');
-                html += '<td><a href="#" class="' + cls + '" data-action="play" data-value="' + date + '" title="' + GameCatalog.info(g.type).title + ' #' + g.number + '">' + d + '</a></td>';
-                if ((lead + d) % 7 == 0 && d < days) html += '</tr><tr>';
+                var cls = 'cal-day ' + Store.dailyResult(Store.data.player, date);
+                if (date == today) cls += ' today';
+                if (date == selected) cls += ' selected';
+                html += '<a href="#" class="' + cls + '" data-action="pick" data-value="' + date + '">' + d + '</a>';
             }
-            html += '</tr></table>';
-            var g2 = _this.dailyGame(today);
-            html += '<div class="dlg-small">Today: ' + GameCatalog.info(g2.type).title + ' #' + g2.number + '. Green: won, red: played and not won yet.</div>';
-            html += '<div style="margin-top:0.5em;">' + PanelDialog.button("Play today's game", 'play', today) + PanelDialog.button('Close', 'close') + '</div>';
+            html += '</div>';
+            html += '<div class="cal-legend"><span><i class="dot won"></i>Won</span><span><i class="dot played"></i>Played, not won yet</span><span><i class="dot today"></i>Today</span></div>';
+            var parts = selected.split('-');
+            var day = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            var g = _this.dailyGame(selected);
+            html += '<div class="cal-pick">';
+            html += '<div class="cal-date">' + weekdays[day.getDay()] + ' ' + day.getDate() + ' ' + months[day.getMonth()] + ' ' + day.getFullYear() + (selected == today ? ' (today)' : '') + '</div>';
+            html += '<div class="cal-game">' + GameCatalog.info(g.type).title + ', game ' + g.number + '</div>';
+            html += '<div class="dlg-small">' + resultText[Store.dailyResult(Store.data.player, selected)] + '</div>';
+            html += '</div>';
+            var buttons = PanelDialog.primary('Play', 'play', selected);
+            if (offset != 0 || selected != today) buttons += PanelDialog.button('Today', 'today');
+            html += PanelDialog.actions(buttons + PanelDialog.button('Close', 'close'));
+            html += '</div>';
             return html;
         };
-        var dialog = new PanelDialog(this, 'Solitaire of the day', render(), {
-            prev: function () { offset--; dialog.body.find('.panel-content').html(render()); return true; },
-            next: function () { offset++; dialog.body.find('.panel-content').html(render()); return true; },
+        var update = function () {
+            dialog.setContent(render());
+            return true;
+        };
+        var dialog = new PanelDialog(this, 'Solitaire of the Day', render(), {
+            prev: function () { offset--; return update(); },
+            next: function () { offset++; return update(); },
+            today: function () { offset = 0; selected = today; return update(); },
+            pick: function (el) { selected = el.attr('data-value') as string; return update(); },
             play: function (el) {
                 var date = el.attr('data-value') as string;
                 var g = _this.dailyGame(date);
@@ -862,176 +1005,51 @@ export class SolitairePlayer {
         });
     }
 
-    private setBookmark(): void {
-        var s = Store.data.session;
-        Store.data.bookmark = { key: s ? s.key : this.gameKey(this.cardGame), hash: this.cardGame.toHashString() };
-        Store.save();
-        new AlertDialog(this, 'Bookmark set.', function () { });
-    }
-
-    private gotoBookmark(): void {
-        var b = Store.data.bookmark;
-        if (!b || b.key != this.gameKey(this.cardGame)) {
-            new AlertDialog(this, 'There is no bookmark in this game.', function () { });
-            return;
-        }
-        this.stopDemo('');
-        this.cardGame = this.createGameFromString(b.hash);
-        this.redoStack = [];
-        this.markSeen();
-        this.updateSession();
-        this.redraw();
-    }
-
-    private showHidden(): void {
-        var _this = this;
-        this.peek = true;
-        this.redraw();
-        setTimeout(function () {
-            _this.peek = false;
-            _this.redraw();
-        }, 2500);
-    }
-
-    private showCardCounter(): void {
-        var where = MoveFinder.cardLocations(this.cardGame);
-        var suits = ['clubs', 'diamonds', 'hearts', 'spades'];
-        var symbols: { [s: string]: string } = { clubs: '&clubs;', diamonds: '<span style="color:#f66">&diams;</span>', hearts: '<span style="color:#f66">&hearts;</span>', spades: '&spades;' };
-        var ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-        var html = '<table class="dlg-table dlg-small"><tr><th></th>';
-        for (var r = 0; r < 13; r++) html += '<th>' + ranks[r] + '</th>';
-        html += '</tr>';
-        for (var s = 0; s < 4; s++) {
-            html += '<tr><td>' + symbols[suits[s]] + '</td>';
-            for (var r = 0; r < 13; r++) {
-                var list = where[suits[s] + '-' + (r + 1)] || [];
-                html += '<td>' + (list.length ? list.join('') : '&ndash;') + '</td>';
-            }
-            html += '</tr>';
-        }
-        html += '</table><div class="dlg-small">F: on a foundation, O: open, H: face down, S: in the stock</div>';
-        html += '<div style="margin-top:0.5em;">' + PanelDialog.button('Close', 'close') + '</div>';
-        new PanelDialog(this, 'Card counter', html, {});
-    }
-
-    private medal(type: string, won: number): string {
-        var levels = GameCatalog.medalLevels(type);
-        var best = '';
-        for (var i = 0; i < levels.length; i++) {
-            if (won >= levels[i]) best = GameCatalog.medals[i];
-        }
-        return best || '&ndash;';
-    }
-
-    private winGraph(history: string): string {
-        var list = history.slice(-200);
-        if (list.length < 2) return '<div class="dlg-small">Play at least two games to see the graph.</div>';
-        var w = 600, h = 160, won = 0, points: string[] = [];
-        for (var i = 0; i < list.length; i++) {
-            if (list.charAt(i) == 'W') won++;
-            var x = 30 + i * (w - 40) / (list.length - 1);
-            var y = 10 + (h - 30) * (1 - won / (i + 1));
-            points.push(x.toFixed(1) + ',' + y.toFixed(1));
-        }
-        var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; max-width:' + w + 'px; background:#050;">';
-        var grid = [0, 50, 100];
-        for (var g = 0; g < grid.length; g++) {
-            var gy = 10 + (h - 30) * (1 - grid[g] / 100);
-            svg += '<line x1="30" x2="' + (w - 10) + '" y1="' + gy + '" y2="' + gy + '" stroke="#383"/>';
-            svg += '<text x="2" y="' + (gy + 4) + '" fill="#8b8" font-size="11">' + grid[g] + '%</text>';
-        }
-        svg += '<polyline fill="none" stroke="#ff6" stroke-width="2" points="' + points.join(' ') + '"/>';
-        svg += '<text x="30" y="' + (h - 4) + '" fill="#8b8" font-size="11">winning percentage over the last ' + list.length + ' games</text>';
-        svg += '</svg>';
-        return svg;
-    }
-
     private percent(s: GameStats): string {
         return s.played ? Math.round(100 * s.won / s.played) + '%' : '-';
     }
 
-    private showStatistics(tab: string): void {
-        var _this = this;
-        var current = tab;
+    // the games, the most played first (games played as often keep their order)
+    private byPlayed(list: GameInfo[]): GameInfo[] {
         var player = Store.data.player;
-        var type = this.cardGame.type;
+        return list.slice().sort(function (a, b) {
+            return Store.stats(player, b.type).played - Store.stats(player, a.type).played || list.indexOf(a) - list.indexOf(b);
+        });
+    }
+
+    // the statistics of the current player for every game, like cards4win
+    private showStatistics(): void {
+        var _this = this;
+        var player = Store.data.player;
         var render = function (): string {
-            var tabs = [['game', 'This game'], ['all', 'All games'], ['players', 'Players'], ['hiscores', 'High scores'], ['medals', 'Achievements']];
-            var html = '<div>';
-            for (var i = 0; i < tabs.length; i++) {
-                html += '<a href="#" class="dlg-button' + (tabs[i][0] == current ? ' on' : '') + '" data-action="tab" data-value="' + tabs[i][0] + '">' + tabs[i][1] + '</a>';
+            var html = '<table class="dlg-table"><tr><th>Game</th><th class="num">Played</th><th class="num">Won</th><th class="num">Win %</th>';
+            html += '<th class="num">Streak</th><th class="num">Best streak</th><th class="num">Best time</th><th class="num">Fewest moves</th></tr>';
+            var games = _this.byPlayed(GameCatalog.games);
+            for (var i = 0; i < games.length; i++) {
+                var g = games[i];
+                var s = Store.stats(player, g.type);
+                var here = g.type == _this.cardGame.type ? ' style="font-weight:600;"' : '';
+                html += '<tr' + here + '><td>' + g.title + '</td><td class="num">' + s.played + '</td><td class="num">' + s.won + '</td><td class="num">' + _this.percent(s) + '</td>';
+                html += '<td class="num">' + s.streak + '</td><td class="num">' + s.bestStreak + '</td>';
+                html += '<td class="num">' + (s.won ? _this.formatTime(s.bestTime) : '-') + '</td><td class="num">' + (s.won && s.bestMoves !== null ? s.bestMoves : '-') + '</td></tr>';
             }
-            html += '</div><div class="dlg-small" style="margin-top:0.5em;">';
-            if (current == 'game') {
-                var s = Store.stats(player, type);
-                html += '<b>' + GameCatalog.info(type).title + '</b>, ' + Store.playerName(player) + '<table class="dlg-table">';
-                var rows = [
-                    ['Played', s.played], ['Won', s.won], ['Lost', s.lost], ['Won %', _this.percent(s)],
-                    ['Current streak', s.streak > 0 ? s.streak + ' won' : (s.streak < 0 ? (-s.streak) + ' lost' : '-')],
-                    ['Longest winning streak', s.bestStreak], ['Longest losing streak', s.worstStreak],
-                    ['Best score', s.bestScore === null ? '-' : s.bestScore], ['Total score', s.totalScore],
-                    ['Best time', _this.formatTime(s.bestTime)], ['Fewest moves', s.fewestMoves === null ? '-' : s.fewestMoves],
-                    ['Medal', _this.medal(type, s.won)],
-                ];
-                for (var i = 0; i < rows.length; i++) html += '<tr><td>' + rows[i][0] + '</td><td class="num">' + rows[i][1] + '</td></tr>';
-                html += '</table>' + _this.winGraph(s.history);
-            } else if (current == 'all') {
-                html += '<table class="dlg-table"><tr><th>Game</th><th class="num">Played</th><th class="num">Won</th><th class="num">%</th><th class="num">Streak</th><th class="num">Best</th><th class="num">Time</th></tr>';
-                for (var i = 0; i < GameCatalog.games.length; i++) {
-                    var g = GameCatalog.games[i];
-                    var s = Store.stats(player, g.type);
-                    html += '<tr><td>' + g.title + '</td><td class="num">' + s.played + '</td><td class="num">' + s.won + '</td><td class="num">' + _this.percent(s) + '</td>';
-                    html += '<td class="num">' + s.bestStreak + '</td><td class="num">' + (s.bestScore === null ? '-' : s.bestScore) + '</td><td class="num">' + _this.formatTime(s.bestTime) + '</td></tr>';
-                }
-                html += '</table>';
-            } else if (current == 'players') {
-                html += '<table class="dlg-table"><tr><th>Player</th><th class="num">Played</th><th class="num">Won</th><th class="num">Overall score</th></tr>';
-                for (var i = 0; i < Store.data.players.length; i++) {
-                    var p = Store.data.players[i];
-                    var played = 0, won = 0;
-                    var all = Store.data.stats[p.id] || {};
-                    for (var t in all) { played += all[t].played; won += all[t].won; }
-                    html += '<tr><td>' + _this.escape(p.name) + '</td><td class="num">' + played + '</td><td class="num">' + won + '</td><td class="num">' + Store.overallScore(p.id) + '</td></tr>';
-                }
-                html += '</table><div>The overall score is the sum of the best scores of all games.</div>';
-            } else if (current == 'hiscores') {
-                var list = Store.data.hiscores;
-                if (!list.length) html += 'No games won yet.';
-                else {
-                    html += '<table class="dlg-table"><tr><th>#</th><th>Player</th><th>Game</th><th class="num">Score</th><th class="num">Time</th><th class="num">Moves</th><th>Date</th></tr>';
-                    for (var i = 0; i < list.length; i++) {
-                        var hs = list[i];
-                        html += '<tr><td>' + (i + 1) + '</td><td>' + _this.escape(Store.playerName(hs.player)) + '</td><td>' + GameCatalog.info(hs.type).title + ' #' + hs.number + '</td>';
-                        html += '<td class="num">' + hs.score + '</td><td class="num">' + _this.formatTime(hs.time) + '</td><td class="num">' + hs.moves + '</td><td>' + hs.date + '</td></tr>';
-                    }
-                    html += '</table>';
-                }
-            } else {
-                html += '<table class="dlg-table"><tr><th>Game</th><th class="num">Won</th>';
-                for (var m = 0; m < GameCatalog.medals.length; m++) html += '<th class="num">' + GameCatalog.medals[m] + '</th>';
-                html += '</tr>';
-                for (var i = 0; i < GameCatalog.games.length; i++) {
-                    var g = GameCatalog.games[i];
-                    var s = Store.stats(player, g.type);
-                    var levels = GameCatalog.medalLevels(g.type);
-                    html += '<tr><td>' + g.title + '</td><td class="num">' + s.won + '</td>';
-                    for (var m = 0; m < levels.length; m++) {
-                        html += '<td class="num" style="' + (s.won >= levels[m] ? 'color:#ff6;' : '') + '">' + levels[m] + '</td>';
-                    }
-                    html += '</tr>';
-                }
-                html += '</table><div>Wins needed for each medal; easier games need more wins.</div>';
-            }
-            html += '</div><div style="margin-top:0.5em;">' + PanelDialog.button('Clear my statistics', 'clear') + PanelDialog.button('Close', 'close') + '</div>';
+            html += '</table>';
+            html += PanelDialog.actions(PanelDialog.button('Reset', 'reset') + PanelDialog.button('Close', 'close'));
             return html;
         };
-        var dialog = new PanelDialog(this, 'Statistics', render(), {
-            tab: function (el) { current = el.attr('data-value') as string; dialog.body.find('.panel-content').html(render()); return true; },
-            clear: function () {
+        var title = 'Statistics <span class="dlg-sub">(' + this.escape(Store.playerName(player)) + ')</span>';
+        var dialog = new PanelDialog(this, title, render(), {
+            reset: function () {
                 setTimeout(function () {
-                    new ConfirmDialog(_this, 'Clear all statistics of ' + _this.escape(Store.player().name) + '?', function (ok: boolean) {
-                        if (ok) Store.clearStats(Store.data.player);
-                    });
+                    new ConfirmDialog(_this, 'Set the statistics of all games back to zero?', function (ok: boolean) {
+                        if (!ok) return;
+                        Store.clearStats(player);
+                        // the game on the table counts again from its next move
+                        var s = Store.data.session;
+                        if (s && !s.finished) s.started = false;
+                        _this.updateSession();
+                        Store.save();
+                    }, 'Reset statistics', 'Reset');
                 }, 0);
             },
         });
@@ -1039,73 +1057,6 @@ export class SolitairePlayer {
 
     private escape(s: string): string {
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    private showPlayers(): void {
-        var _this = this;
-        var render = function (): string {
-            var html = '<table class="dlg-table">';
-            for (var i = 0; i < Store.data.players.length; i++) {
-                var p = Store.data.players[i];
-                var on = p.id == Store.data.player;
-                html += '<tr><td><a href="#" class="dlg-button' + (on ? ' on' : '') + '" data-action="select" data-value="' + p.id + '">' + _this.escape(p.name) + '</a></td>';
-                html += '<td>' + PanelDialog.button('Rename', 'rename', p.id) + (Store.data.players.length > 1 ? PanelDialog.button('Delete', 'delete', p.id) : '') + '</td></tr>';
-            }
-            html += '</table><div style="margin-top:0.5em;">' + PanelDialog.button('Add player', 'add');
-            html += '<a href="#" class="dlg-button' + (Store.data.multi ? ' on' : '') + '" data-action="multi" title="Players take turns, one game each">Multi-player mode: ' + (Store.data.multi ? 'on' : 'off') + '</a>';
-            html += PanelDialog.button('Close', 'close') + '</div>';
-            html += '<div class="dlg-small">Each player has their own statistics. In multi-player mode the next player takes over after every game.</div>';
-            return html;
-        };
-        var dialog = new PanelDialog(this, 'Players', render(), {
-            select: function (el) {
-                var id = el.attr('data-value') as string;
-                if (id == Store.data.player) return true;
-                setTimeout(function () { _this.switchPlayer(id); }, 0);
-            },
-            rename: function (el) {
-                var id = el.attr('data-value') as string;
-                setTimeout(function () {
-                    new PromptDialog(_this, 'Name: ', Store.playerName(id), function (name: string) {
-                        name = (name || '').trim();
-                        for (var i = 0; i < Store.data.players.length; i++) {
-                            if (Store.data.players[i].id == id && name) Store.data.players[i].name = name.slice(0, 30);
-                        }
-                        Store.save();
-                        setTimeout(function () { _this.showPlayers(); }, 0);
-                    });
-                }, 0);
-            },
-            delete: function (el) {
-                var id = el.attr('data-value') as string;
-                setTimeout(function () {
-                    new ConfirmDialog(_this, 'Delete ' + _this.escape(Store.playerName(id)) + ' and their statistics?', function (ok: boolean) {
-                        if (ok) {
-                            var wasCurrent = id == Store.data.player;
-                            Store.removePlayer(id);
-                            if (wasCurrent) _this.switchPlayer(Store.data.player);
-                        }
-                        setTimeout(function () { _this.showPlayers(); }, 0);
-                    });
-                }, 0);
-            },
-            add: function () {
-                setTimeout(function () {
-                    new PromptDialog(_this, 'Name: ', 'Player ' + (Store.data.players.length + 1), function (name: string) {
-                        name = (name || '').trim();
-                        if (name) Store.addPlayer(name.slice(0, 30));
-                        setTimeout(function () { _this.showPlayers(); }, 0);
-                    });
-                }, 0);
-            },
-            multi: function () {
-                Store.data.multi = !Store.data.multi;
-                Store.save();
-                dialog.body.find('.panel-content').html(render());
-                _this.redraw();
-                return true;
-            },
-        });
     }
 
     // the unfinished game of the old player counts as lost, the new player starts a new deal
@@ -1117,85 +1068,45 @@ export class SolitairePlayer {
         this.newGame();
     }
 
-    private showOptions(): void {
-        var _this = this;
-        var render = function (): string {
-            var o = Store.data.options;
-            var row = function (label: string, action: string, value: string, on: boolean) {
-                return '<tr><td>' + label + '</td><td><a href="#" class="dlg-button' + (on ? ' on' : '') + '" data-action="' + action + '">' + value + '</a></td></tr>';
-            };
-            var auto: { [k: string]: string } = { off: 'off', safe: 'when safe', all: 'always' };
-            var html = '<table class="dlg-table">';
-            html += row('Move cards to the foundations automatically', 'autoplay', auto[o.autoplay], o.autoplay != 'off');
-            html += row('Turn face down cards automatically', 'autoflip', o.autoflip ? 'on' : 'off', o.autoflip);
-            html += row('Sounds', 'sound', o.sound ? 'on' : 'off', o.sound);
-            html += row('Card animations (flip, slide, tilt)', 'effects', o.effects ? 'on' : 'off', o.effects);
-            html += row('Winning animation', 'animation', o.animation ? o.animation + ' seconds' : 'off', o.animation > 0);
-            html += row('Show score, time and moves', 'counters', o.counters ? 'on' : 'off', o.counters);
-            html += row('Ask before restart and quit', 'confirm', o.confirm ? 'on' : 'off', o.confirm);
-            html += '</table><div style="margin-top:0.5em;">' + PanelDialog.button('Close', 'close') + '</div>';
-            return html;
-        };
-        var update = function () {
-            Store.save();
-            Sound.enabled = Store.data.options.sound;
-            dialog.body.find('.panel-content').html(render());
-            return true;
-        };
-        var o = Store.data.options;
-        var dialog = new PanelDialog(this, 'Options', render(), {
-            autoplay: function () { o.autoplay = o.autoplay == 'off' ? 'safe' : (o.autoplay == 'safe' ? 'all' : 'off'); return update(); },
-            autoflip: function () { o.autoflip = !o.autoflip; return update(); },
-            sound: function () { o.sound = !o.sound; return update(); },
-            effects: function () { o.effects = !o.effects; return update(); },
-            animation: function () { var steps = [0, 4, 8, 15]; o.animation = steps[(steps.indexOf(o.animation) + 1) % steps.length]; return update(); },
-            counters: function () { o.counters = !o.counters; return update(); },
-            confirm: function () { o.confirm = !o.confirm; return update(); },
-        }, function () {
-            _this.runAuto();
-            _this.updateSession();
-            _this.redraw();
-        });
-    }
-
     // ---------- winning ----------
 
     private celebrate(): void {
         var _this = this;
         var s = Store.data.session;
-        var next = '';
         var counted = false;
         if (s && !s.finished) {
-            s.finished = true;
             this.updateSession();
-            if (!s.demo) {
-                Store.record(s.player, this.cardGame.type, this.cardGame.number, true, s.score, s.elapsed, s.moves);
+            s.finished = true;
+            if (s.started && !s.demo) {
+                Store.win(s.player, this.cardGame.type, s.elapsed, s.moves);
                 if (s.daily) Store.setDailyResult(s.player, s.daily, 'won');
                 counted = true;
-                if (Store.data.multi) next = Store.nextPlayer().name;
             }
             Store.save();
         }
         this.celebrating = true;
         Sound.win();
         var message = function () {
-            var text = 'Congratulations, you\'ve won!';
-            if (s) {
-                text += '<div class="dlg-small">Score ' + s.score + ', time ' + _this.formatTime(s.elapsed) + ', ' + s.moves + ' moves.';
-                if (counted) {
-                    var st = Store.stats(s.player, _this.cardGame.type);
-                    text += ' Won ' + st.won + ' of ' + st.played + ' (' + _this.percent(st) + '), medal: ' + _this.medal(_this.cardGame.type, st.won) + '.';
-                } else if (s.demo) {
-                    text += ' The demo played, so this game does not count.';
-                }
-                if (next) text += '<br>' + _this.escape(next) + ' is next.';
-                text += '</div>';
-            }
-            new AlertDialog(_this, text, function () {
+            // like cards4win: the game, its time and moves, and how many games were won
+            var g = GameCatalog.info(_this.cardGame.type);
+            var text = 'You won game ' + _this.cardGame.number + ' of ' + g.title;
+            text += s ? ' in ' + _this.formatTime(s.elapsed) + ', with ' + s.moves + ' moves.' : '.';
+            var st = Store.stats(Store.data.player, _this.cardGame.type);
+            text += '<div class="dlg-stats">';
+            text += '<div><b>' + st.won + ' of ' + st.played + '</b><span>Games won</span></div>';
+            text += '<div><b>' + _this.percent(st) + '</b><span>Win %</span></div>';
+            text += '<div><b>' + st.streak + '</b><span>Won in a row</span></div>';
+            text += '</div>';
+            if (!counted) text += '<div class="dlg-small">' + (s && s.demo ? 'The demo played, so this game does not count.' : 'This game was not counted.') + '</div>';
+            text += 'Deal a new game?';
+            new ConfirmDialog(_this, text, function (yes: boolean) {
+                // without a new deal the won game stays on the table (still celebrating, so it is not
+                // celebrated again); the menu deals the next one
+                if (!yes) return;
                 _this.celebrating = false;
                 Store.data.session = null;
                 _this.newGame();
-            });
+            }, 'You won!', 'New game', 'Not now');
         };
         var seconds = Store.data.options.animation;
         if (!seconds) {
@@ -1251,6 +1162,39 @@ export class SolitairePlayer {
         return false;
     }
 
+    private tapCard(e: any) {
+        var stack = parseInt($(e.currentTarget).parents('.stack').addBack('.stack').attr('data-num') as string);
+        this.userMove(new SolitaireMove('doubleClick', stack));
+        return false;
+    }
+
+    private bindMenus(): void {
+        var _this = this;
+        var root = $('#' + this.id);
+        var click = this.click;
+        var hovered = 0;
+        root.find('.c4w-menu > a').on(click, function () {
+            var menu = $(this).parent();
+            var open = menu.hasClass('open') && Date.now() - hovered > 400;
+            root.find('.c4w-menu').removeClass('open');
+            if (!open) menu.addClass('open');
+            return false;
+        }).on('mouseenter', function () {
+            // like a menu bar: once one menu is open, pointing at another opens that one
+            var menu = $(this).parent();
+            if (root.find('.c4w-menu.open').length && !menu.hasClass('open')) {
+                root.find('.c4w-menu').removeClass('open');
+                menu.addClass('open');
+                hovered = Date.now();
+            }
+        });
+        root.find('.c4w-drop a').on(click, function () {
+            root.find('.c4w-menu').removeClass('open');
+            _this.runCommand($(this).attr('data-cmd') as string);
+            return false;
+        });
+    }
+
     private delayedResizeGame() {
         this.width = $(window).width()!
         this.height = $(window).height()!;
@@ -1298,6 +1242,68 @@ export class SolitairePlayer {
         });
     }
 
+    // a new game is dealt like in cards4win: row by row over the piles, every card flies from the
+    // stock (or from above the table when there is none), showing its back until it leaves
+    private dealCards(board: HTMLElement): void {
+        var stacks = this.cardGame.getStacks();
+        var area = board.getBoundingClientRect();
+        var deck = -1;
+        for (var i = 0; i < stacks.length; i++) if (stacks[i].type == 'deck') { deck = i; break; }
+        var piles: HTMLElement[][] = [];
+        var rows = 0;
+        for (var i = 0; i < stacks.length; i++) {
+            var cards: HTMLElement[] = [];
+            if (i != deck) {
+                $(board).find('.stack[data-num="' + i + '"] .card > img').each(function () { cards.push(this as HTMLElement); });
+            }
+            piles.push(cards);
+            rows = Math.max(rows, cards.length);
+        }
+        var order: HTMLElement[] = [];
+        for (var row = 0; row < rows; row++) {
+            for (var i = 0; i < piles.length; i++) if (row < piles[i].length) order.push(piles[i][row]);
+        }
+        if (!order.length) return;
+        var w = order[0].getBoundingClientRect().width;
+        var h = order[0].getBoundingClientRect().height;
+        var fromX = (area.width - w) / 2, fromY = -2 * h;
+        var deckEl = deck >= 0 ? $(board).find('.stack[data-num="' + deck + '"]')[0] : null;
+        if (deckEl) {
+            var d = deckEl.getBoundingClientRect();
+            fromX = d.left - area.left;
+            fromY = d.top - area.top;
+        }
+        var layer = document.createElement('div');
+        layer.className = 'deal-layer';
+        board.appendChild(layer);
+        var back = this.cardsUrl + 'back-' + (Store.data.options.back == 'red' ? 'red' : 'blue') + '.svg';
+        var step = Math.min(22, 700 / order.length);
+        var left = order.length;
+        order.forEach(function (img, i) {
+            var r = img.getBoundingClientRect();
+            var face = (img as HTMLImageElement).src;
+            img.style.visibility = 'hidden';
+            var fly = document.createElement('img');
+            fly.src = back;
+            fly.width = w;
+            fly.height = h;
+            fly.className = 'deal-card';
+            fly.style.left = fromX + 'px';
+            fly.style.top = fromY + 'px';
+            fly.style.zIndex = String(order.length - i); // the next card to leave lies on top
+            layer.appendChild(fly);
+            setTimeout(function () {
+                fly.src = face;
+                fly.style.transform = 'translate(' + (r.left - area.left - fromX) + 'px,' + (r.top - area.top - fromY) + 'px)';
+                setTimeout(function () {
+                    img.style.visibility = '';
+                    if (fly.parentNode) fly.parentNode.removeChild(fly);
+                    if (--left == 0 && layer.parentNode) layer.parentNode.removeChild(layer);
+                }, 270);
+            }, 80 + i * step);
+        });
+    }
+
     private redraw(): void {
         var _this = this;
         this.clearHighlight();
@@ -1309,35 +1315,40 @@ export class SolitairePlayer {
         var effects = Store.data.options.effects;
         var before = effects ? this.cardOffsets() : {};
         var dealing = this.dealing;
+        var idElement = document.querySelector("#" + this.id) as HTMLElement;
+        $(idElement).toggleClass('fx', effects).addClass('c4w');
+        // keep an open dialog (a redraw after a resize must not close it)
+        var dialog = $(idElement).find('div.dialog').detach();
+        // the cards fill the space between the menu bar and the status bar
+        idElement.innerHTML = this.drawShell();
+        var board = idElement.querySelector('.c4w-board') as HTMLElement;
+        this.width = board.clientWidth;
+        this.height = board.clientHeight;
         this.zoom = 1;
         this.offsetx = 0;
         this.measured = { x: 0, y: 0, w: 0, h: 0 };
-        this.drawGame();
-        this.zoom = Math.min(this.width / (this.measured.w - this.offsetx), this.height / this.measured.h);
+        this.drawStacks();
+        this.zoom = Math.min(this.width / this.measured.w, this.height / this.measured.h);
         this.offsetx = Math.max(0, (this.width - this.measured.w * this.zoom) / 2);
-        var idElement = document.querySelector("#" + this.id) as HTMLElement;
-        $(idElement).toggleClass('fx', effects);
-        // keep an open dialog (a redraw after a resize must not close it)
-        var dialog = $(idElement).find('div.dialog').detach();
-        idElement.innerHTML = this.drawGame();
+        board.innerHTML = this.drawStacks();
+        this.bindMenus();
         if (dialog.length) $(idElement).find('div:first').prepend(dialog);
         this.dealing = false;
+        if (effects && dealing) this.dealCards(board);
         if (effects && !dealing) this.slideCards(before);
         var click = this.click;
         if (!this.paused && !this.demoTimer && !this.celebrating) {
             $('.card.drag').draggable({ revert: true, scroll: false, revertDuration: 100 });
-            $('.card.open.top').on(click, this.doubleClickCard.bind(this));
+            if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+                // on a touch screen one tap puts a card away
+                $('.card.open.top').on(click, this.tapCard.bind(this));
+            } else {
+                $('.card.open.top').on(click, this.doubleClickCard.bind(this));
+            }
             $('.stack.empty,.card.open.top').droppable({ tolerance: "touch", drop: this.dropCards.bind(this) });
             $('.stack.empty,.card.closed.top').on(click, this.clickCard.bind(this));
             $('.stack.deck,.card.closed.top').css('cursor', 'pointer');
         }
-        $('.button.number').on(click, this.chooseGameNumber.bind(this));
-        $('.button.undo').on(click, this.undoMove.bind(this));
-        $('.button.redo').on(click, this.redoMove.bind(this));
-        $('.button.hint').on(click, this.showHint.bind(this));
-        $('.button.menu').on(click, this.showMenu.bind(this));
-        $('.button.restart').on(click, this.restartGame.bind(this));
-        $('.button.end').on(click, this.endGame.bind(this));
         if (this.cardGame.won && !this.celebrating) {
             if (this.demoTimer) {
                 clearInterval(this.demoTimer);

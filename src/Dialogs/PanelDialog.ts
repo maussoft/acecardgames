@@ -3,23 +3,24 @@ import { SolitairePlayer } from "../SolitairePlayer.js";
 
 // A dialog with a title, any html and buttons. Elements with a data-action attribute
 // call the matching handler; a handler that returns true keeps the dialog open.
+// The buttons in a <div class="dlg-actions"> of the html go to the bar at the bottom right,
+// like the buttons of every other dialog.
 export class PanelDialog extends Dialog {
 
     public body: JQuery<HTMLElement>;
     private then: Function;
+    private foot: JQuery<HTMLElement>;
 
     public constructor(parent: SolitairePlayer, title: string, html: string, handlers: { [action: string]: (el: JQuery<HTMLElement>) => boolean | void }, then: Function = function () { }) {
-        var zoom = parent.zoom;
-        var body = $(document.createElement('div'));
-        body.html('<div style="margin-bottom:' + (zoom * 16) + 'px;">' + title + '</div><div class="panel-content">' + html + '</div>');
-        var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-        super(parent, body, then);
+        var body = $('<div><div class="panel-content"></div></div>');
+        var foot = $('<div class="dlg-actions"></div>');
+        super(parent, title, body, [foot], then, false, true);
         this.body = body;
+        this.foot = foot;
         this.then = then;
-        var width = Math.min(window.innerWidth * 0.95, Math.max(zoom * 800, window.innerWidth * 0.6));
-        body.css({ 'width': width + 'px', 'max-height': (window.innerHeight * 0.85) + 'px', 'overflow-y': 'auto', 'margin-top': (window.innerHeight * 0.05) + 'px', 'box-sizing': 'border-box' });
+        this.setContent(html);
         var _this = this;
-        body.on(click, '[data-action]', function (e) {
+        this.box.on(Dialog.click, '[data-action]', function (e) {
             var el = $(e.currentTarget);
             var action = el.attr('data-action') as string;
             if (action == 'close') {
@@ -32,11 +33,30 @@ export class PanelDialog extends Dialog {
         });
     }
 
+    // replace the content; its action buttons move to the bar at the bottom
+    public setContent(html: string): void {
+        var content = this.body.find('.panel-content');
+        content.html(html);
+        var actions = content.find('.dlg-actions');
+        this.foot.empty().append(actions.children());
+        actions.remove();
+        this.foot.parent().toggle(this.foot.children().length > 0);
+    }
+
     public dismiss(): void {
         this.close(this.then, false);
     }
 
     public static button(label: string, action: string, value: string = '', title: string = ''): string {
         return '<a href="#" class="dlg-button" data-action="' + action + '" data-value="' + value + '" title="' + title + '">' + label + '</a>';
+    }
+
+    // the main button of a dialog
+    public static primary(label: string, action: string, value: string = ''): string {
+        return '<a href="#" class="dlg-button on" data-action="' + action + '" data-value="' + value + '">' + label + '</a>';
+    }
+
+    public static actions(buttons: string): string {
+        return '<div class="dlg-actions">' + buttons + '</div>';
     }
 }

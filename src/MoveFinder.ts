@@ -130,6 +130,7 @@ export class MoveFinder {
         var src = stacks[move.source];
         var dst = stacks[move.target];
         var rest = src.cards.length - move.amount;
+        if (src.foundation) return 0; // taking a card back from a foundation is never a hint
         if (dst.foundation) return dst.type == 'golf-waste' ? 80 : 90;
         if (rest == 0 && dst.cards.length == 0) return 0; // moving a whole pile to an empty spot
         var score = 20;
@@ -201,22 +202,6 @@ export class MoveFinder {
         }
     }
 
-    // count every card and where it is
-    public static cardLocations(game: SolitaireGame): { [card: string]: string[] } {
-        var stacks = game.getStacks();
-        var result: { [card: string]: string[] } = {};
-        for (var i = 0; i < stacks.length; i++) {
-            var where = stacks[i].foundation ? 'F' : (stacks[i].type == 'deck' ? 'S' : '');
-            for (var j = 0; j < stacks[i].cards.length; j++) {
-                var c = stacks[i].cards[j];
-                var key = c.suit + '-' + c.rank;
-                if (!result[key]) result[key] = [];
-                result[key].push(where || (c.open ? 'O' : 'H'));
-            }
-        }
-        return result;
-    }
-
     public static foundationCards(game: SolitaireGame): number {
         var stacks = game.getStacks();
         var count = 0;
@@ -224,10 +209,5 @@ export class MoveFinder {
             if (stacks[i].foundation) count += stacks[i].cards.length;
         }
         return count;
-    }
-
-    // SolSuite style score: -1 for every card, +5 for every card on a foundation
-    public static score(game: SolitaireGame): number {
-        return -52 * game.decks + 5 * this.foundationCards(game);
     }
 }

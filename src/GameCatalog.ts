@@ -17,34 +17,37 @@ import { SpiderOneSuit } from "./Games/SpiderOneSuit.js";
 export interface GameInfo {
     type: string;
     title: string;
-    // rough chance of winning (0..1), used to scale the achievements
+    // rough chance of winning (0..1), shown in the list of games
     winRate: number;
+    // the family the game belongs to, for the list of games
+    group: string;
 }
 
 export class GameCatalog {
 
     public static games: GameInfo[] = [
-        { type: 'klondike', title: 'Klondike', winRate: 0.2 },
-        { type: 'free-cell', title: 'FreeCell', winRate: 0.33 },
-        { type: 'bakers-dozen', title: "Baker's Dozen", winRate: 0.2 },
-        { type: 'yukon', title: 'Yukon', winRate: 0.04 },
-        { type: 'carpet', title: 'Carpet', winRate: 0.5 },
-        { type: 'pas-seul', title: 'Pas Seul', winRate: 0.1 },
-        { type: 'golf', title: 'Golf', winRate: 0.04 },
-        { type: 'eight-off', title: 'Eight Off', winRate: 0.33 },
-        { type: 'fortress', title: 'Fortress', winRate: 0.01 },
-        { type: 'spider-four-suits', title: 'Spider Four Suits', winRate: 0.05 },
-        { type: 'spider-two-suits', title: 'Spider Two Suits', winRate: 0.2 },
-        { type: 'spider-one-suit', title: 'Spider One Suit', winRate: 0.67 },
+        { type: 'klondike', title: 'Klondike', winRate: 0.2, group: 'Klondike' },
+        { type: 'free-cell', title: 'FreeCell', winRate: 0.33, group: 'FreeCell' },
+        { type: 'bakers-dozen', title: "Baker's Dozen", winRate: 0.2, group: 'Open games' },
+        { type: 'yukon', title: 'Yukon', winRate: 0.04, group: 'Klondike' },
+        { type: 'carpet', title: 'Carpet', winRate: 0.5, group: 'More games' },
+        { type: 'pas-seul', title: 'Pas Seul', winRate: 0.1, group: 'Klondike' },
+        { type: 'golf', title: 'Golf', winRate: 0.04, group: 'More games' },
+        { type: 'eight-off', title: 'Eight Off', winRate: 0.33, group: 'FreeCell' },
+        { type: 'fortress', title: 'Fortress', winRate: 0.01, group: 'Open games' },
+        { type: 'spider-four-suits', title: 'Spider Four Suits', winRate: 0.05, group: 'Spider' },
+        { type: 'spider-two-suits', title: 'Spider Two Suits', winRate: 0.2, group: 'Spider' },
+        { type: 'spider-one-suit', title: 'Spider One Suit', winRate: 0.67, group: 'Spider' },
     ];
 
-    public static medals = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Titanium'];
+    // the groups in the list of games; within a group the games are listed easiest first
+    public static groups: string[] = ['Klondike', 'FreeCell', 'Open games', 'Spider', 'More games'];
 
     public static info(type: string): GameInfo {
         for (var i = 0; i < this.games.length; i++) {
             if (this.games[i].type == type) return this.games[i];
         }
-        return { type: type, title: type, winRate: 0.1 };
+        return { type: type, title: type, winRate: 0.1, group: 'More games' };
     }
 
     public static exists(type: string): boolean {
@@ -52,17 +55,6 @@ export class GameCatalog {
             if (this.games[i].type == type) return true;
         }
         return false;
-    }
-
-    // wins needed for each medal: gold is 50 wins for FreeCell and 30 for Klondike
-    public static medalLevels(type: string): number[] {
-        var gold = Math.round(10 + 120 * this.info(type).winRate);
-        var factors = [0.1, 0.4, 1, 2, 4];
-        var levels: number[] = [];
-        for (var i = 0; i < factors.length; i++) {
-            levels.push(Math.max(1, Math.round(gold * factors[i])));
-        }
-        return levels;
     }
 
     public static create(type: string, number: number, moves: SolitaireMove[]): SolitaireGame {

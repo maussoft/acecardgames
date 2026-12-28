@@ -3,22 +3,19 @@ import { SolitairePlayer } from "../SolitairePlayer.js";
 
 export class PromptDialog extends Dialog {
 
-    input: JQuery<HTMLInputElement>;
+    input: JQuery<HTMLElement>;
 
-    public constructor(parent: SolitairePlayer, message: string, value: string, then: Function) {
-        var zoom = parent.zoom;
-        var style = 'margin-left:' + (zoom * 10) + 'px; color: #333; font-weight:bold; font-family: Arial, Helvetica, sans-serif; font-size: ' + (zoom * 28) + 'px; border: ' + (zoom * 2) + 'px solid silver;';
-        var input = $(document.createElement('input')).attr('style', style + ' width:' + (zoom * 150) + 'px;').val(value);
-        var label = $(document.createElement('label')).html(message)
-        var ok = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 100) + 'px; background-color: silver; -webkit-appearance: none;').val("Ok");
-        var cancel = $(document.createElement('input')).attr('type', 'button').attr('style', style + ' width:' + (zoom * 130) + 'px; background-color: silver; -webkit-appearance: none;').val("Cancel");
-        var form = $(document.createElement('form')).append(label).append(input).append(ok).append(cancel) as JQuery<HTMLElement>;
-        var click = ('ontouchstart' in document.documentElement) ? 'touchend' : 'click';
-        super(parent, form, then);
+    public constructor(parent: SolitairePlayer, message: string, value: string, then: Function, title: string = '') {
+        var input = $('<input class="dlg-input" type="text" inputmode="numeric" autocomplete="off">').val(value) as JQuery<HTMLElement>;
+        var form = $('<form></form>').append($('<label class="dlg-label"></label>').html(message)).append(input) as JQuery<HTMLElement>;
+        var ok = Dialog.makeButton('OK', true);
+        var cancel = Dialog.makeButton('Cancel', false);
+        super(parent, title, form, [ok, cancel], then, '');
+        var _this = this;
         this.input = input;
-        ok.on(click, this.onOk.bind(this, then));
-        cancel.on(click, this.close.bind(this, then, ''));
-        form.on("submit", this.onOk.bind(this, then));
+        ok.on(Dialog.click, function () { _this.onOk(then); return false; });
+        cancel.on(Dialog.click, function () { _this.close(then, ''); return false; });
+        form.on('submit', function () { _this.onOk(then); return false; });
     }
 
     private onOk(then: Function) {
@@ -26,4 +23,3 @@ export class PromptDialog extends Dialog {
     }
 
 }
-
