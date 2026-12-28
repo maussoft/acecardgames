@@ -27,7 +27,7 @@ export interface GameInfo {
 export class GameCatalog {
 
     public static games: GameInfo[] = [
-        { type: 'klondike', title: 'Klondike', winRate: 0.2, group: 'Klondike' },
+        { type: 'klondike', title: 'Klondike Draw Three', winRate: 0.2, group: 'Klondike' },
         { type: 'klondike-draw-one', title: 'Klondike Draw One', winRate: 0.33, group: 'Klondike' },
         { type: 'free-cell', title: 'FreeCell', winRate: 0.33, group: 'FreeCell' },
         { type: 'bakers-dozen', title: "Baker's Dozen", winRate: 0.2, group: 'Open games' },
