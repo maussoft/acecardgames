@@ -617,10 +617,7 @@ export class SolitairePlayer {
                     PanelDialog.actions(PanelDialog.primary('Close', 'close')), {});
                 break;
             case 'about':
-                new PanelDialog(this, 'About', '<div class="dlg-small">AceCardGames: ' + GameCatalog.games.length + ' solitaire games in the browser. ' +
-                    'Everything is kept in this browser; nothing is sent to a server.<br><br>' +
-                    'The cards are the Public Domain and CC0 Playing Cards of Austin Gabriel, as used by cards4win.</div>' +
-                    PanelDialog.actions(PanelDialog.primary('Close', 'close')), {});
+                this.showAbout();
                 break;
             default:
                 if (cmd.indexOf('player-') == 0) {
@@ -1016,6 +1013,36 @@ export class SolitairePlayer {
             return Store.stats(player, b.type).played - Store.stats(player, a.type).played || list.indexOf(a) - list.indexOf(b);
         });
     }
+
+    // The About page, laid out like the one of cards4win: the logo on the left; on the right
+    // the name, a one-line description, the copyright, the licence and a link to the project.
+    private showAbout(): void {
+        var repo = 'https://github.com/maussoft/acecardgames';
+        var year = Math.max(new Date().getFullYear(), 2026);
+        var html = '<div class="about">' + SolitairePlayer.logo;
+        html += '<div class="about-text">';
+        html += '<div class="about-name">AceCardGames</div>';
+        html += '<div>Solitaire, FreeCell and Spider in the browser.</div>';
+        html += '<div>&copy; ' + year + ' Maussoft B.V. (author: Maurits van der Schee)</div>';
+        html += '<div>Released under the MIT License.</div>';
+        html += '<a href="' + repo + '" target="_blank" rel="noopener">' + repo + '</a>';
+        html += '</div></div>';
+        html += PanelDialog.actions(PanelDialog.primary('Close', 'close'));
+        new PanelDialog(this, 'About AceCardGames', html, {}, function () { }, false);
+    }
+
+    // the cards4win logo: a light blue and an amber card face down, on them a white card with a spade
+    private static logo = '<svg class="about-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">' +
+        '<defs><linearGradient id="acg-logo-back" gradientUnits="userSpaceOnUse" x1="32" y1="16" x2="160" y2="176">' +
+        '<stop offset="0" stop-color="#8AD4FB"/><stop offset="1" stop-color="#3FA3EA"/></linearGradient></defs>' +
+        '<rect x="32" y="16" width="128" height="160" rx="24" fill="url(#acg-logo-back)"/>' +
+        '<rect x="96" y="80" width="128" height="160" rx="24" fill="#F29A0C"/>' +
+        '<rect x="64" y="48" width="128" height="160" rx="24" fill="#F4F7FA"/>' +
+        '<path fill="#0B4F9E" d="M128 80 C114 102 88 116 88 140 C88 155 99 164 111 164 C117 164 122 161 125 157 L119 180 L137 180 L131 157 ' +
+        'C134 161 139 164 145 164 C157 164 168 155 168 140 C168 116 142 102 128 80 Z"/>' +
+        '<rect x="80" y="64" width="16" height="16" rx="8" fill="#0B4F9E"/>' +
+        '<rect x="160" y="176" width="16" height="16" rx="8" fill="#0B4F9E"/>' +
+        '</svg>';
 
     // the statistics of the current player for every game, like cards4win
     private showStatistics(): void {

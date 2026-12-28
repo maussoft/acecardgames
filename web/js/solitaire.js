@@ -133,12 +133,13 @@ define("Dialogs/PanelDialog", ["require", "exports", "Dialog"], function (requir
     // like the buttons of every other dialog.
     var PanelDialog = /** @class */ (function (_super) {
         __extends(PanelDialog, _super);
-        function PanelDialog(parent, title, html, handlers, then) {
+        function PanelDialog(parent, title, html, handlers, then, wide) {
             var _this_1 = this;
             if (then === void 0) { then = function () { }; }
+            if (wide === void 0) { wide = true; }
             var body = $('<div><div class="panel-content"></div></div>');
             var foot = $('<div class="dlg-actions"></div>');
-            _this_1 = _super.call(this, parent, title, body, [foot], then, false, true) || this;
+            _this_1 = _super.call(this, parent, title, body, [foot], then, false, wide) || this;
             _this_1.body = body;
             _this_1.foot = foot;
             _this_1.then = then;
@@ -2230,7 +2231,7 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 // dialogs like the content dialogs of Windows 11: a card in the middle of a dimmed, blurred table,
                 // a title, the message, and a tinted bar with the buttons; sizes do not depend on the zoom of the cards
                 '#game .dialog { position: absolute; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; background: rgba(0,0,0,0.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--text); }',
-                '#game .dlg { display: flex; flex-direction: column; width: min(420px, 100%); max-height: 100%; background: var(--dlg); color: var(--text); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 32px 64px rgba(0,0,0,0.28), 0 2px 21px rgba(0,0,0,0.22); overflow: hidden; }',
+                '#game .dlg { display: flex; flex-direction: column; width: min(460px, 100%); max-height: 100%; background: var(--dlg); color: var(--text); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 32px 64px rgba(0,0,0,0.28), 0 2px 21px rgba(0,0,0,0.22); overflow: hidden; }',
                 '#game .dlg.dlg-wide { width: min(760px, 100%); }',
                 '#game .dlg-title { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 16px 24px; font-size: 18px; line-height: 1.3; font-weight: 600; background: var(--foot); border-bottom: 1px solid var(--line); }',
                 '#game .dlg-sub { font-size: 14px; font-weight: normal; color: var(--dim); }',
@@ -2272,6 +2273,15 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game .gl-chance.hard i { background: #d9473a; }',
                 '#game .gl-pct { width: 34px; text-align: right; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }',
                 '@media (max-width: 380px) { #game .gl-bar { width: 40px; } }',
+                // about: the logo on the left, the text on the right (like cards4win)
+                '#game .about { display: flex; gap: 22px; align-items: flex-start; }',
+                '#game .dlg:has(.about) { width: min(560px, 100%); }',
+                '#game .about-logo { flex: none; width: 88px; height: 88px; }',
+                '#game .about-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }',
+                '#game .about-name { font-size: 28px; font-weight: 600; line-height: 1.2; margin-bottom: 6px; }',
+                '#game .about-text a { color: var(--accent); text-decoration: none; margin-top: 6px; overflow-wrap: anywhere; }',
+                '#game .about-text a:hover { text-decoration: underline; }',
+                '@media (max-width: 420px) { #game .about { flex-direction: column; align-items: center; text-align: center; } }',
                 '#game .dlg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; }',
                 '#game .dlg-stats > div { background: var(--btn); border-radius: 8px; padding: 10px 6px; text-align: center; }',
                 '#game .dlg-stats b { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }',
@@ -3110,10 +3120,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                         PanelDialog_js_1.PanelDialog.actions(PanelDialog_js_1.PanelDialog.primary('Close', 'close')), {});
                     break;
                 case 'about':
-                    new PanelDialog_js_1.PanelDialog(this, 'About', '<div class="dlg-small">AceCardGames: ' + GameCatalog_js_2.GameCatalog.games.length + ' solitaire games in the browser. ' +
-                        'Everything is kept in this browser; nothing is sent to a server.<br><br>' +
-                        'The cards are the Public Domain and CC0 Playing Cards of Austin Gabriel, as used by cards4win.</div>' +
-                        PanelDialog_js_1.PanelDialog.actions(PanelDialog_js_1.PanelDialog.primary('Close', 'close')), {});
+                    this.showAbout();
                     break;
                 default:
                     if (cmd.indexOf('player-') == 0) {
@@ -3523,6 +3530,22 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 return Store_js_1.Store.stats(player, b.type).played - Store_js_1.Store.stats(player, a.type).played || list.indexOf(a) - list.indexOf(b);
             });
         };
+        // The About page, laid out like the one of cards4win: the logo on the left; on the right
+        // the name, a one-line description, the copyright, the licence and a link to the project.
+        SolitairePlayer.prototype.showAbout = function () {
+            var repo = 'https://github.com/maussoft/acecardgames';
+            var year = Math.max(new Date().getFullYear(), 2026);
+            var html = '<div class="about">' + SolitairePlayer.logo;
+            html += '<div class="about-text">';
+            html += '<div class="about-name">AceCardGames</div>';
+            html += '<div>Solitaire, FreeCell and Spider in the browser.</div>';
+            html += '<div>&copy; ' + year + ' Maussoft B.V. (author: Maurits van der Schee)</div>';
+            html += '<div>Released under the MIT License.</div>';
+            html += '<a href="' + repo + '" target="_blank" rel="noopener">' + repo + '</a>';
+            html += '</div></div>';
+            html += PanelDialog_js_1.PanelDialog.actions(PanelDialog_js_1.PanelDialog.primary('Close', 'close'));
+            new PanelDialog_js_1.PanelDialog(this, 'About AceCardGames', html, {}, function () { }, false);
+        };
         // the statistics of the current player for every game, like cards4win
         SolitairePlayer.prototype.showStatistics = function () {
             var _this = this;
@@ -3878,6 +3901,18 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             }
         };
         SolitairePlayer.cardIds = 0;
+        // the cards4win logo: a light blue and an amber card face down, on them a white card with a spade
+        SolitairePlayer.logo = '<svg class="about-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">' +
+            '<defs><linearGradient id="acg-logo-back" gradientUnits="userSpaceOnUse" x1="32" y1="16" x2="160" y2="176">' +
+            '<stop offset="0" stop-color="#8AD4FB"/><stop offset="1" stop-color="#3FA3EA"/></linearGradient></defs>' +
+            '<rect x="32" y="16" width="128" height="160" rx="24" fill="url(#acg-logo-back)"/>' +
+            '<rect x="96" y="80" width="128" height="160" rx="24" fill="#F29A0C"/>' +
+            '<rect x="64" y="48" width="128" height="160" rx="24" fill="#F4F7FA"/>' +
+            '<path fill="#0B4F9E" d="M128 80 C114 102 88 116 88 140 C88 155 99 164 111 164 C117 164 122 161 125 157 L119 180 L137 180 L131 157 ' +
+            'C134 161 139 164 145 164 C157 164 168 155 168 140 C168 116 142 102 128 80 Z"/>' +
+            '<rect x="80" y="64" width="16" height="16" rx="8" fill="#0B4F9E"/>' +
+            '<rect x="160" y="176" width="16" height="16" rx="8" fill="#0B4F9E"/>' +
+            '</svg>';
         return SolitairePlayer;
     }());
     exports.SolitairePlayer = SolitairePlayer;

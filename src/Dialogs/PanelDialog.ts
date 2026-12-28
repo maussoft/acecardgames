@@ -11,10 +11,10 @@ export class PanelDialog extends Dialog {
     private then: Function;
     private foot: JQuery<HTMLElement>;
 
-    public constructor(parent: SolitairePlayer, title: string, html: string, handlers: { [action: string]: (el: JQuery<HTMLElement>) => boolean | void }, then: Function = function () { }) {
+    public constructor(parent: SolitairePlayer, title: string, html: string, handlers: { [action: string]: (el: JQuery<HTMLElement>) => boolean | void }, then: Function = function () { }, wide: boolean = true) {
         var body = $('<div><div class="panel-content"></div></div>');
         var foot = $('<div class="dlg-actions"></div>');
-        super(parent, title, body, [foot], then, false, true);
+        super(parent, title, body, [foot], then, false, wide);
         this.body = body;
         this.foot = foot;
         this.then = then;
