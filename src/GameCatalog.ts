@@ -2,6 +2,7 @@ import { SolitaireMove } from "./SolitaireMove.js";
 import { SolitaireGame } from "./SolitaireGame.js";
 
 import { Klondike } from "./Games/Klondike.js";
+import { KlondikeDrawOne } from "./Games/KlondikeDrawOne.js";
 import { FreeCell } from "./Games/FreeCell.js";
 import { BakersDozen } from "./Games/BakersDozen.js";
 import { Yukon } from "./Games/Yukon.js";
@@ -27,6 +28,7 @@ export class GameCatalog {
 
     public static games: GameInfo[] = [
         { type: 'klondike', title: 'Klondike', winRate: 0.2, group: 'Klondike' },
+        { type: 'klondike-draw-one', title: 'Klondike Draw One', winRate: 0.33, group: 'Klondike' },
         { type: 'free-cell', title: 'FreeCell', winRate: 0.33, group: 'FreeCell' },
         { type: 'bakers-dozen', title: "Baker's Dozen", winRate: 0.2, group: 'Open games' },
         { type: 'yukon', title: 'Yukon', winRate: 0.04, group: 'Klondike' },
@@ -60,6 +62,7 @@ export class GameCatalog {
     public static create(type: string, number: number, moves: SolitaireMove[]): SolitaireGame {
         switch (type) {
             case 'klondike': return new Klondike(type, number, moves);
+            case 'klondike-draw-one': return new KlondikeDrawOne(type, number, moves);
             case 'free-cell': return new FreeCell(type, number, moves);
             case 'bakers-dozen': return new BakersDozen(type, number, moves);
             case 'yukon': return new Yukon(type, number, moves);

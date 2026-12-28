@@ -8,6 +8,12 @@ Most people refer to Klondike as "Solitaire", because it has been included in Mi
 
 Click on the closed deck in the upper left corner to take three cards and place them open on the waste stack. Only the topmost card of the waste stack may be dragged. On the seven main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation, or one or more cards can be dragged from one main stack to another. Only Kings may be placed on an empty main stack. A card may also be moved back from a foundation to a main stack.
 
+## Klondike Draw One
+
+The same game as Klondike, but the cards are taken from the deck one at a time, which makes it a lot easier to win.
+
+Click on the closed deck in the upper left corner to take a card and place it open on the waste stack. When the deck is empty, click on it to turn the waste stack over and go through the deck again, as often as you like. Only the topmost card of the waste stack may be dragged. On the seven main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation, or one or more cards can be dragged from one main stack to another. Only Kings may be placed on an empty main stack. A card may also be moved back from a foundation to a main stack.
+
 ## Pas Seul
 
 A Klondike variant that only allows one pass through the deck. The name refers to a dance sequence for one person.

@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Solitaire, FreeCell and Spider in the browser.</b><br>
-  Twelve classic solitaire card games, online since 2003.
+  Thirteen classic solitaire card games, online since 2003.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/games-12-green.svg" alt="12 games">
+  <img src="https://img.shields.io/badge/games-13-green.svg" alt="13 games">
   <img src="https://img.shields.io/badge/server-none-lightgrey.svg" alt="No server">
 </p>
 
@@ -27,7 +27,7 @@
 
 ## Features
 
-- **12 solitaire games**, from easy (Spider One Suit) to very hard (Fortress)
+- **13 solitaire games**, from easy (Spider One Suit) to very hard (Fortress)
 - **Works everywhere**: desktop, tablet and phone, with mouse or touch
 - **Hints, undo, redo and a demo** that plays the game for you
 - **Automatic moves** to the foundations, when safe or always
@@ -43,6 +43,7 @@
 | Game | Group | Decks | Win chance |
 | --- | --- | :---: | :---: |
 | [Klondike](RULES.md#klondike) | Klondike | 1 | 20% |
+| [Klondike Draw One](RULES.md#klondike-draw-one) | Klondike | 1 | 33% |
 | [Pas Seul](RULES.md#pas-seul) | Klondike | 1 | 10% |
 | [Yukon](RULES.md#yukon) | Klondike | 1 | 4% |
 | [FreeCell](RULES.md#freecell) | FreeCell | 1 | 33% |
@@ -65,7 +66,7 @@ These games were created by Maurits van der Schee in 2003.
 
 ### How long does this exist?
 
-This collection of 12 card games is online since 2003.
+This collection of 13 card games, online since 2003.
 
 ### What technique did you use?
 

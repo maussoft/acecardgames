@@ -852,6 +852,35 @@ define("Games/Klondike", ["require", "exports", "Stacks/AceStack", "Stacks/DeckS
     }(SolitaireGame_js_1.SolitaireGame));
     exports.Klondike = Klondike;
 });
+define("Games/KlondikeDrawOne", ["require", "exports", "Games/Klondike"], function (require, exports, Klondike_js_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.KlondikeDrawOne = void 0;
+    // Klondike that takes one card at a time from the deck instead of three
+    var KlondikeDrawOne = /** @class */ (function (_super) {
+        __extends(KlondikeDrawOne, _super);
+        function KlondikeDrawOne() {
+            return _super !== null && _super.apply(this, arguments) || this;
+        }
+        KlondikeDrawOne.prototype.onStartup = function () {
+            _super.prototype.onStartup.call(this);
+            this.stacks[this.indices['waste'][0]].openx = 0;
+        };
+        KlondikeDrawOne.prototype.onClick = function (stack) {
+            var deck = this.indices['deck'][0];
+            var waste = this.indices['waste'][0];
+            if (stack == deck && !this.stacks[deck].empty()) {
+                var cards = this.stacks[deck].pop();
+                cards[0].open = true;
+                this.stacks[waste].push(cards);
+                return true;
+            }
+            return _super.prototype.onClick.call(this, stack);
+        };
+        return KlondikeDrawOne;
+    }(Klondike_js_1.Klondike));
+    exports.KlondikeDrawOne = KlondikeDrawOne;
+});
 define("Stacks/FreeKingStack", ["require", "exports", "Stack"], function (require, exports, Stack_js_5) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -1892,7 +1921,7 @@ define("Games/SpiderOneSuit", ["require", "exports", "Games/SpiderFourSuits"], f
     }(SpiderFourSuits_js_2.SpiderFourSuits));
     exports.SpiderOneSuit = SpiderOneSuit;
 });
-define("GameCatalog", ["require", "exports", "Games/Klondike", "Games/FreeCell", "Games/BakersDozen", "Games/Yukon", "Games/Carpet", "Games/PasSeul", "Games/Golf", "Games/EightOff", "Games/Fortress", "Games/SpiderFourSuits", "Games/SpiderTwoSuits", "Games/SpiderOneSuit"], function (require, exports, Klondike_js_1, FreeCell_js_1, BakersDozen_js_1, Yukon_js_1, Carpet_js_1, PasSeul_js_1, Golf_js_1, EightOff_js_1, Fortress_js_1, SpiderFourSuits_js_3, SpiderTwoSuits_js_1, SpiderOneSuit_js_1) {
+define("GameCatalog", ["require", "exports", "Games/Klondike", "Games/KlondikeDrawOne", "Games/FreeCell", "Games/BakersDozen", "Games/Yukon", "Games/Carpet", "Games/PasSeul", "Games/Golf", "Games/EightOff", "Games/Fortress", "Games/SpiderFourSuits", "Games/SpiderTwoSuits", "Games/SpiderOneSuit"], function (require, exports, Klondike_js_2, KlondikeDrawOne_js_1, FreeCell_js_1, BakersDozen_js_1, Yukon_js_1, Carpet_js_1, PasSeul_js_1, Golf_js_1, EightOff_js_1, Fortress_js_1, SpiderFourSuits_js_3, SpiderTwoSuits_js_1, SpiderOneSuit_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.GameCatalog = void 0;
@@ -1915,7 +1944,8 @@ define("GameCatalog", ["require", "exports", "Games/Klondike", "Games/FreeCell",
         };
         GameCatalog.create = function (type, number, moves) {
             switch (type) {
-                case 'klondike': return new Klondike_js_1.Klondike(type, number, moves);
+                case 'klondike': return new Klondike_js_2.Klondike(type, number, moves);
+                case 'klondike-draw-one': return new KlondikeDrawOne_js_1.KlondikeDrawOne(type, number, moves);
                 case 'free-cell': return new FreeCell_js_1.FreeCell(type, number, moves);
                 case 'bakers-dozen': return new BakersDozen_js_1.BakersDozen(type, number, moves);
                 case 'yukon': return new Yukon_js_1.Yukon(type, number, moves);
@@ -1932,6 +1962,7 @@ define("GameCatalog", ["require", "exports", "Games/Klondike", "Games/FreeCell",
         };
         GameCatalog.games = [
             { type: 'klondike', title: 'Klondike', winRate: 0.2, group: 'Klondike' },
+            { type: 'klondike-draw-one', title: 'Klondike Draw One', winRate: 0.33, group: 'Klondike' },
             { type: 'free-cell', title: 'FreeCell', winRate: 0.33, group: 'FreeCell' },
             { type: 'bakers-dozen', title: "Baker's Dozen", winRate: 0.2, group: 'Open games' },
             { type: 'yukon', title: 'Yukon', winRate: 0.04, group: 'Klondike' },
@@ -2709,6 +2740,7 @@ define("Rules", ["require", "exports"], function (require, exports) {
         // the rules of every game as HTML, by the title of the game
         Rules.games = {
             "Klondike": "<p>Most people refer to Klondike as \"Solitaire\", because it has been included in Microsoft Windows by that name.</p><p>Click on the closed deck in the upper left corner to take three cards and place them open on the waste stack. Only the topmost card of the waste stack may be dragged. On the seven main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation, or one or more cards can be dragged from one main stack to another. Only Kings may be placed on an empty main stack. A card may also be moved back from a foundation to a main stack.</p>",
+            "Klondike Draw One": "<p>The same game as Klondike, but the cards are taken from the deck one at a time, which makes it a lot easier to win.</p><p>Click on the closed deck in the upper left corner to take a card and place it open on the waste stack. When the deck is empty, click on it to turn the waste stack over and go through the deck again, as often as you like. Only the topmost card of the waste stack may be dragged. On the seven main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation, or one or more cards can be dragged from one main stack to another. Only Kings may be placed on an empty main stack. A card may also be moved back from a foundation to a main stack.</p>",
             "Pas Seul": "<p>A Klondike variant that only allows one pass through the deck. The name refers to a dance sequence for one person.</p><p>Click on the closed deck in the upper left corner to take a card and place it open on the waste stack. Only the topmost card of the waste stack may be dragged, to a foundation or to one of the six main stacks. On the main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation, or one or more cards can be dragged from one main stack to another. Any card may be placed on an empty main stack.</p>",
             "Yukon": "<p>Yukon looks like Klondike, but all cards are dealt at the start and there is no deck.</p><p>On the seven main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation. Any open card can be dragged to another main stack, together with all cards on top of it, even when those are not in order. Only Kings may be placed on an empty main stack.</p>",
             "FreeCell": "<p>FreeCell has (like Klondike) been included in Microsoft Windows. It is famous for game #11982, which has never been solved.</p><p>On the eight main stacks you build downward in alternating colors. Only the topmost card of a stack can be dragged: to another stack, to a foundation or to one of the four free cells in the upper left corner. A free cell holds one card at a time. Any card may be placed on an empty main stack. You can drag more than one card at once if enough free cells are available.</p>",
