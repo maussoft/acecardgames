@@ -30,6 +30,7 @@ export class SolitairePlayer {
     private cardsUrl: string;
     private images: CardImages;
     private cardSize = { w: 0, h: 0 };
+    private measuring = false;
     private width: number;
     private height: number;
     private resizeTimer: ReturnType<typeof setTimeout>;
@@ -829,8 +830,9 @@ export class SolitairePlayer {
             html += '<div class="c4w-slot' + kind + '" style="width:' + pos.w + 'px;height:' + pos.h + 'px;font-size:' + (pos.w * 0.45) + 'px;">' + glyph + '</div>';
         } else {
             var file = name == 'closed' ? 'back-' + (Store.data.options.back == 'red' ? 'red' : 'blue') : name;
+            if (this.measuring) return html;
             this.cardSize = { w: pos.w, h: pos.h };
-            html += '<img src="' + this.images.url(file, pos.w, pos.h) + '" data-card="' + file + '" alt="" draggable="false" ';
+            html += '<img src="' + this.images.url(file, pos.w, pos.h) + '" data-card="' + file + '" alt="" draggable="false" decoding="sync" ';
             html += 'width="' + pos.w + '" height="' + pos.h + '">';
         }
         return html;
@@ -1457,7 +1459,10 @@ export class SolitairePlayer {
         this.zoom = 1;
         this.offsetx = 0;
         this.measured = { x: 0, y: 0, w: 0, h: 0 };
+        // the first pass only measures the table: its cards must not ask for pictures of another size
+        this.measuring = true;
         this.drawStacks();
+        this.measuring = false;
         this.zoom = Math.min(this.width / this.measured.w, this.height / this.measured.h);
         this.offsetx = Math.max(0, (this.width - this.measured.w * this.zoom) / 2);
         board.innerHTML = this.drawStacks();

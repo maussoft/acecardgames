@@ -21,12 +21,17 @@ define("CardImages", ["require", "exports"], function (require, exports) {
     // moves or changes size: that makes dragging and the animations slow on a phone. So every card is drawn
     // once, at the size it has on the screen, to a bitmap, and from then on that bitmap is used.
     // Until a bitmap is ready the SVG is shown; a picture that is on the table is swapped when it is done.
+    // Nothing may flicker: a bitmap is decoded before it is shown and stays decoded, and when the cards get
+    // another size the old bitmaps are shown (scaled) until the new ones are ready.
     var CardImages = /** @class */ (function () {
         function CardImages(base) {
-            this.key = '';
             this.width = 0;
             this.height = 0;
+            this.generation = 0;
             this.urls = {};
+            this.pictures = {};
+            this.old = {};
+            this.oldPictures = {};
             this.queued = {};
             this.queue = [];
             this.busy = false;
@@ -40,7 +45,7 @@ define("CardImages", ["require", "exports"], function (require, exports) {
             if (this.urls[file])
                 return this.urls[file];
             this.request(file);
-            return this.svg(file);
+            return this.old[file] || this.svg(file);
         };
         // draw these cards in advance, one after the other, so they are ready before they are needed
         CardImages.prototype.preload = function (files, w, h) {
@@ -51,21 +56,35 @@ define("CardImages", ["require", "exports"], function (require, exports) {
         CardImages.prototype.svg = function (file) {
             return this.base + file + '.svg';
         };
-        // the bitmaps are for one size: when the cards get another size they are drawn again
+        // The bitmaps are for one size. A bitmap that is too large is scaled down without being seen, so
+        // cards that get smaller, down to half their size (like when the address bar of a phone comes and
+        // goes, or the phone is turned), keep them. When the cards get larger they are drawn again.
         CardImages.prototype.size = function (w, h) {
             var ratio = Math.min(window.devicePixelRatio || 1, 3);
             var width = Math.round(w * ratio), height = Math.round(h * ratio);
-            var key = width + 'x' + height;
-            if (key == this.key)
+            if (width == this.width && height == this.height)
                 return;
-            for (var file in this.urls)
-                URL.revokeObjectURL(this.urls[file]);
-            this.key = key;
+            if (this.width && width <= this.width && width >= this.width * 0.5)
+                return;
+            // the bitmaps of the last size are shown until the new ones are there
+            this.forget(this.old);
+            for (var file in this.urls) {
+                this.old[file] = this.urls[file];
+                this.oldPictures[file] = this.pictures[file];
+            }
+            this.generation++;
             this.width = width;
             this.height = height;
             this.urls = {};
+            this.pictures = {};
             this.queued = {};
             this.queue = [];
+        };
+        CardImages.prototype.forget = function (urls) {
+            for (var file in urls)
+                URL.revokeObjectURL(urls[file]);
+            this.old = {};
+            this.oldPictures = {};
         };
         CardImages.prototype.request = function (file) {
             if (this.broken || this.urls[file] || this.queued[file] || !this.width)
@@ -76,11 +95,21 @@ define("CardImages", ["require", "exports"], function (require, exports) {
         };
         CardImages.prototype.next = function () {
             var _this = this;
-            if (this.busy || !this.queue.length)
+            if (this.busy)
                 return;
+            if (!this.queue.length) {
+                // every card has its new bitmap: the old ones are no longer on the table
+                var left = false;
+                for (var file in this.old)
+                    if (!this.urls[file])
+                        left = true;
+                if (!left)
+                    this.forget(this.old);
+                return;
+            }
             this.busy = true;
-            var file = this.queue.shift();
-            this.draw(file, function () {
+            var next = this.queue.shift();
+            this.draw(next, function () {
                 _this.busy = false;
                 // leave the browser time for the game between two cards
                 setTimeout(function () { _this.next(); }, 0);
@@ -119,7 +148,7 @@ define("CardImages", ["require", "exports"], function (require, exports) {
         };
         CardImages.prototype.render = function (file, text, done) {
             var _this = this;
-            var key = this.key, width = this.width, height = this.height;
+            var generation = this.generation, width = this.width, height = this.height;
             var sized = text.replace(/<svg\b[^>]*>/, function (tag) {
                 return tag.replace(/\s(width|height)="[^"]*"/g, '').replace('<svg', '<svg width="' + width + '" height="' + height + '" preserveAspectRatio="none"');
             });
@@ -127,7 +156,7 @@ define("CardImages", ["require", "exports"], function (require, exports) {
             var img = new Image();
             var finish = function () { URL.revokeObjectURL(source); done(); };
             img.onload = function () {
-                if (key != _this.key) {
+                if (generation != _this.generation) {
                     finish();
                     return;
                 }
@@ -138,12 +167,11 @@ define("CardImages", ["require", "exports"], function (require, exports) {
                     var ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
                     canvas.toBlob(function (blob) {
-                        if (blob && key == _this.key) {
-                            var url = URL.createObjectURL(blob);
-                            _this.urls[file] = url;
-                            _this.swap(file, url);
+                        if (!blob || generation != _this.generation) {
+                            finish();
+                            return;
                         }
-                        finish();
+                        _this.ready(file, URL.createObjectURL(blob), generation, finish);
                     }, 'image/png');
                 }
                 catch (e) {
@@ -155,13 +183,44 @@ define("CardImages", ["require", "exports"], function (require, exports) {
             img.onerror = function () { finish(); };
             img.src = source;
         };
+        // a bitmap is only used once it is decoded, and the picture is kept so that it stays decoded:
+        // then a card that is drawn again (after every move) shows at once
+        CardImages.prototype.ready = function (file, url, generation, done) {
+            var _this = this;
+            var picture = new Image();
+            var used = false;
+            var use = function () {
+                if (used)
+                    return;
+                used = true;
+                if (generation != _this.generation) {
+                    URL.revokeObjectURL(url);
+                    done();
+                    return;
+                }
+                _this.urls[file] = url;
+                _this.pictures[file] = picture;
+                _this.swap(file, url);
+                done();
+            };
+            picture.onload = function () {
+                var p = picture.decode ? picture.decode() : null;
+                if (p && p.then)
+                    p.then(use, use);
+                else
+                    use();
+                // a decode that does not finish must not stop the other cards
+                setTimeout(use, 150);
+            };
+            picture.onerror = function () { URL.revokeObjectURL(url); done(); };
+            picture.src = url;
+        };
         // the pictures of this card that are on the table now
         CardImages.prototype.swap = function (file, url) {
-            var svg = this.svg(file);
             var imgs = document.querySelectorAll('img[data-card="' + file + '"]');
             for (var i = 0; i < imgs.length; i++) {
                 var img = imgs[i];
-                if (img.getAttribute('src') == svg)
+                if (img.getAttribute('src') != url)
                     img.setAttribute('src', url);
             }
         };
@@ -2679,6 +2738,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             // no game in the address yet: the game list is shown and the address stays bare until a game is picked or played
             this.picking = false;
             this.cardSize = { w: 0, h: 0 };
+            this.measuring = false;
             this.redoStack = [];
             this.hints = [];
             this.hintKey = '';
@@ -3592,8 +3652,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             }
             else {
                 var file = name == 'closed' ? 'back-' + (Store_js_1.Store.data.options.back == 'red' ? 'red' : 'blue') : name;
+                if (this.measuring)
+                    return html;
                 this.cardSize = { w: pos.w, h: pos.h };
-                html += '<img src="' + this.images.url(file, pos.w, pos.h) + '" data-card="' + file + '" alt="" draggable="false" ';
+                html += '<img src="' + this.images.url(file, pos.w, pos.h) + '" data-card="' + file + '" alt="" draggable="false" decoding="sync" ';
                 html += 'width="' + pos.w + '" height="' + pos.h + '">';
             }
             return html;
@@ -4222,7 +4284,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.zoom = 1;
             this.offsetx = 0;
             this.measured = { x: 0, y: 0, w: 0, h: 0 };
+            // the first pass only measures the table: its cards must not ask for pictures of another size
+            this.measuring = true;
             this.drawStacks();
+            this.measuring = false;
             this.zoom = Math.min(this.width / this.measured.w, this.height / this.measured.h);
             this.offsetx = Math.max(0, (this.width - this.measured.w * this.zoom) / 2);
             board.innerHTML = this.drawStacks();
