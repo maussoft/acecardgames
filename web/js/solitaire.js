@@ -2326,7 +2326,7 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 // on a phone a dialog fills the screen: title at the top, buttons at the bottom within thumb reach
                 '@media (max-width: 600px), (max-height: 480px) {',
                 '  #game .dialog { padding: 0; background: var(--dlg); -webkit-backdrop-filter: none; backdrop-filter: none; }',
-                '  #game .dlg, #game .dlg.dlg-wide { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }',
+                '  #game .dlg, #game .dlg.dlg-wide, #game .dlg:has(.about) { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }',
                 '  #game .dlg-title { padding: calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 14px calc(18px + env(safe-area-inset-left)); font-size: 20px; }',
                 '  #game .dlg-body { flex: 1 1 auto; padding: 18px calc(18px + env(safe-area-inset-right)) 18px calc(18px + env(safe-area-inset-left)); }',
                 '  #game .dlg-foot { padding: 12px calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); }',
