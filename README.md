@@ -160,7 +160,7 @@ Move all cards to the waste stack next to the deck. Move one card at a time from
 <details>
 <summary><b>Who created this?</b></summary>
 <br>
-These games were created by Maurits van der Schee in 2003. His brother, Joost van der Schee, made the design of the website, and you can find more of his work on <a href="https://usecue.com">usecue.com</a>.
+These games were created by Maurits van der Schee in 2003.
 </details>
 
 <details>
@@ -172,7 +172,7 @@ This collection of 12 card games is online since 2003.
 <details>
 <summary><b>What technique did you use?</b></summary>
 <br>
-The games were first written in ActionScript 2 for the Motion-Twin ActionScript Compiler (MTASC). In 2009 they were rewritten in ActionScript 3 for the Flex 3 open source SDK, in 2017 in JavaScript with Scalable Vector Graphics (SVG), and in 2023 in TypeScript. Today the game runs as plain JavaScript in the browser, with jQuery UI for dragging and Web Audio for the sounds.
+The games were first written in ActionScript 2 for the Motion-Twin ActionScript Compiler (MTASC). In 2009 they were rewritten in ActionScript 3 for the Flex 3 open source SDK, in 2017 in JavaScript with Scalable Vector Graphics (SVG), and in 2023 in TypeScript. Today the game is written in TypeScript and compiled to JavaScript that runs in the browser, with jQuery UI for dragging and Web Audio for the sounds.
 </details>
 
 <details>
@@ -244,7 +244,6 @@ This compiles the TypeScript in `src` to `web/js/solitaire.js`, watches for chan
 ## Credits
 
 - Game and code by Maurits van der Schee
-- Website design by [Joost van der Schee](https://usecue.com)
 - Cards: [Public Domain and CC0 Playing Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards) by Austin Gabriel (CC0, the licence is in `web/img/cards`)
 - Logo and look: [cards4win](https://github.com/maussoft/cards4win)
 
