@@ -478,6 +478,10 @@ export class SolitairePlayer {
         if ($(e.target).is('input, textarea')) return true;
         if ($('#' + this.id + ' div.dialog').length) return true;
         var key = (e.key || '').toLowerCase();
+        if (key == 'escape' && $('#' + this.id + ' .c4w-bar.burger-open').length) {
+            $('#' + this.id + ' .c4w-bar').removeClass('burger-open');
+            return false;
+        }
         var ctrl = e.ctrlKey || e.metaKey;
         if (ctrl && key == 'z' && !e.shiftKey) { this.undoMove(); return false; }
         if (ctrl && (key == 'y' || (key == 'z' && e.shiftKey))) { this.redoMove(); return false; }
@@ -583,9 +587,10 @@ export class SolitairePlayer {
     private drawShell(): string {
         var html = '<div class="c4w-root">';
         html += '<div class="c4w-bar">';
-        // in landscape on a phone the menu bar is a floating button that opens all menus in one panel
+        // in landscape on a phone the menu bar is a floating button that opens the menus full screen, side by side
         html += '<a href="#" class="c4w-burger" draggable="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>';
         html += '<div class="c4w-menus">';
+        html += '<a href="#" class="c4w-close" draggable="false" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>';
         var menus = this.menuItems();
         for (var title in menus) {
             html += '<div class="c4w-menu"><a href="#" draggable="false">' + title + '</a><div class="c4w-drop">';
@@ -1286,6 +1291,10 @@ export class SolitairePlayer {
         });
         root.find('.c4w-burger').on(click, function () {
             root.find('.c4w-bar').toggleClass('burger-open');
+            return false;
+        });
+        root.find('.c4w-close').on(click, function () {
+            root.find('.c4w-bar').removeClass('burger-open');
             return false;
         });
         root.find('.c4w-drop a').on(click, function () {

@@ -2233,7 +2233,7 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game.c4w .c4w-root { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--felt); overflow: hidden; touch-action: none; }',
                 '#game.c4w .c4w-bar { position: absolute; left: 0; right: 0; top: 0; height: var(--bar-h); padding-top: env(safe-area-inset-top); box-sizing: content-box; display: flex; align-items: stretch; background: var(--bar); color: var(--text); font-size: 15px; z-index: 60; border-bottom: 1px solid var(--line); }',
                 '#game.c4w .c4w-menus { display: contents; }',
-                '#game.c4w .c4w-burger { display: none; }',
+                '#game.c4w .c4w-burger, #game.c4w .c4w-close { display: none; }',
                 '#game.c4w .c4w-menu { position: relative; }',
                 '#game.c4w .c4w-menu > a { display: flex; align-items: center; height: 100%; padding: 0 12px; color: var(--text); text-decoration: none; cursor: default; }',
                 '#game.c4w .c4w-menu > a:hover, #game.c4w .c4w-menu.open > a { background: var(--bar-hot); }',
@@ -2254,12 +2254,19 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '  #game.c4w .c4w-bar { right: auto; top: max(6px, env(safe-area-inset-top)); left: max(6px, calc(env(safe-area-inset-left) - 46px)); height: auto; padding: 0; display: block; background: none; border: 0; }',
                 '  #game.c4w .c4w-burger { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: var(--bar); color: var(--text); opacity: 0.85; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }',
                 '  #game.c4w .c4w-burger svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }',
-                '  #game.c4w .burger-open .c4w-burger { opacity: 1; }',
-                '  #game.c4w .c4w-menus { display: none; position: absolute; left: 0; top: 46px; width: max-content; min-width: 240px; overflow-x: hidden; max-height: calc(100vh - 58px - env(safe-area-inset-top)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: var(--dlg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); padding: 4px 0; }',
-                '  #game.c4w .burger-open .c4w-menus { display: block; }',
-                '  #game.c4w .c4w-menu + .c4w-menu { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }',
-                '  #game.c4w .c4w-menu > a { height: auto; padding: 6px 12px 2px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim); pointer-events: none; background: none; }',
-                '  #game.c4w .c4w-drop { display: block; position: static; min-width: 0; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; padding: 0; }',
+                // the menus fill the screen as three columns (Game, Options, Help), with a close button in the corner
+                '  #game.c4w .burger-open .c4w-burger { visibility: hidden; }',
+                '  #game.c4w .c4w-menus { display: none; position: fixed; inset: 0; z-index: 80; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); background: var(--dlg); color: var(--text); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }',
+                '  #game.c4w .burger-open .c4w-menus { display: grid; }',
+                '  #game.fx .burger-open .c4w-menus { animation: acg-slide 0.24s cubic-bezier(0.1, 0.9, 0.2, 1); }',
+                '  #game.c4w .c4w-close { display: flex; position: absolute; z-index: 1; top: calc(4px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right)); align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--text); border-radius: 6px; }',
+                '  #game.c4w .c4w-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }',
+                '  #game.c4w .c4w-menu { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 8px 0 12px; }',
+                '  #game.c4w .c4w-menu + .c4w-menu { border-left: 1px solid var(--line); }',
+                '  #game.c4w .c4w-menu > a { height: auto; padding: 4px 16px 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); pointer-events: none; background: none; }',
+                '  #game.c4w .c4w-drop { display: block; position: static; min-width: 0; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; padding: 0; background: none; }',
+                '  #game.c4w .c4w-drop a { padding: 9px 12px 9px 8px; white-space: normal; }',
+                '  #game.c4w .c4w-drop .key { display: none; }',
                 '  #game.c4w .c4w-board { top: 0; left: env(safe-area-inset-left); right: env(safe-area-inset-right); }',
                 '  #game.c4w .c4w-status { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }',
                 '}',
@@ -2978,6 +2985,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             if ($('#' + this.id + ' div.dialog').length)
                 return true;
             var key = (e.key || '').toLowerCase();
+            if (key == 'escape' && $('#' + this.id + ' .c4w-bar.burger-open').length) {
+                $('#' + this.id + ' .c4w-bar').removeClass('burger-open');
+                return false;
+            }
             var ctrl = e.ctrlKey || e.metaKey;
             if (ctrl && key == 'z' && !e.shiftKey) {
                 this.undoMove();
@@ -3104,9 +3115,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.drawShell = function () {
             var html = '<div class="c4w-root">';
             html += '<div class="c4w-bar">';
-            // in landscape on a phone the menu bar is a floating button that opens all menus in one panel
+            // in landscape on a phone the menu bar is a floating button that opens the menus full screen, side by side
             html += '<a href="#" class="c4w-burger" draggable="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>';
             html += '<div class="c4w-menus">';
+            html += '<a href="#" class="c4w-close" draggable="false" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>';
             var menus = this.menuItems();
             for (var title in menus) {
                 html += '<div class="c4w-menu"><a href="#" draggable="false">' + title + '</a><div class="c4w-drop">';
@@ -3878,6 +3890,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 root.find('.c4w-bar').toggleClass('burger-open');
                 return false;
             });
+            root.find('.c4w-close').on(click, function () {
+                root.find('.c4w-bar').removeClass('burger-open');
+                return false;
+            });
             root.find('.c4w-drop a').on(click, function () {
                 root.find('.c4w-menu').removeClass('open');
                 root.find('.c4w-bar').removeClass('burger-open');
@@ -4166,7 +4182,7 @@ define("index", ["require", "exports", "SolitairePlayer"], function (require, ex
     new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl, cardsUrl);
     $(document).on('touchmove', function (evt) {
         // dialogs and menus may scroll, the table may not
-        if ($(evt.target).closest('.dialog > *, .c4w-drop, .c4w-menus').length)
+        if ($(evt.target).closest('.dialog > *, .c4w-drop, .c4w-menu').length)
             return;
         evt.preventDefault();
     });
