@@ -3828,14 +3828,14 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 return html + '</div>';
             };
             var render = function () {
-                // a favorite is not repeated in its own group; within a group the most played game comes first
+                // a favorite is not repeated in its own group; within a group the easiest game comes first
                 var easiest = function (a, b) { return b.winRate - a.winRate; };
                 first = true;
                 var html = '<div class="game-list">';
-                html += group('Favorites', _this.byPlayed(GameCatalog_js_2.GameCatalog.games.filter(function (g) { return Store_js_1.Store.isFavorite(g.type); }).sort(easiest)));
+                html += group('Favorites', GameCatalog_js_2.GameCatalog.games.filter(function (g) { return Store_js_1.Store.isFavorite(g.type); }).sort(easiest));
                 for (var k = 0; k < GameCatalog_js_2.GameCatalog.groups.length; k++) {
                     var name = GameCatalog_js_2.GameCatalog.groups[k];
-                    html += group(name, _this.byPlayed(GameCatalog_js_2.GameCatalog.games.filter(function (g) { return g.group == name && !Store_js_1.Store.isFavorite(g.type); }).sort(easiest)));
+                    html += group(name, GameCatalog_js_2.GameCatalog.games.filter(function (g) { return g.group == name && !Store_js_1.Store.isFavorite(g.type); }).sort(easiest));
                 }
                 html += '</div>';
                 if (!Store_js_1.Store.data.favorites.length)

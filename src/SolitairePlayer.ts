@@ -972,14 +972,14 @@ export class SolitairePlayer {
             return html + '</div>';
         };
         var render = function (): string {
-            // a favorite is not repeated in its own group; within a group the most played game comes first
+            // a favorite is not repeated in its own group; within a group the easiest game comes first
             var easiest = function (a: GameInfo, b: GameInfo) { return b.winRate - a.winRate; };
             first = true;
             var html = '<div class="game-list">';
-            html += group('Favorites', _this.byPlayed(GameCatalog.games.filter(function (g) { return Store.isFavorite(g.type); }).sort(easiest)));
+            html += group('Favorites', GameCatalog.games.filter(function (g) { return Store.isFavorite(g.type); }).sort(easiest));
             for (var k = 0; k < GameCatalog.groups.length; k++) {
                 var name = GameCatalog.groups[k];
-                html += group(name, _this.byPlayed(GameCatalog.games.filter(function (g) { return g.group == name && !Store.isFavorite(g.type); }).sort(easiest)));
+                html += group(name, GameCatalog.games.filter(function (g) { return g.group == name && !Store.isFavorite(g.type); }).sort(easiest));
             }
             html += '</div>';
             if (!Store.data.favorites.length) html += '<div class="dlg-small" style="margin-top:4px;">Tap a star to make a game a favorite; favorites come first.</div>';
