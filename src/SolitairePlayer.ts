@@ -78,7 +78,10 @@ export class SolitairePlayer {
         $(document).on('keydown', function (e) { return _this.keyDown(e); });
         $(document).on('mousedown touchstart', function (e) {
             if (_this.demoTimer && !$(e.target).closest('.dialog').length) _this.stopDemo('');
-            if (!$(e.target).closest('.c4w-bar').length) $('#' + _this.id + ' .c4w-menu').removeClass('open');
+            if (!$(e.target).closest('.c4w-bar').length) {
+                $('#' + _this.id + ' .c4w-menu').removeClass('open');
+                $('#' + _this.id + ' .c4w-bar').removeClass('burger-open');
+            }
         });
         $(window).on('beforeunload pagehide', function () { Store.save(); });
         setInterval(function () { _this.tick(); }, 1000);
@@ -580,6 +583,9 @@ export class SolitairePlayer {
     private drawShell(): string {
         var html = '<div class="c4w-root">';
         html += '<div class="c4w-bar">';
+        // in landscape on a phone the menu bar is a floating button that opens all menus in one panel
+        html += '<a href="#" class="c4w-burger" draggable="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>';
+        html += '<div class="c4w-menus">';
         var menus = this.menuItems();
         for (var title in menus) {
             html += '<div class="c4w-menu"><a href="#" draggable="false">' + title + '</a><div class="c4w-drop">';
@@ -592,7 +598,7 @@ export class SolitairePlayer {
             }
             html += '</div></div>';
         }
-        html += '</div>';
+        html += '</div></div>';
         html += '<div class="c4w-board"></div>';
         html += '<div class="c4w-status">';
         var left = GameCatalog.info(this.cardGame.type).title + (window.innerWidth < 600 ? ' #' : '&nbsp;&nbsp; Game ') + this.cardGame.number;
@@ -914,6 +920,10 @@ export class SolitairePlayer {
     }
 
     private showMenu() {
+        if (window.matchMedia(Styles.compact).matches) {
+            $('#' + this.id + ' .c4w-bar').toggleClass('burger-open');
+            return false;
+        }
         var menu = $('#' + this.id + ' .c4w-menu').first();
         var open = menu.hasClass('open');
         $('#' + this.id + ' .c4w-menu').removeClass('open');
@@ -1274,8 +1284,13 @@ export class SolitairePlayer {
                 hovered = Date.now();
             }
         });
+        root.find('.c4w-burger').on(click, function () {
+            root.find('.c4w-bar').toggleClass('burger-open');
+            return false;
+        });
         root.find('.c4w-drop a').on(click, function () {
             root.find('.c4w-menu').removeClass('open');
+            root.find('.c4w-bar').removeClass('burger-open');
             _this.runCommand($(this).attr('data-cmd') as string);
             return false;
         });

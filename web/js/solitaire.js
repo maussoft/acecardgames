@@ -2232,6 +2232,8 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '@media (pointer: coarse) { #game.c4w { --bar-h: 46px; --touch: 44px; } }',
                 '#game.c4w .c4w-root { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--felt); overflow: hidden; touch-action: none; }',
                 '#game.c4w .c4w-bar { position: absolute; left: 0; right: 0; top: 0; height: var(--bar-h); padding-top: env(safe-area-inset-top); box-sizing: content-box; display: flex; align-items: stretch; background: var(--bar); color: var(--text); font-size: 15px; z-index: 60; border-bottom: 1px solid var(--line); }',
+                '#game.c4w .c4w-menus { display: contents; }',
+                '#game.c4w .c4w-burger { display: none; }',
                 '#game.c4w .c4w-menu { position: relative; }',
                 '#game.c4w .c4w-menu > a { display: flex; align-items: center; height: 100%; padding: 0 12px; color: var(--text); text-decoration: none; cursor: default; }',
                 '#game.c4w .c4w-menu > a:hover, #game.c4w .c4w-menu.open > a { background: var(--bar-hot); }',
@@ -2248,6 +2250,19 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game.c4w .c4w-board, #game.c4w .c4w-bar, #game.c4w .c4w-status { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }',
                 '#game img, #game.c4w .c4w-bar a { -webkit-user-drag: none; }',
                 '#game.c4w .c4w-board { position: absolute; left: 0; right: 0; top: calc(var(--bar-h) + 1px + env(safe-area-inset-top)); bottom: calc(var(--status-h) + env(safe-area-inset-bottom)); }',
+                '@media ' + Styles.compact + ' {',
+                '  #game.c4w .c4w-bar { right: auto; top: max(6px, env(safe-area-inset-top)); left: max(6px, calc(env(safe-area-inset-left) - 46px)); height: auto; padding: 0; display: block; background: none; border: 0; }',
+                '  #game.c4w .c4w-burger { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: var(--bar); color: var(--text); opacity: 0.85; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }',
+                '  #game.c4w .c4w-burger svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }',
+                '  #game.c4w .burger-open .c4w-burger { opacity: 1; }',
+                '  #game.c4w .c4w-menus { display: none; position: absolute; left: 0; top: 46px; width: max-content; min-width: 240px; overflow-x: hidden; max-height: calc(100vh - 58px - env(safe-area-inset-top)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: var(--dlg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); padding: 4px 0; }',
+                '  #game.c4w .burger-open .c4w-menus { display: block; }',
+                '  #game.c4w .c4w-menu + .c4w-menu { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }',
+                '  #game.c4w .c4w-menu > a { height: auto; padding: 6px 12px 2px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim); pointer-events: none; background: none; }',
+                '  #game.c4w .c4w-drop { display: block; position: static; min-width: 0; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; padding: 0; }',
+                '  #game.c4w .c4w-board { top: 0; left: env(safe-area-inset-left); right: env(safe-area-inset-right); }',
+                '  #game.c4w .c4w-status { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }',
+                '}',
                 '#game.c4w .c4w-status { position: absolute; left: 0; right: 0; bottom: 0; height: var(--status-h); padding: 0 16px env(safe-area-inset-bottom); box-sizing: content-box; display: flex; align-items: center; gap: 16px; background: var(--status); color: var(--status-text); font-size: 14px; white-space: nowrap; }',
                 '#game.c4w .c4w-status .c4w-left { flex: 1; overflow: hidden; text-overflow: ellipsis; }',
                 '#game.c4w .c4w-status .c4w-note { color: var(--note); overflow: hidden; text-overflow: ellipsis; }',
@@ -2374,6 +2389,8 @@ define("Styles", ["require", "exports"], function (require, exports) {
             document.head.appendChild(style);
         };
         Styles.installed = false;
+        // a phone in landscape: the menu bar becomes a floating button, so the cards get the height
+        Styles.compact = '(orientation: landscape) and (max-height: 500px)';
         return Styles;
     }());
     exports.Styles = Styles;
@@ -2538,8 +2555,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             $(document).on('mousedown touchstart', function (e) {
                 if (_this.demoTimer && !$(e.target).closest('.dialog').length)
                     _this.stopDemo('');
-                if (!$(e.target).closest('.c4w-bar').length)
+                if (!$(e.target).closest('.c4w-bar').length) {
                     $('#' + _this.id + ' .c4w-menu').removeClass('open');
+                    $('#' + _this.id + ' .c4w-bar').removeClass('burger-open');
+                }
             });
             $(window).on('beforeunload pagehide', function () { Store_js_1.Store.save(); });
             setInterval(function () { _this.tick(); }, 1000);
@@ -3085,6 +3104,9 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.drawShell = function () {
             var html = '<div class="c4w-root">';
             html += '<div class="c4w-bar">';
+            // in landscape on a phone the menu bar is a floating button that opens all menus in one panel
+            html += '<a href="#" class="c4w-burger" draggable="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>';
+            html += '<div class="c4w-menus">';
             var menus = this.menuItems();
             for (var title in menus) {
                 html += '<div class="c4w-menu"><a href="#" draggable="false">' + title + '</a><div class="c4w-drop">';
@@ -3099,7 +3121,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 }
                 html += '</div></div>';
             }
-            html += '</div>';
+            html += '</div></div>';
             html += '<div class="c4w-board"></div>';
             html += '<div class="c4w-status">';
             var left = GameCatalog_js_2.GameCatalog.info(this.cardGame.type).title + (window.innerWidth < 600 ? ' #' : '&nbsp;&nbsp; Game ') + this.cardGame.number;
@@ -3495,6 +3517,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             return false;
         };
         SolitairePlayer.prototype.showMenu = function () {
+            if (window.matchMedia(Styles_js_1.Styles.compact).matches) {
+                $('#' + this.id + ' .c4w-bar').toggleClass('burger-open');
+                return false;
+            }
             var menu = $('#' + this.id + ' .c4w-menu').first();
             var open = menu.hasClass('open');
             $('#' + this.id + ' .c4w-menu').removeClass('open');
@@ -3848,8 +3874,13 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     hovered = Date.now();
                 }
             });
+            root.find('.c4w-burger').on(click, function () {
+                root.find('.c4w-bar').toggleClass('burger-open');
+                return false;
+            });
             root.find('.c4w-drop a').on(click, function () {
                 root.find('.c4w-menu').removeClass('open');
+                root.find('.c4w-bar').removeClass('burger-open');
                 _this.runCommand($(this).attr('data-cmd'));
                 return false;
             });
@@ -4135,7 +4166,7 @@ define("index", ["require", "exports", "SolitairePlayer"], function (require, ex
     new SolitairePlayer_js_1.SolitairePlayer('game', game, returnUrl, cardsUrl);
     $(document).on('touchmove', function (evt) {
         // dialogs and menus may scroll, the table may not
-        if ($(evt.target).closest('.dialog > *, .c4w-drop').length)
+        if ($(evt.target).closest('.dialog > *, .c4w-drop, .c4w-menus').length)
             return;
         evt.preventDefault();
     });
