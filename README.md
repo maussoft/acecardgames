@@ -42,8 +42,8 @@
 
 | Game | Group | Decks | Win chance |
 | --- | --- | :---: | :---: |
-| [Klondike Draw Three](RULES.md#klondike-draw-three) | Klondike | 1 | 20% |
 | [Klondike Draw One](RULES.md#klondike-draw-one) | Klondike | 1 | 33% |
+| [Klondike Draw Three](RULES.md#klondike-draw-three) | Klondike | 1 | 20% |
 | [Pas Seul](RULES.md#pas-seul) | Klondike | 1 | 10% |
 | [Yukon](RULES.md#yukon) | Klondike | 1 | 4% |
 | [FreeCell](RULES.md#freecell) | FreeCell | 1 | 33% |
