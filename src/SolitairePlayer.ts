@@ -550,13 +550,13 @@ export class SolitairePlayer {
             ['Blue Card Back', 'back-blue', '', check(o.back != 'red')],
             ['Red Card Back', 'back-red', '', check(o.back == 'red')],
         ];
+        if ((document.documentElement as any).requestFullscreen) options.unshift(['Full Screen', 'fullscreen', ''], null);
         options.push(null);
         // four players, each with their own statistics
         for (var i = 0; i < Store.data.players.length; i++) {
             var p = Store.data.players[i];
             options.push([p.name, 'player-' + p.id, '', check(p.id == Store.data.player)]);
         }
-        if ((document.documentElement as any).requestFullscreen) options.push(null, ['Full Screen', 'fullscreen', '']);
         return {
             'Game': [
                 ['New Game', 'new', 'F2'],

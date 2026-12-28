@@ -3081,14 +3081,14 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 ['Blue Card Back', 'back-blue', '', check(o.back != 'red')],
                 ['Red Card Back', 'back-red', '', check(o.back == 'red')],
             ];
+            if (document.documentElement.requestFullscreen)
+                options.unshift(['Full Screen', 'fullscreen', ''], null);
             options.push(null);
             // four players, each with their own statistics
             for (var i = 0; i < Store_js_1.Store.data.players.length; i++) {
                 var p = Store_js_1.Store.data.players[i];
                 options.push([p.name, 'player-' + p.id, '', check(p.id == Store_js_1.Store.data.player)]);
             }
-            if (document.documentElement.requestFullscreen)
-                options.push(null, ['Full Screen', 'fullscreen', '']);
             return {
                 'Game': [
                     ['New Game', 'new', 'F2'],
