@@ -302,8 +302,7 @@ export class SolitairePlayer {
         if (!moves.length) return false;
         removed.unshift(moves.pop() as SolitaireMove);
         this.redoStack.push(removed);
-        this.cardGame = this.createGame(this.cardGame.type, this.cardGame.number, moves);
-        this.markSeen();
+        this.replaceGame(this.createGame(this.cardGame.type, this.cardGame.number, moves));
         this.updateSession();
         Sound.move();
         this.redraw();
@@ -314,12 +313,33 @@ export class SolitairePlayer {
         if (this.paused || this.celebrating || !this.redoStack.length) return false;
         this.stopDemo('');
         var group = this.redoStack.pop() as SolitaireMove[];
-        this.cardGame = this.createGame(this.cardGame.type, this.cardGame.number, this.cardGame.moves.concat(group));
-        this.markSeen();
+        this.replaceGame(this.createGame(this.cardGame.type, this.cardGame.number, this.cardGame.moves.concat(group)));
         this.updateSession();
         Sound.move();
         this.redraw();
         return false;
+    }
+
+    // Undo and redo replay the deal, which makes new cards: they keep the ids of the cards they
+    // replace, so the cards slide back (or forward) to their place.
+    private replaceGame(next: SolitaireGame): void {
+        var ids: { [serial: number]: number } = {};
+        var stacks = this.cardGame.getStacks();
+        for (var i = 0; i < stacks.length; i++) {
+            for (var j = 0; j < stacks[i].cards.length; j++) {
+                var c = stacks[i].cards[j] as any;
+                if (c._id) ids[c.serial] = c._id;
+            }
+        }
+        stacks = next.getStacks();
+        for (var i = 0; i < stacks.length; i++) {
+            for (var j = 0; j < stacks[i].cards.length; j++) {
+                var card = stacks[i].cards[j] as any;
+                if (ids[card.serial]) card._id = ids[card.serial];
+            }
+        }
+        this.cardGame = next;
+        this.markSeen();
     }
 
     private deckIndex(): number {

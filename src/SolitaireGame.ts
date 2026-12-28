@@ -12,6 +12,7 @@ export abstract class SolitaireGame {
 	public suites: number;
 
 	protected stacks: Stack[] = [];
+	private cardCount: number = 0;
 	protected indices: {
 		[type: string]: number[];
 	}
@@ -99,6 +100,7 @@ export abstract class SolitaireGame {
 			var rank = Math.floor(i / 4) + 1;
 			var open = false;
 			cards[i] = new PlayingCard(color, suit, rank, open);
+			cards[i].serial = this.cardCount++;
 		}
 		this.stacks[stack].push(cards);
 	}

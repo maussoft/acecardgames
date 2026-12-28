@@ -249,6 +249,9 @@ define("PlayingCard", ["require", "exports"], function (require, exports) {
     exports.PlayingCard = void 0;
     var PlayingCard = /** @class */ (function () {
         function PlayingCard(color, suit, rank, open) {
+            // the order in which the game made the card: the same card has the same serial in every
+            // replay of a deal (undo and redo replay the moves), also with two decks of equal cards
+            this.serial = 0;
             this.color = color;
             this.suit = suit;
             this.rank = rank;
@@ -531,6 +534,7 @@ define("SolitaireGame", ["require", "exports", "PlayingCard"], function (require
     var SolitaireGame = /** @class */ (function () {
         function SolitaireGame(type, number, moves) {
             this.stacks = [];
+            this.cardCount = 0;
             this.type = type;
             this.number = number;
             this.stacks = this.getStackLayout();
@@ -599,6 +603,7 @@ define("SolitaireGame", ["require", "exports", "PlayingCard"], function (require
                 var rank = Math.floor(i / 4) + 1;
                 var open = false;
                 cards[i] = new PlayingCard_js_1.PlayingCard(color, suit, rank, open);
+                cards[i].serial = this.cardCount++;
             }
             this.stacks[stack].push(cards);
         };
@@ -3056,8 +3061,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 return false;
             removed.unshift(moves.pop());
             this.redoStack.push(removed);
-            this.cardGame = this.createGame(this.cardGame.type, this.cardGame.number, moves);
-            this.markSeen();
+            this.replaceGame(this.createGame(this.cardGame.type, this.cardGame.number, moves));
             this.updateSession();
             Sound_js_1.Sound.move();
             this.redraw();
@@ -3068,12 +3072,34 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 return false;
             this.stopDemo('');
             var group = this.redoStack.pop();
-            this.cardGame = this.createGame(this.cardGame.type, this.cardGame.number, this.cardGame.moves.concat(group));
-            this.markSeen();
+            this.replaceGame(this.createGame(this.cardGame.type, this.cardGame.number, this.cardGame.moves.concat(group)));
             this.updateSession();
             Sound_js_1.Sound.move();
             this.redraw();
             return false;
+        };
+        // Undo and redo replay the deal, which makes new cards: they keep the ids of the cards they
+        // replace, so the cards slide back (or forward) to their place.
+        SolitairePlayer.prototype.replaceGame = function (next) {
+            var ids = {};
+            var stacks = this.cardGame.getStacks();
+            for (var i = 0; i < stacks.length; i++) {
+                for (var j = 0; j < stacks[i].cards.length; j++) {
+                    var c = stacks[i].cards[j];
+                    if (c._id)
+                        ids[c.serial] = c._id;
+                }
+            }
+            stacks = next.getStacks();
+            for (var i = 0; i < stacks.length; i++) {
+                for (var j = 0; j < stacks[i].cards.length; j++) {
+                    var card = stacks[i].cards[j];
+                    if (ids[card.serial])
+                        card._id = ids[card.serial];
+                }
+            }
+            this.cardGame = next;
+            this.markSeen();
         };
         SolitairePlayer.prototype.deckIndex = function () {
             var stacks = this.cardGame.getStacks();
