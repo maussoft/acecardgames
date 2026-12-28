@@ -13,6 +13,7 @@ import { Sound } from "./Sound.js";
 import { Styles } from "./Styles.js";
 import { WinAnimation, FlyingCard } from "./WinAnimation.js";
 import { Stack } from "./Stack.js";
+import { Rules } from "./Rules.js";
 
 export class SolitairePlayer {
 
@@ -569,6 +570,7 @@ export class SolitairePlayer {
             ],
             'Options': options,
             'Help': [
+                ['Rules...', 'rules', ''],
                 ['Keys...', 'keys', 'F1'],
                 ['About...', 'about', ''],
             ],
@@ -658,6 +660,9 @@ export class SolitairePlayer {
                     '<tr><td>D, Space</td><td>Deal from the stock</td></tr><tr><td>P</td><td>Pause</td></tr><tr><td>F7</td><td>Automatic moves on or off</td></tr>' +
                     '<tr><td>M</td><td>Menu</td></tr></table><div class="dlg-small" style="margin-top:8px;">Double click (or tap on a touch screen) to put a card away.</div>' +
                     PanelDialog.actions(PanelDialog.primary('Close', 'close')), {});
+                break;
+            case 'rules':
+                this.showRules();
                 break;
             case 'about':
                 this.showAbout();
@@ -1060,6 +1065,14 @@ export class SolitairePlayer {
 
     // The About page, laid out like the one of cards4win: the logo on the left; on the right
     // the name, a one-line description, the copyright, the licence and a link to the project.
+    // the rules of the game on the table, from RULES.md (compiled into Rules.ts when building)
+    private showRules(): void {
+        var title = GameCatalog.info(this.cardGame.type).title;
+        var html = '<div class="rules">' + (Rules.games[title] || '') + '<div class="dlg-small">' + Rules.intro + '</div></div>';
+        html += PanelDialog.actions(PanelDialog.primary('Close', 'close'));
+        new PanelDialog(this, this.escape(title) + ' rules', html, {}, function () { }, false);
+    }
+
     private showAbout(): void {
         var repo = 'https://github.com/maussoft/acecardgames';
         var year = Math.max(new Date().getFullYear(), 2026);

@@ -107,6 +107,9 @@ export class Styles {
             '#game .gl-pct { width: 34px; text-align: right; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }',
             '@media (max-width: 380px) { #game .gl-bar { width: 40px; } }',
             // about: the logo on the left, the text on the right (like cards4win)
+            '#game .rules p { margin: 0 0 10px; }',
+            '#game .rules .dlg-small p { margin: 4px 0 0; }',
+            '#game .rules a { color: var(--accent); }',
             '#game .about { display: flex; gap: 22px; align-items: flex-start; }',
             '#game .dlg:has(.about) { width: min(560px, 100%); }',
             '#game .about-logo { flex: none; width: 88px; height: 88px; }',

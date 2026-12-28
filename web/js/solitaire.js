@@ -2304,6 +2304,9 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game .gl-pct { width: 34px; text-align: right; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }',
                 '@media (max-width: 380px) { #game .gl-bar { width: 40px; } }',
                 // about: the logo on the left, the text on the right (like cards4win)
+                '#game .rules p { margin: 0 0 10px; }',
+                '#game .rules .dlg-small p { margin: 4px 0 0; }',
+                '#game .rules a { color: var(--accent); }',
                 '#game .about { display: flex; gap: 22px; align-items: flex-start; }',
                 '#game .dlg:has(.about) { width: min(560px, 100%); }',
                 '#game .about-logo { flex: none; width: 88px; height: 88px; }',
@@ -2450,7 +2453,35 @@ define("WinAnimation", ["require", "exports"], function (require, exports) {
     }());
     exports.WinAnimation = WinAnimation;
 });
-define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDialog", "Dialogs/PromptDialog", "Dialogs/ConfirmDialog", "Dialogs/PanelDialog", "SolitaireMove", "GameCatalog", "MoveFinder", "Store", "Sound", "Styles", "WinAnimation"], function (require, exports, Rectangle_js_1, AlertDialog_js_1, PromptDialog_js_1, ConfirmDialog_js_1, PanelDialog_js_1, SolitaireMove_js_2, GameCatalog_js_2, MoveFinder_js_1, Store_js_1, Sound_js_1, Styles_js_1, WinAnimation_js_1) {
+// Generated from RULES.md by scripts/rules.mjs, do not edit.
+define("Rules", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.Rules = void 0;
+    var Rules = /** @class */ (function () {
+        function Rules() {
+        }
+        Rules.intro = "<p>In most games you build from Aces to Kings in suit on the <b>foundations</b>: the empty stacks with a circle.</p>";
+        // the rules of every game as HTML, by the title of the game
+        Rules.games = {
+            "Klondike": "<p>Most people refer to Klondike as \"Solitaire\", because it has been included in Microsoft Windows by that name.</p><p>Click on the closed deck in the upper left corner to take three cards and place them open on the waste stack. Only the topmost card of the waste stack may be dragged. On the seven main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation, or one or more cards can be dragged from one main stack to another. Only Kings may be placed on an empty main stack. A card may also be moved back from a foundation to a main stack.</p>",
+            "Pas Seul": "<p>A Klondike variant that only allows one pass through the deck. The name refers to a dance sequence for one person.</p><p>Click on the closed deck in the upper left corner to take a card and place it open on the waste stack. Only the topmost card of the waste stack may be dragged, to a foundation or to one of the six main stacks. On the main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation, or one or more cards can be dragged from one main stack to another. Any card may be placed on an empty main stack.</p>",
+            "Yukon": "<p>Yukon looks like Klondike, but all cards are dealt at the start and there is no deck.</p><p>On the seven main stacks you build downward in alternating colors. A topmost card can be dragged to a foundation. Any open card can be dragged to another main stack, together with all cards on top of it, even when those are not in order. Only Kings may be placed on an empty main stack.</p>",
+            "FreeCell": "<p>FreeCell has (like Klondike) been included in Microsoft Windows. It is famous for game #11982, which has never been solved.</p><p>On the eight main stacks you build downward in alternating colors. Only the topmost card of a stack can be dragged: to another stack, to a foundation or to one of the four free cells in the upper left corner. A free cell holds one card at a time. Any card may be placed on an empty main stack. You can drag more than one card at once if enough free cells are available.</p>",
+            "Eight Off": "<p>Eight Off is similar to Baker's Dozen, named after the mathematician C.L. Baker, and a precursor to the more popular FreeCell.</p><p>On the eight main stacks you build downward in suit. Only the topmost card of a stack can be dragged: to another stack, to a foundation or to one of the eight free cells on the left and right. A free cell holds one card at a time. Any card may be placed on an empty main stack. You can drag more than one card at once if enough free cells are available.</p>",
+            "Baker's Dozen": "<p>Baker's Dozen is a simple but strategic open solitaire game: all cards are visible from the start.</p><p>On the thirteen main stacks you build downward regardless of suit. Only the topmost card of a stack can be dragged, to a foundation or to another main stack. No card may be placed on an empty main stack.</p>",
+            "Fortress": "<p>Fortress is a single deck patience game, very similar to Beleaguered Castle.</p><p>On the ten main stacks you build upward or downward regardless of suit. Only a topmost card can be dragged, to a foundation or to another main stack. Only Kings may be placed on an empty main stack.</p>",
+            "Spider One Suit": "<p>Spider is a classic two deck game that is among the most popular of solitaire games. With one suit it is the easiest way to learn it.</p><p>Build from Kings to Aces on the ten main stacks and move whole sets of thirteen cards to the foundations at the top. All cards that are numbered downward can be dragged at once, to another main stack, or as a full set (King to Ace) to a foundation. Any card may be placed on an empty main stack. When you are stuck, click the deck in the upper left corner to add an open card on top of each main stack.</p>",
+            "Spider Two Suits": "<p>Spider with two suits is a game of skill that is won by a good player now and then.</p><p>Build from Kings to Aces on the ten main stacks and move whole sets of thirteen cards in suit to the foundations at the top. You can build downward regardless of suit, but only cards that are in suit and numbered downward can be dragged together. A full set (King to Ace in suit) can go to a foundation. Any card may be placed on an empty main stack. When you are stuck, click the deck in the upper left corner to add an open card on top of each main stack.</p>",
+            "Spider Four Suits": "<p>Spider with four suits is a difficult game of skill, and the real test for Spider players.</p><p>The rules are the same as for Spider Two Suits, but with all four suits in play it is much harder to make full sets in suit.</p>",
+            "Carpet": "<p>In Carpet the Aces are already dealt to the foundations. The object is to play all other cards onto them.</p><p>Click on the closed deck in the upper left corner to take a card and place it open on the waste stack. Only the topmost card of the waste stack may be dragged, to a foundation or to one of the twenty free cells (the carpet) in the center. A free cell holds one card at a time. There is no redeal. Try to empty as many free cells as you can by moving their cards to the foundations.</p>",
+            "Golf": "<p>Golf is one of the classic and best known solitaire games. It was originally called One Foundation, because the object is to play all cards to a single pile.</p><p>Move all cards to the waste stack next to the deck. Move one card at a time from one of the main stacks to the waste stack, one higher or one lower than its top card, regardless of suit. You cannot build on the main stacks. Click the deck when you cannot move. There is no redeal.</p>"
+        };
+        return Rules;
+    }());
+    exports.Rules = Rules;
+});
+define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDialog", "Dialogs/PromptDialog", "Dialogs/ConfirmDialog", "Dialogs/PanelDialog", "SolitaireMove", "GameCatalog", "MoveFinder", "Store", "Sound", "Styles", "WinAnimation", "Rules"], function (require, exports, Rectangle_js_1, AlertDialog_js_1, PromptDialog_js_1, ConfirmDialog_js_1, PanelDialog_js_1, SolitaireMove_js_2, GameCatalog_js_2, MoveFinder_js_1, Store_js_1, Sound_js_1, Styles_js_1, WinAnimation_js_1, Rules_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SolitairePlayer = void 0;
@@ -3045,6 +3076,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 ],
                 'Options': options,
                 'Help': [
+                    ['Rules...', 'rules', ''],
                     ['Keys...', 'keys', 'F1'],
                     ['About...', 'about', ''],
                 ],
@@ -3199,6 +3231,9 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                         '<tr><td>D, Space</td><td>Deal from the stock</td></tr><tr><td>P</td><td>Pause</td></tr><tr><td>F7</td><td>Automatic moves on or off</td></tr>' +
                         '<tr><td>M</td><td>Menu</td></tr></table><div class="dlg-small" style="margin-top:8px;">Double click (or tap on a touch screen) to put a card away.</div>' +
                         PanelDialog_js_1.PanelDialog.actions(PanelDialog_js_1.PanelDialog.primary('Close', 'close')), {});
+                    break;
+                case 'rules':
+                    this.showRules();
                     break;
                 case 'about':
                     this.showAbout();
@@ -3617,6 +3652,13 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         };
         // The About page, laid out like the one of cards4win: the logo on the left; on the right
         // the name, a one-line description, the copyright, the licence and a link to the project.
+        // the rules of the game on the table, from RULES.md (compiled into Rules.ts when building)
+        SolitairePlayer.prototype.showRules = function () {
+            var title = GameCatalog_js_2.GameCatalog.info(this.cardGame.type).title;
+            var html = '<div class="rules">' + (Rules_js_1.Rules.games[title] || '') + '<div class="dlg-small">' + Rules_js_1.Rules.intro + '</div></div>';
+            html += PanelDialog_js_1.PanelDialog.actions(PanelDialog_js_1.PanelDialog.primary('Close', 'close'));
+            new PanelDialog_js_1.PanelDialog(this, this.escape(title) + ' rules', html, {}, function () { }, false);
+        };
         SolitairePlayer.prototype.showAbout = function () {
             var repo = 'https://github.com/maussoft/acecardgames';
             var year = Math.max(new Date().getFullYear(), 2026);
