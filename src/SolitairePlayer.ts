@@ -75,6 +75,8 @@ export class SolitairePlayer {
         $(window).on('hashchange', function () { _this.hashChange(game, ''); });
         this.resizeTimer = 0;
         $(window).on('resize', function () { _this.resizeGame(); });
+        // the tick of Full Screen follows the browser, also when full screen is left with Escape
+        $(document).on('fullscreenchange', function () { _this.redraw(); });
         $(document).on('keydown', function (e) { return _this.keyDown(e); });
         $(document).on('mousedown touchstart', function (e) {
             if (_this.demoTimer && !$(e.target).closest('.dialog').length) _this.stopDemo('');
@@ -536,10 +538,6 @@ export class SolitairePlayer {
         // the fourth field marks an item that can be ticked: 'on' or 'off'
         var check = function (on: boolean) { return on ? 'on' : 'off'; };
         var options: (string[] | null)[] = [
-            ['No Automatic Moves', 'autoplay-off', '', check(o.autoplay == 'off')],
-            ['Automatic Moves When Safe', 'autoplay-safe', 'F7', check(o.autoplay == 'safe')],
-            ['Always Automatic Moves', 'autoplay-all', '', check(o.autoplay == 'all')],
-            null,
             ['Turn Cards Automatically', 'autoflip', '', check(o.autoflip)],
             ['Card Animations', 'effects', '', check(o.effects)],
             ['Winning Animation', 'animation', '', check(o.animation > 0)],
@@ -547,10 +545,14 @@ export class SolitairePlayer {
             ['Show Status Bar', 'counters', '', check(o.counters)],
             ['Ask Before Restart and Exit', 'confirm', '', check(o.confirm)],
             null,
+            ['No Automatic Moves', 'autoplay-off', '', check(o.autoplay == 'off')],
+            ['Automatic Moves When Safe', 'autoplay-safe', 'F7', check(o.autoplay == 'safe')],
+            ['Always Automatic Moves', 'autoplay-all', '', check(o.autoplay == 'all')],
+            null,
             ['Blue Card Back', 'back-blue', '', check(o.back != 'red')],
             ['Red Card Back', 'back-red', '', check(o.back == 'red')],
         ];
-        if ((document.documentElement as any).requestFullscreen) options.unshift(['Full Screen', 'fullscreen', ''], null);
+        if ((document.documentElement as any).requestFullscreen) options.unshift(['Full Screen', 'fullscreen', '', check(this.isFullScreen())], null);
         options.push(null);
         // four players, each with their own statistics
         for (var i = 0; i < Store.data.players.length; i++) {
