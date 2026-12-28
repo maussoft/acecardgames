@@ -73,7 +73,7 @@ The games were first written in ActionScript 2 for the Motion-Twin ActionScript 
 
 ### Does it work on mobile?
 
-Yes. The first version from 2003 did not work on mobile devices, as it was using Flash. Since the rewrite in JavaScript in 2017 the games run in every browser, the website is fully responsive since 2021, and in 2026 the game got a layout that fits phones, with full screen dialogs and touch dragging.
+Yes. The first version from 2003 did not work on mobile devices, as it was using Flash. Since the rewrite in JavaScript in 2017 the games run in every browser, the website is fully responsive with touch dragging since 2021, and in 2026 the game got a layout that fits phones, with full screen dialogs.
 
 ### Is my data sent anywhere?
 
@@ -98,9 +98,9 @@ Yes, please. Links help others find the games.
 | **2003** | The first 12 games go online at acecardgames.com, written in ActionScript 2 (Flash) with MTASC |
 | **2009** | Rewritten in ActionScript 3 for the Flex 3 open source SDK |
 | **2017** | Rewritten in JavaScript with SVG graphics, so the games run without Flash |
-| **2021** | The website becomes fully responsive |
+| **2021** | The website becomes fully responsive, with touch dragging |
 | **2023** | Rewritten in TypeScript |
-| **2026** | A new look like cards4win, made for desktop and mobile, with hints, a demo, statistics and Solitaire of the Day. The project becomes open source under the MIT License |
+| **2026** | A new look like [cards4win](https://github.com/maussoft/cards4win), and open source under the MIT License |
 
 ## Development
 
