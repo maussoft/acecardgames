@@ -11,8 +11,12 @@ export class SpiderFourSuits extends SolitaireGame {
 	}
 
 	protected getStackLayout(): Stack[] {
+		// like cards4win, the stock lies in a pile for every deal
+		var deck = new DeckStack(0, 0);
+		deck.bundle = 10;
+		deck.bundlex = 21;
 		return [
-			new DeckStack(0, 0),
+			deck,
 			new SpiderAceStack(2, 0),
 			new SpiderAceStack(3, 0),
 			new SpiderAceStack(4, 0),
@@ -73,18 +77,32 @@ export class SpiderFourSuits extends SolitaireGame {
 		var deck = this.indices['deck'][0];
 		var spiders = this.indices['spider'];
 		if (stack == deck) {
-			if (!this.stacks[deck].empty()) {
-				for (var i = 0; i < spiders.length; i++) {
-					var stack = spiders[i];
-					var cards = this.stacks[deck].pop();
-					cards[0].open = true;
-					this.stacks[stack].push(cards);
-				}
+			// a deal puts a card on every column, so no column may be empty
+			if (this.stacks[deck].empty() || this.emptyColumns() > 0) return false;
+			for (var i = 0; i < spiders.length; i++) {
+				var cards = this.stacks[deck].pop();
+				cards[0].open = true;
+				this.stacks[spiders[i]].push(cards);
 			}
 			return true;
 		} else {
 			return this.stacks[stack].onClick();
 		}
+	}
+
+	private emptyColumns(): number {
+		var spiders = this.indices['spider'];
+		var n = 0;
+		for (var i = 0; i < spiders.length; i++) if (this.stacks[spiders[i]].empty()) n++;
+		return n;
+	}
+
+	public refused(stack: number): string {
+		var deck = this.indices['deck'][0];
+		if (stack == deck && !this.stacks[deck].empty() && this.emptyColumns() > 0) {
+			return 'Put a card on every empty column before you deal';
+		}
+		return '';
 	}
 
 	public onDoubleClick(stack: number): boolean {

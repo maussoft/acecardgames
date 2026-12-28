@@ -61,6 +61,11 @@ export abstract class SolitaireGame {
 		return this.stacks[stack].onClick();
 	}
 
+	// why a click on a stack does nothing, to tell the player (empty when there is nothing to say)
+	public refused(stack: number): string {
+		return '';
+	}
+
 	protected onDoubleClick(stack: number): boolean {
 		// implement later
 		return false;

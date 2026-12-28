@@ -11,6 +11,9 @@ export abstract class Stack {
 	public maxdrag: number;
 	public maxaccept: number;
 	public foundation: boolean;
+	// closed cards lie in piles of `bundle` cards, each pile `bundlex` to the right of the one before (0: one pile)
+	public bundle: number;
+	public bundlex: number;
 	public cards: PlayingCard[];
 	public type: string;
 
@@ -26,6 +29,8 @@ export abstract class Stack {
 		this.maxaccept = 52;
 
 		this.foundation = false;
+		this.bundle = 0;
+		this.bundlex = 0;
 
 		this.cards = [];
 		this.type = type;

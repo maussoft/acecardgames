@@ -53,6 +53,8 @@ export class Styles {
             '#game.c4w .c4w-status .c4w-note { color: var(--note); overflow: hidden; text-overflow: ellipsis; }',
             '#game.c4w .c4w-status .status { white-space: pre; }',
             '#game.c4w .c4w-slot { box-sizing: border-box; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.19); border-radius: 5% / 3.57%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.35); line-height: 1; }',
+            '#game.c4w .c4w-cross { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(255,255,255,0.35); stroke-width: 3.75; stroke-linecap: round; }',
+            '#game.c4w .c4w-slot { position: relative; }',
             '#game.c4w .c4w-slot.ace::after { content: ""; width: 52%; height: auto; aspect-ratio: 1 / 1; border: max(1.5px, 0.25vmin) solid rgba(255,255,255,0.35); border-radius: 50%; box-sizing: border-box; }',
             '@media (max-width: 560px) { #game.c4w .dlg-table th, #game.c4w .dlg-table td { padding: 4px 3px; } #game.c4w .dlg-button { padding: 0 9px; } #game.c4w .c4w-menu > a { padding: 0 10px; } }',
             '#game.c4w .card > img { box-shadow: 0 0 0 0.5px rgba(0,0,0,0.5), 1px 2px 4px rgba(0,0,0,0.28); }',

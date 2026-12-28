@@ -254,6 +254,8 @@ define("Stack", ["require", "exports"], function (require, exports) {
             this.maxdrag = 52;
             this.maxaccept = 52;
             this.foundation = false;
+            this.bundle = 0;
+            this.bundlex = 0;
             this.cards = [];
             this.type = type;
         }
@@ -347,6 +349,10 @@ define("SolitaireGame", ["require", "exports", "PlayingCard"], function (require
         };
         SolitaireGame.prototype.onClick = function (stack) {
             return this.stacks[stack].onClick();
+        };
+        // why a click on a stack does nothing, to tell the player (empty when there is nothing to say)
+        SolitaireGame.prototype.refused = function (stack) {
+            return '';
         };
         SolitaireGame.prototype.onDoubleClick = function (stack) {
             // implement later
@@ -1540,8 +1546,12 @@ define("Games/SpiderFourSuits", ["require", "exports", "Stacks/DeckStack", "Stac
             return 2;
         };
         SpiderFourSuits.prototype.getStackLayout = function () {
+            // like cards4win, the stock lies in a pile for every deal
+            var deck = new DeckStack_js_5.DeckStack(0, 0);
+            deck.bundle = 10;
+            deck.bundlex = 21;
             return [
-                new DeckStack_js_5.DeckStack(0, 0),
+                deck,
                 new SpiderAceStack_js_1.SpiderAceStack(2, 0),
                 new SpiderAceStack_js_1.SpiderAceStack(3, 0),
                 new SpiderAceStack_js_1.SpiderAceStack(4, 0),
@@ -1599,19 +1609,34 @@ define("Games/SpiderFourSuits", ["require", "exports", "Stacks/DeckStack", "Stac
             var deck = this.indices['deck'][0];
             var spiders = this.indices['spider'];
             if (stack == deck) {
-                if (!this.stacks[deck].empty()) {
-                    for (var i = 0; i < spiders.length; i++) {
-                        var stack = spiders[i];
-                        var cards = this.stacks[deck].pop();
-                        cards[0].open = true;
-                        this.stacks[stack].push(cards);
-                    }
+                // a deal puts a card on every column, so no column may be empty
+                if (this.stacks[deck].empty() || this.emptyColumns() > 0)
+                    return false;
+                for (var i = 0; i < spiders.length; i++) {
+                    var cards = this.stacks[deck].pop();
+                    cards[0].open = true;
+                    this.stacks[spiders[i]].push(cards);
                 }
                 return true;
             }
             else {
                 return this.stacks[stack].onClick();
             }
+        };
+        SpiderFourSuits.prototype.emptyColumns = function () {
+            var spiders = this.indices['spider'];
+            var n = 0;
+            for (var i = 0; i < spiders.length; i++)
+                if (this.stacks[spiders[i]].empty())
+                    n++;
+            return n;
+        };
+        SpiderFourSuits.prototype.refused = function (stack) {
+            var deck = this.indices['deck'][0];
+            if (stack == deck && !this.stacks[deck].empty() && this.emptyColumns() > 0) {
+                return 'Put a card on every empty column before you deal';
+            }
+            return '';
         };
         SpiderFourSuits.prototype.onDoubleClick = function (stack) {
             return false;
@@ -2225,6 +2250,8 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game.c4w .c4w-status .c4w-note { color: var(--note); overflow: hidden; text-overflow: ellipsis; }',
                 '#game.c4w .c4w-status .status { white-space: pre; }',
                 '#game.c4w .c4w-slot { box-sizing: border-box; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.19); border-radius: 5% / 3.57%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.35); line-height: 1; }',
+                '#game.c4w .c4w-cross { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(255,255,255,0.35); stroke-width: 3.75; stroke-linecap: round; }',
+                '#game.c4w .c4w-slot { position: relative; }',
                 '#game.c4w .c4w-slot.ace::after { content: ""; width: 52%; height: auto; aspect-ratio: 1 / 1; border: max(1.5px, 0.25vmin) solid rgba(255,255,255,0.35); border-radius: 50%; box-sizing: border-box; }',
                 '@media (max-width: 560px) { #game.c4w .dlg-table th, #game.c4w .dlg-table td { padding: 4px 3px; } #game.c4w .dlg-button { padding: 0 9px; } #game.c4w .c4w-menu > a { padding: 0 10px; } }',
                 '#game.c4w .card > img { box-shadow: 0 0 0 0.5px rgba(0,0,0,0.5), 1px 2px 4px rgba(0,0,0,0.28); }',
@@ -2615,7 +2642,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             // a card that the player takes back from a foundation must not go straight back up
             var fromFoundation = move.action == 'move' && stacks[move.source].foundation;
             if (!this.cardGame.move(move)) {
-                if (move.action == 'move')
+                var why = move.action == 'click' ? this.cardGame.refused(move.stack) : '';
+                if (why)
+                    this.note(why);
+                if (move.action == 'move' || why)
                     Sound_js_1.Sound.invalid();
                 return false;
             }
@@ -3164,6 +3194,11 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     dx = stack.openx;
                     dy = stack.openy;
                 }
+                else if (stack.bundle && (i + 1) % stack.bundle == 0) {
+                    // the next pile: to the right, back down to where the first pile starts
+                    dx = stack.bundlex;
+                    dy = -(stack.bundle - 1) * stack.closedy;
+                }
                 else {
                     dx = stack.closedx;
                     dy = stack.closedy;
@@ -3264,6 +3299,9 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             if (name == 'stack' || name == 'object-stack' || name == 'deck-slot' || name == 'done-slot') {
                 var kind = name == 'object-stack' ? ' ace' : '';
                 var glyph = name == 'deck-slot' ? '&#8635;' : '';
+                // a cross, like cards4win: there is nothing more to deal
+                if (name == 'done-slot')
+                    glyph = '<svg class="c4w-cross" viewBox="0 0 150 210" aria-hidden="true"><path d="M47.7 77.7L102.3 132.3M102.3 77.7L47.7 132.3"/></svg>';
                 html += '<div class="c4w-slot' + kind + '" style="width:' + pos.w + 'px;height:' + pos.h + 'px;font-size:' + (pos.w * 0.45) + 'px;">' + glyph + '</div>';
             }
             else {

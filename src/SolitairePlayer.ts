@@ -214,7 +214,9 @@ export class SolitairePlayer {
         // a card that the player takes back from a foundation must not go straight back up
         var fromFoundation = move.action == 'move' && stacks[move.source].foundation;
         if (!this.cardGame.move(move)) {
-            if (move.action == 'move') Sound.invalid();
+            var why = move.action == 'click' ? this.cardGame.refused(move.stack) : '';
+            if (why) this.note(why);
+            if (move.action == 'move' || why) Sound.invalid();
             return false;
         }
         if (foundation) Sound.foundation(); else {
@@ -658,6 +660,10 @@ export class SolitairePlayer {
             if (card.open) {
                 dx = stack.openx;
                 dy = stack.openy;
+            } else if (stack.bundle && (i + 1) % stack.bundle == 0) {
+                // the next pile: to the right, back down to where the first pile starts
+                dx = stack.bundlex;
+                dy = -(stack.bundle - 1) * stack.closedy;
             } else {
                 dx = stack.closedx;
                 dy = stack.closedy;
@@ -753,6 +759,8 @@ export class SolitairePlayer {
         if (name == 'stack' || name == 'object-stack' || name == 'deck-slot' || name == 'done-slot') {
             var kind = name == 'object-stack' ? ' ace' : '';
             var glyph = name == 'deck-slot' ? '&#8635;' : '';
+            // a cross, like cards4win: there is nothing more to deal
+            if (name == 'done-slot') glyph = '<svg class="c4w-cross" viewBox="0 0 150 210" aria-hidden="true"><path d="M47.7 77.7L102.3 132.3M102.3 77.7L47.7 132.3"/></svg>';
             html += '<div class="c4w-slot' + kind + '" style="width:' + pos.w + 'px;height:' + pos.h + 'px;font-size:' + (pos.w * 0.45) + 'px;">' + glyph + '</div>';
         } else {
             var file = name == 'closed' ? 'back-' + (Store.data.options.back == 'red' ? 'red' : 'blue') : name;
