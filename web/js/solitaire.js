@@ -2271,6 +2271,9 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '  #game.c4w .c4w-status { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }',
                 '}',
                 '#game.c4w .c4w-status { position: absolute; left: 0; right: 0; bottom: 0; height: var(--status-h); padding: 0 16px env(safe-area-inset-bottom); box-sizing: content-box; display: flex; align-items: center; gap: 16px; background: var(--status); color: var(--status-text); font-size: 14px; white-space: nowrap; }',
+                // without the status bar the cards get its space
+                '#game.c4w.no-status .c4w-status { display: none; }',
+                '#game.c4w.no-status .c4w-board { bottom: env(safe-area-inset-bottom); }',
                 '#game.c4w .c4w-status .c4w-left { flex: 1; overflow: hidden; text-overflow: ellipsis; }',
                 '#game.c4w .c4w-status .c4w-note { color: var(--note); overflow: hidden; text-overflow: ellipsis; }',
                 '#game.c4w .c4w-status .status { white-space: pre; }',
@@ -3072,7 +3075,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 ['Card Animations', 'effects', '', check(o.effects)],
                 ['Winning Animation', 'animation', '', check(o.animation > 0)],
                 ['Sounds', 'sound', '', check(o.sound)],
-                ['Show Moves and Time', 'counters', '', check(o.counters)],
+                ['Show Status Bar', 'counters', '', check(o.counters)],
                 ['Ask Before Restart and Exit', 'confirm', '', check(o.confirm)],
                 null,
                 ['Blue Card Back', 'back-blue', '', check(o.back != 'red')],
@@ -3141,8 +3144,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 left = 'Demo&nbsp;&nbsp; ' + left;
             html += '<span class="c4w-left">' + left + '</span>';
             html += '<span class="c4w-note">' + this.escape(this.noteText) + '</span>';
-            if (Store_js_1.Store.data.options.counters)
-                html += '<span class="status">' + this.statusText() + '</span>';
+            html += '<span class="status">' + this.statusText() + '</span>';
             html += '</div></div>';
             return html;
         };
@@ -3232,7 +3234,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     break;
                 case 'counters':
                     o.counters = !o.counters;
-                    toggled('Moves and time are ' + (o.counters ? 'shown.' : 'hidden.'));
+                    toggled('');
                     break;
                 case 'confirm':
                     o.confirm = !o.confirm;
@@ -4032,7 +4034,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var before = effects ? this.cardOffsets() : {};
             var dealing = this.dealing;
             var idElement = document.querySelector("#" + this.id);
-            $(idElement).toggleClass('fx', effects).addClass('c4w');
+            $(idElement).toggleClass('fx', effects).toggleClass('no-status', !Store_js_1.Store.data.options.counters).addClass('c4w');
             // keep an open dialog (a redraw after a resize must not close it)
             var dialog = $(idElement).find('div.dialog').detach();
             // the cards fill the space between the menu bar and the status bar

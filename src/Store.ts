@@ -9,7 +9,7 @@ export interface Options {
     autoplay: string;   // 'off', 'safe' or 'all'
     autoflip: boolean;  // turn face down tableau cards automatically
     sound: boolean;
-    counters: boolean;  // show the moves and the time
+    counters: boolean;  // show the status bar (the game, the number, the moves and the time)
     confirm: boolean;   // ask before restart and quit
     animation: number;  // seconds of the winning animation, 0 is off
     effects: boolean;   // card animations (flip, slide, tilt)

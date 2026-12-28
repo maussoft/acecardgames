@@ -77,6 +77,9 @@ export class Styles {
             '  #game.c4w .c4w-status { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }',
             '}',
             '#game.c4w .c4w-status { position: absolute; left: 0; right: 0; bottom: 0; height: var(--status-h); padding: 0 16px env(safe-area-inset-bottom); box-sizing: content-box; display: flex; align-items: center; gap: 16px; background: var(--status); color: var(--status-text); font-size: 14px; white-space: nowrap; }',
+            // without the status bar the cards get its space
+            '#game.c4w.no-status .c4w-status { display: none; }',
+            '#game.c4w.no-status .c4w-board { bottom: env(safe-area-inset-bottom); }',
             '#game.c4w .c4w-status .c4w-left { flex: 1; overflow: hidden; text-overflow: ellipsis; }',
             '#game.c4w .c4w-status .c4w-note { color: var(--note); overflow: hidden; text-overflow: ellipsis; }',
             '#game.c4w .c4w-status .status { white-space: pre; }',

@@ -544,7 +544,7 @@ export class SolitairePlayer {
             ['Card Animations', 'effects', '', check(o.effects)],
             ['Winning Animation', 'animation', '', check(o.animation > 0)],
             ['Sounds', 'sound', '', check(o.sound)],
-            ['Show Moves and Time', 'counters', '', check(o.counters)],
+            ['Show Status Bar', 'counters', '', check(o.counters)],
             ['Ask Before Restart and Exit', 'confirm', '', check(o.confirm)],
             null,
             ['Blue Card Back', 'back-blue', '', check(o.back != 'red')],
@@ -610,7 +610,7 @@ export class SolitairePlayer {
         if (this.demoTimer) left = 'Demo&nbsp;&nbsp; ' + left;
         html += '<span class="c4w-left">' + left + '</span>';
         html += '<span class="c4w-note">' + this.escape(this.noteText) + '</span>';
-        if (Store.data.options.counters) html += '<span class="status">' + this.statusText() + '</span>';
+        html += '<span class="status">' + this.statusText() + '</span>';
         html += '</div></div>';
         return html;
     }
@@ -657,7 +657,7 @@ export class SolitairePlayer {
             case 'autoplay-safe': o.autoplay = 'safe'; toggled('Cards go to the foundations when it is safe.'); break;
             case 'autoplay-all': o.autoplay = 'all'; toggled('Cards always go to the foundations.'); break;
             case 'animation': o.animation = o.animation > 0 ? 0 : 8; toggled('The winning animation is ' + (o.animation ? 'on.' : 'off.')); break;
-            case 'counters': o.counters = !o.counters; toggled('Moves and time are ' + (o.counters ? 'shown.' : 'hidden.')); break;
+            case 'counters': o.counters = !o.counters; toggled(''); break;
             case 'confirm': o.confirm = !o.confirm; toggled(o.confirm ? 'Restart and exit ask first.' : 'Restart and exit no longer ask.'); break;
             case 'autoflip': o.autoflip = !o.autoflip; toggled('Turning cards automatically is ' + (o.autoflip ? 'on.' : 'off.')); break;
             case 'effects': o.effects = !o.effects; toggled('Animations are ' + (o.effects ? 'on.' : 'off.')); break;
@@ -1426,7 +1426,7 @@ export class SolitairePlayer {
         var before = effects ? this.cardOffsets() : {};
         var dealing = this.dealing;
         var idElement = document.querySelector("#" + this.id) as HTMLElement;
-        $(idElement).toggleClass('fx', effects).addClass('c4w');
+        $(idElement).toggleClass('fx', effects).toggleClass('no-status', !Store.data.options.counters).addClass('c4w');
         // keep an open dialog (a redraw after a resize must not close it)
         var dialog = $(idElement).find('div.dialog').detach();
         // the cards fill the space between the menu bar and the status bar
