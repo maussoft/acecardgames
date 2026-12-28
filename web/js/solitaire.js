@@ -57,9 +57,9 @@ define("Dialogs/AlertDialog", ["require", "exports", "Dialog"], function (requir
     var AlertDialog = /** @class */ (function (_super) {
         __extends(AlertDialog, _super);
         function AlertDialog(parent, message, then, title, okLabel) {
-            var _this_1 = this;
             if (title === void 0) { title = ''; }
             if (okLabel === void 0) { okLabel = 'OK'; }
+            var _this_1 = this;
             var body = $('<div></div>').html(message);
             var ok = Dialog_js_1.Dialog.makeButton(okLabel, true);
             _this_1 = _super.call(this, parent, title, body, [ok], then, true) || this;
@@ -78,8 +78,8 @@ define("Dialogs/PromptDialog", ["require", "exports", "Dialog"], function (requi
     var PromptDialog = /** @class */ (function (_super) {
         __extends(PromptDialog, _super);
         function PromptDialog(parent, message, value, then, title) {
-            var _this_1 = this;
             if (title === void 0) { title = ''; }
+            var _this_1 = this;
             var input = $('<input class="dlg-input" type="text" inputmode="numeric" autocomplete="off">').val(value);
             var form = $('<form></form>').append($('<label class="dlg-label"></label>').html(message)).append(input);
             var ok = Dialog_js_2.Dialog.makeButton('OK', true);
@@ -106,10 +106,10 @@ define("Dialogs/ConfirmDialog", ["require", "exports", "Dialog"], function (requ
     var ConfirmDialog = /** @class */ (function (_super) {
         __extends(ConfirmDialog, _super);
         function ConfirmDialog(parent, message, then, title, okLabel, cancelLabel) {
-            var _this_1 = this;
             if (title === void 0) { title = ''; }
             if (okLabel === void 0) { okLabel = 'OK'; }
             if (cancelLabel === void 0) { cancelLabel = 'Cancel'; }
+            var _this_1 = this;
             var body = $('<div></div>').html(message);
             var ok = Dialog_js_3.Dialog.makeButton(okLabel, true);
             var cancel = Dialog_js_3.Dialog.makeButton(cancelLabel, false);
@@ -134,9 +134,9 @@ define("Dialogs/PanelDialog", ["require", "exports", "Dialog"], function (requir
     var PanelDialog = /** @class */ (function (_super) {
         __extends(PanelDialog, _super);
         function PanelDialog(parent, title, html, handlers, then, wide) {
-            var _this_1 = this;
             if (then === void 0) { then = function () { }; }
             if (wide === void 0) { wide = true; }
+            var _this_1 = this;
             var body = $('<div><div class="panel-content"></div></div>');
             var foot = $('<div class="dlg-actions"></div>');
             _this_1 = _super.call(this, parent, title, body, [foot], then, false, wide) || this;
@@ -2209,6 +2209,7 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game .dlg-table { border-collapse: collapse; font-weight: normal; width: 100%; }',
                 '#game .dlg-table th, #game .dlg-table td { text-align: left; white-space: nowrap; }',
                 '#game .dlg-table td.num, #game .dlg-table th.num { text-align: right; }',
+                '#game .th-short { display: none; }',
                 // faux 3D, only when the effects are on
                 '#game.fx .card.flip-in { animation: acg-flip 0.35s ease-out; transform-origin: 50% 50%; }',
                 '@keyframes acg-flip { 0% { transform: perspective(900px) rotateY(-90deg) scale(1.08); } 60% { transform: perspective(900px) rotateY(12deg) scale(1.04); } 100% { transform: perspective(900px) rotateY(0) scale(1); } }',
@@ -2327,6 +2328,12 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '  #game .dlg-body { flex: 1 1 auto; padding: 18px calc(18px + env(safe-area-inset-right)) 18px calc(18px + env(safe-area-inset-left)); }',
                 '  #game .dlg-foot { padding: 12px calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); }',
                 '  #game .dlg-table { width: 100%; }',
+                // the statistics fit the width of a phone: the headers and the names wrap instead of scrolling sideways
+                '  #game .stats-table { font-size: 12px; }',
+                '  #game.c4w .dlg-table.stats-table th, #game.c4w .dlg-table.stats-table td { padding: 5px 2px; }',
+                '  #game.c4w .dlg-table.stats-table th { font-size: 11px; white-space: normal; vertical-align: bottom; line-height: 1.2; }',
+                '  #game.c4w .dlg-table.stats-table td:first-child { white-space: normal; }',
+                '  #game .th-long { display: none; } #game .th-short { display: inline; }',
                 '  #game.fx .dlg { animation: acg-slide 0.24s cubic-bezier(0.1, 0.9, 0.2, 1); }',
                 '}',
                 '@keyframes acg-slide { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }',
@@ -3024,7 +3031,6 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     ['Restart Game', 'restart', ''],
                     ['Select Game...', 'games', 'F3'],
                     ['Game Number...', 'number', ''],
-                    ['Random Game', 'random', ''],
                     ['Solitaire of the Day...', 'daily', ''],
                     null,
                     ['Undo', 'undo', 'Ctrl+Z'],
@@ -3110,9 +3116,6 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     break;
                 case 'number':
                     this.chooseGameNumber();
-                    break;
-                case 'random':
-                    this.randomGame();
                     break;
                 case 'daily':
                     this.showDaily(0);
@@ -3464,10 +3467,6 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 menu.addClass('open');
             return false;
         };
-        SolitairePlayer.prototype.randomGame = function () {
-            var list = GameCatalog_js_2.GameCatalog.games;
-            this.newGame(list[Math.floor(Math.random() * list.length)].type);
-        };
         // every game in a list that scrolls, in groups with the favorites (gold star) as the first group;
         // every row shows how often the game can be won
         SolitairePlayer.prototype.showGames = function () {
@@ -3637,8 +3636,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var _this = this;
             var player = Store_js_1.Store.data.player;
             var render = function () {
-                var html = '<table class="dlg-table"><tr><th>Game</th><th class="num">Played</th><th class="num">Won</th><th class="num">Win %</th>';
-                html += '<th class="num">Streak</th><th class="num">Best streak</th><th class="num">Best time</th><th class="num">Fewest moves</th></tr>';
+                var html = '<table class="dlg-table stats-table"><tr><th>Game</th><th class="num">Played</th><th class="num">Won</th><th class="num">Win %</th>';
+                // on a phone the headers are short, so that the table fits the width of the screen
+                var head = function (long, short) { return '<th class="num"><span class="th-long">' + long + '</span><span class="th-short">' + short + '</span></th>'; };
+                html += '<th class="num">Streak</th>' + head('Best streak', 'Best') + head('Best time', 'Time') + head('Fewest moves', 'Moves') + '</tr>';
                 var games = _this.byPlayed(GameCatalog_js_2.GameCatalog.games);
                 for (var i = 0; i < games.length; i++) {
                     var g = games[i];

@@ -555,7 +555,6 @@ export class SolitairePlayer {
                 ['Restart Game', 'restart', ''],
                 ['Select Game...', 'games', 'F3'],
                 ['Game Number...', 'number', ''],
-                ['Random Game', 'random', ''],
                 ['Solitaire of the Day...', 'daily', ''],
                 null,
                 ['Undo', 'undo', 'Ctrl+Z'],
@@ -631,7 +630,6 @@ export class SolitairePlayer {
             case 'restart': this.restartGame(); break;
             case 'games': this.showGames(); break;
             case 'number': this.chooseGameNumber(); break;
-            case 'random': this.randomGame(); break;
             case 'daily': this.showDaily(0); break;
             case 'undo': this.undoMove(); break;
             case 'redo': this.redoMove(); break;
@@ -918,11 +916,6 @@ export class SolitairePlayer {
         return false;
     }
 
-    private randomGame(): void {
-        var list = GameCatalog.games;
-        this.newGame(list[Math.floor(Math.random() * list.length)].type);
-    }
-
     // every game in a list that scrolls, in groups with the favorites (gold star) as the first group;
     // every row shows how often the game can be won
     private showGames(): void {
@@ -1100,8 +1093,10 @@ export class SolitairePlayer {
         var _this = this;
         var player = Store.data.player;
         var render = function (): string {
-            var html = '<table class="dlg-table"><tr><th>Game</th><th class="num">Played</th><th class="num">Won</th><th class="num">Win %</th>';
-            html += '<th class="num">Streak</th><th class="num">Best streak</th><th class="num">Best time</th><th class="num">Fewest moves</th></tr>';
+            var html = '<table class="dlg-table stats-table"><tr><th>Game</th><th class="num">Played</th><th class="num">Won</th><th class="num">Win %</th>';
+            // on a phone the headers are short, so that the table fits the width of the screen
+            var head = function (long: string, short: string): string { return '<th class="num"><span class="th-long">' + long + '</span><span class="th-short">' + short + '</span></th>'; };
+            html += '<th class="num">Streak</th>' + head('Best streak', 'Best') + head('Best time', 'Time') + head('Fewest moves', 'Moves') + '</tr>';
             var games = _this.byPlayed(GameCatalog.games);
             for (var i = 0; i < games.length; i++) {
                 var g = games[i];

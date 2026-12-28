@@ -12,6 +12,7 @@ export class Styles {
             '#game .dlg-table { border-collapse: collapse; font-weight: normal; width: 100%; }',
             '#game .dlg-table th, #game .dlg-table td { text-align: left; white-space: nowrap; }',
             '#game .dlg-table td.num, #game .dlg-table th.num { text-align: right; }',
+            '#game .th-short { display: none; }',
             // faux 3D, only when the effects are on
             '#game.fx .card.flip-in { animation: acg-flip 0.35s ease-out; transform-origin: 50% 50%; }',
             '@keyframes acg-flip { 0% { transform: perspective(900px) rotateY(-90deg) scale(1.08); } 60% { transform: perspective(900px) rotateY(12deg) scale(1.04); } 100% { transform: perspective(900px) rotateY(0) scale(1); } }',
@@ -130,6 +131,12 @@ export class Styles {
             '  #game .dlg-body { flex: 1 1 auto; padding: 18px calc(18px + env(safe-area-inset-right)) 18px calc(18px + env(safe-area-inset-left)); }',
             '  #game .dlg-foot { padding: 12px calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); }',
             '  #game .dlg-table { width: 100%; }',
+            // the statistics fit the width of a phone: the headers and the names wrap instead of scrolling sideways
+            '  #game .stats-table { font-size: 12px; }',
+            '  #game.c4w .dlg-table.stats-table th, #game.c4w .dlg-table.stats-table td { padding: 5px 2px; }',
+            '  #game.c4w .dlg-table.stats-table th { font-size: 11px; white-space: normal; vertical-align: bottom; line-height: 1.2; }',
+            '  #game.c4w .dlg-table.stats-table td:first-child { white-space: normal; }',
+            '  #game .th-long { display: none; } #game .th-short { display: inline; }',
             '  #game.fx .dlg { animation: acg-slide 0.24s cubic-bezier(0.1, 0.9, 0.2, 1); }',
             '}',
             '@keyframes acg-slide { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }',
