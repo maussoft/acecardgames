@@ -17,6 +17,8 @@ export class Styles {
             '#game .dlg-table td.num, #game .dlg-table th.num { text-align: right; }',
             '#game .th-short { display: none; }',
             // faux 3D, only when the effects are on
+            // a card that is dragged gets a layer of its own, so the table is not painted again while it moves
+            '#game .card.ui-draggable-dragging { will-change: transform; }',
             '#game.fx .card.flip-in { animation: acg-flip 0.35s ease-out; transform-origin: 50% 50%; }',
             '@keyframes acg-flip { 0% { transform: perspective(900px) rotateY(-90deg) scale(1.08); } 60% { transform: perspective(900px) rotateY(12deg) scale(1.04); } 100% { transform: perspective(900px) rotateY(0) scale(1); } }',
             // the deal: cards fly with an ease out like cards4win (fast at first, slow at the end)

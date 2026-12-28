@@ -14,6 +14,7 @@ import { Styles } from "./Styles.js";
 import { WinAnimation, FlyingCard } from "./WinAnimation.js";
 import { Stack } from "./Stack.js";
 import { Rules } from "./Rules.js";
+import { CardImages } from "./CardImages.js";
 
 export class SolitairePlayer {
 
@@ -27,6 +28,8 @@ export class SolitairePlayer {
     private picking = false;
     private returnUrl: string;
     private cardsUrl: string;
+    private images: CardImages;
+    private cardSize = { w: 0, h: 0 };
     private width: number;
     private height: number;
     private resizeTimer: ReturnType<typeof setTimeout>;
@@ -53,6 +56,9 @@ export class SolitairePlayer {
         this.id = id;
         this.returnUrl = returnUrl;
         this.cardsUrl = cardsUrl;
+        // on a phone or a tablet the cards with fewer points (web/img/cards-lite) are drawn
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        this.images = new CardImages(coarse ? cardsUrl.replace(/cards\/$/, 'cards-lite/') : cardsUrl);
         this.width = window.innerWidth;
         this.height = window.innerHeight;
         this.click = ('MouseEvent' in window) ? 'click' : 'touchend';
@@ -823,7 +829,8 @@ export class SolitairePlayer {
             html += '<div class="c4w-slot' + kind + '" style="width:' + pos.w + 'px;height:' + pos.h + 'px;font-size:' + (pos.w * 0.45) + 'px;">' + glyph + '</div>';
         } else {
             var file = name == 'closed' ? 'back-' + (Store.data.options.back == 'red' ? 'red' : 'blue') : name;
-            html += '<img src="' + this.cardsUrl + file + '.svg" alt="" draggable="false" ';
+            this.cardSize = { w: pos.w, h: pos.h };
+            html += '<img src="' + this.images.url(file, pos.w, pos.h) + '" data-card="' + file + '" alt="" draggable="false" ';
             html += 'width="' + pos.w + '" height="' + pos.h + '">';
         }
         return html;
@@ -1227,7 +1234,7 @@ export class SolitairePlayer {
             var rootOff = root.offset()!;
             for (var j = 0; j < stacks[i].cards.length; j++) {
                 var c = stacks[i].cards[j];
-                cards.push({ src: this.cardsUrl + c.suit + '-' + c.rank + '.svg', x: off.left - rootOff.left, y: off.top - rootOff.top, w: el.width()!, h: el.height()! });
+                cards.push({ src: this.images.url(c.suit + '-' + c.rank, this.cardSize.w, this.cardSize.h), x: off.left - rootOff.left, y: off.top - rootOff.top, w: el.width()!, h: el.height()! });
             }
         }
         new WinAnimation(document.getElementById(this.id) as HTMLElement, cards, seconds, message);
@@ -1388,7 +1395,7 @@ export class SolitairePlayer {
         var layer = document.createElement('div');
         layer.className = 'deal-layer';
         board.appendChild(layer);
-        var back = this.cardsUrl + 'back-' + (Store.data.options.back == 'red' ? 'red' : 'blue') + '.svg';
+        var back = this.images.url('back-' + (Store.data.options.back == 'red' ? 'red' : 'blue'), this.cardSize.w, this.cardSize.h);
         var step = Math.min(22, 700 / order.length);
         var left = order.length;
         order.forEach(function (img, i) {
@@ -1414,6 +1421,17 @@ export class SolitairePlayer {
                 }, 270);
             }, 80 + i * step);
         });
+    }
+
+    // every card of the game as a bitmap in advance, the card back first
+    private preloadCards(): void {
+        if (!this.cardSize.w) return;
+        var files = ['back-' + (Store.data.options.back == 'red' ? 'red' : 'blue')];
+        var suits = ['spades', 'hearts', 'clubs', 'diamonds'];
+        for (var s = 0; s < suits.length; s++) {
+            for (var r = 1; r <= 13; r++) files.push(suits[s] + '-' + r);
+        }
+        this.images.preload(files, this.cardSize.w, this.cardSize.h);
     }
 
     private redraw(): void {
@@ -1443,6 +1461,7 @@ export class SolitairePlayer {
         this.zoom = Math.min(this.width / this.measured.w, this.height / this.measured.h);
         this.offsetx = Math.max(0, (this.width - this.measured.w * this.zoom) / 2);
         board.innerHTML = this.drawStacks();
+        this.preloadCards();
         this.bindMenus();
         if (dialog.length) $(idElement).find('div:first').prepend(dialog);
         this.dealing = false;

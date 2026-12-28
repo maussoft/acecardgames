@@ -13,6 +13,162 @@ var __extends = (this && this.__extends) || (function () {
         d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
     };
 })();
+define("CardImages", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.CardImages = void 0;
+    // The pictures of the cards. A card is an SVG with many curves, and a browser draws it again whenever it
+    // moves or changes size: that makes dragging and the animations slow on a phone. So every card is drawn
+    // once, at the size it has on the screen, to a bitmap, and from then on that bitmap is used.
+    // Until a bitmap is ready the SVG is shown; a picture that is on the table is swapped when it is done.
+    var CardImages = /** @class */ (function () {
+        function CardImages(base) {
+            this.key = '';
+            this.width = 0;
+            this.height = 0;
+            this.urls = {};
+            this.queued = {};
+            this.queue = [];
+            this.busy = false;
+            this.broken = false;
+            this.texts = {};
+            this.base = base;
+        }
+        // the address of the picture of a card that is w by h pixels on the screen
+        CardImages.prototype.url = function (file, w, h) {
+            this.size(w, h);
+            if (this.urls[file])
+                return this.urls[file];
+            this.request(file);
+            return this.svg(file);
+        };
+        // draw these cards in advance, one after the other, so they are ready before they are needed
+        CardImages.prototype.preload = function (files, w, h) {
+            this.size(w, h);
+            for (var i = 0; i < files.length; i++)
+                this.request(files[i]);
+        };
+        CardImages.prototype.svg = function (file) {
+            return this.base + file + '.svg';
+        };
+        // the bitmaps are for one size: when the cards get another size they are drawn again
+        CardImages.prototype.size = function (w, h) {
+            var ratio = Math.min(window.devicePixelRatio || 1, 3);
+            var width = Math.round(w * ratio), height = Math.round(h * ratio);
+            var key = width + 'x' + height;
+            if (key == this.key)
+                return;
+            for (var file in this.urls)
+                URL.revokeObjectURL(this.urls[file]);
+            this.key = key;
+            this.width = width;
+            this.height = height;
+            this.urls = {};
+            this.queued = {};
+            this.queue = [];
+        };
+        CardImages.prototype.request = function (file) {
+            if (this.broken || this.urls[file] || this.queued[file] || !this.width)
+                return;
+            this.queued[file] = true;
+            this.queue.push(file);
+            this.next();
+        };
+        CardImages.prototype.next = function () {
+            var _this = this;
+            if (this.busy || !this.queue.length)
+                return;
+            this.busy = true;
+            var file = this.queue.shift();
+            this.draw(file, function () {
+                _this.busy = false;
+                // leave the browser time for the game between two cards
+                setTimeout(function () { _this.next(); }, 0);
+            });
+        };
+        // The cards have no size of their own (width="100%"), and then Firefox draws nothing on a canvas and
+        // Safari draws a small picture that it stretches. So the SVG gets the size of the bitmap first.
+        CardImages.prototype.draw = function (file, done) {
+            var _this = this;
+            this.load(file, function (text) {
+                if (text === null) {
+                    done();
+                    return;
+                }
+                _this.render(file, text, done);
+            });
+        };
+        CardImages.prototype.load = function (file, then) {
+            var _this = this;
+            if (this.texts[file]) {
+                then(this.texts[file]);
+                return;
+            }
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', this.svg(file));
+            xhr.onload = function () {
+                if (xhr.status != 200 && xhr.status != 0) {
+                    then(null);
+                    return;
+                }
+                _this.texts[file] = xhr.responseText;
+                then(xhr.responseText);
+            };
+            xhr.onerror = function () { then(null); };
+            xhr.send();
+        };
+        CardImages.prototype.render = function (file, text, done) {
+            var _this = this;
+            var key = this.key, width = this.width, height = this.height;
+            var sized = text.replace(/<svg\b[^>]*>/, function (tag) {
+                return tag.replace(/\s(width|height)="[^"]*"/g, '').replace('<svg', '<svg width="' + width + '" height="' + height + '" preserveAspectRatio="none"');
+            });
+            var source = URL.createObjectURL(new Blob([sized], { type: 'image/svg+xml' }));
+            var img = new Image();
+            var finish = function () { URL.revokeObjectURL(source); done(); };
+            img.onload = function () {
+                if (key != _this.key) {
+                    finish();
+                    return;
+                }
+                try {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    canvas.toBlob(function (blob) {
+                        if (blob && key == _this.key) {
+                            var url = URL.createObjectURL(blob);
+                            _this.urls[file] = url;
+                            _this.swap(file, url);
+                        }
+                        finish();
+                    }, 'image/png');
+                }
+                catch (e) {
+                    // a browser that does not allow this keeps the SVG pictures
+                    _this.broken = true;
+                    finish();
+                }
+            };
+            img.onerror = function () { finish(); };
+            img.src = source;
+        };
+        // the pictures of this card that are on the table now
+        CardImages.prototype.swap = function (file, url) {
+            var svg = this.svg(file);
+            var imgs = document.querySelectorAll('img[data-card="' + file + '"]');
+            for (var i = 0; i < imgs.length; i++) {
+                var img = imgs[i];
+                if (img.getAttribute('src') == svg)
+                    img.setAttribute('src', url);
+            }
+        };
+        return CardImages;
+    }());
+    exports.CardImages = CardImages;
+});
 define("Rectangle", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -2211,6 +2367,8 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game .dlg-table td.num, #game .dlg-table th.num { text-align: right; }',
                 '#game .th-short { display: none; }',
                 // faux 3D, only when the effects are on
+                // a card that is dragged gets a layer of its own, so the table is not painted again while it moves
+                '#game .card.ui-draggable-dragging { will-change: transform; }',
                 '#game.fx .card.flip-in { animation: acg-flip 0.35s ease-out; transform-origin: 50% 50%; }',
                 '@keyframes acg-flip { 0% { transform: perspective(900px) rotateY(-90deg) scale(1.08); } 60% { transform: perspective(900px) rotateY(12deg) scale(1.04); } 100% { transform: perspective(900px) rotateY(0) scale(1); } }',
                 // the deal: cards fly with an ease out like cards4win (fast at first, slow at the end)
@@ -2508,7 +2666,7 @@ define("Rules", ["require", "exports"], function (require, exports) {
     }());
     exports.Rules = Rules;
 });
-define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDialog", "Dialogs/PromptDialog", "Dialogs/ConfirmDialog", "Dialogs/PanelDialog", "SolitaireMove", "GameCatalog", "MoveFinder", "Store", "Sound", "Styles", "WinAnimation", "Rules"], function (require, exports, Rectangle_js_1, AlertDialog_js_1, PromptDialog_js_1, ConfirmDialog_js_1, PanelDialog_js_1, SolitaireMove_js_2, GameCatalog_js_2, MoveFinder_js_1, Store_js_1, Sound_js_1, Styles_js_1, WinAnimation_js_1, Rules_js_1) {
+define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDialog", "Dialogs/PromptDialog", "Dialogs/ConfirmDialog", "Dialogs/PanelDialog", "SolitaireMove", "GameCatalog", "MoveFinder", "Store", "Sound", "Styles", "WinAnimation", "Rules", "CardImages"], function (require, exports, Rectangle_js_1, AlertDialog_js_1, PromptDialog_js_1, ConfirmDialog_js_1, PanelDialog_js_1, SolitaireMove_js_2, GameCatalog_js_2, MoveFinder_js_1, Store_js_1, Sound_js_1, Styles_js_1, WinAnimation_js_1, Rules_js_1, CardImages_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SolitairePlayer = void 0;
@@ -2520,6 +2678,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.updating = false;
             // no game in the address yet: the game list is shown and the address stays bare until a game is picked or played
             this.picking = false;
+            this.cardSize = { w: 0, h: 0 };
             this.redoStack = [];
             this.hints = [];
             this.hintKey = '';
@@ -2537,6 +2696,9 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.id = id;
             this.returnUrl = returnUrl;
             this.cardsUrl = cardsUrl;
+            // on a phone or a tablet the cards with fewer points (web/img/cards-lite) are drawn
+            var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            this.images = new CardImages_js_1.CardImages(coarse ? cardsUrl.replace(/cards\/$/, 'cards-lite/') : cardsUrl);
             this.width = window.innerWidth;
             this.height = window.innerHeight;
             this.click = ('MouseEvent' in window) ? 'click' : 'touchend';
@@ -3430,7 +3592,8 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             }
             else {
                 var file = name == 'closed' ? 'back-' + (Store_js_1.Store.data.options.back == 'red' ? 'red' : 'blue') : name;
-                html += '<img src="' + this.cardsUrl + file + '.svg" alt="" draggable="false" ';
+                this.cardSize = { w: pos.w, h: pos.h };
+                html += '<img src="' + this.images.url(file, pos.w, pos.h) + '" data-card="' + file + '" alt="" draggable="false" ';
                 html += 'width="' + pos.w + '" height="' + pos.h + '">';
             }
             return html;
@@ -3827,7 +3990,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 var rootOff = root.offset();
                 for (var j = 0; j < stacks[i].cards.length; j++) {
                     var c = stacks[i].cards[j];
-                    cards.push({ src: this.cardsUrl + c.suit + '-' + c.rank + '.svg', x: off.left - rootOff.left, y: off.top - rootOff.top, w: el.width(), h: el.height() });
+                    cards.push({ src: this.images.url(c.suit + '-' + c.rank, this.cardSize.w, this.cardSize.h), x: off.left - rootOff.left, y: off.top - rootOff.top, w: el.width(), h: el.height() });
                 }
             }
             new WinAnimation_js_1.WinAnimation(document.getElementById(this.id), cards, seconds, message);
@@ -3994,7 +4157,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var layer = document.createElement('div');
             layer.className = 'deal-layer';
             board.appendChild(layer);
-            var back = this.cardsUrl + 'back-' + (Store_js_1.Store.data.options.back == 'red' ? 'red' : 'blue') + '.svg';
+            var back = this.images.url('back-' + (Store_js_1.Store.data.options.back == 'red' ? 'red' : 'blue'), this.cardSize.w, this.cardSize.h);
             var step = Math.min(22, 700 / order.length);
             var left = order.length;
             order.forEach(function (img, i) {
@@ -4022,6 +4185,18 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     }, 270);
                 }, 80 + i * step);
             });
+        };
+        // every card of the game as a bitmap in advance, the card back first
+        SolitairePlayer.prototype.preloadCards = function () {
+            if (!this.cardSize.w)
+                return;
+            var files = ['back-' + (Store_js_1.Store.data.options.back == 'red' ? 'red' : 'blue')];
+            var suits = ['spades', 'hearts', 'clubs', 'diamonds'];
+            for (var s = 0; s < suits.length; s++) {
+                for (var r = 1; r <= 13; r++)
+                    files.push(suits[s] + '-' + r);
+            }
+            this.images.preload(files, this.cardSize.w, this.cardSize.h);
         };
         SolitairePlayer.prototype.redraw = function () {
             var _this = this;
@@ -4051,6 +4226,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.zoom = Math.min(this.width / this.measured.w, this.height / this.measured.h);
             this.offsetx = Math.max(0, (this.width - this.measured.w * this.zoom) / 2);
             board.innerHTML = this.drawStacks();
+            this.preloadCards();
             this.bindMenus();
             if (dialog.length)
                 $(idElement).find('div:first').prepend(dialog);

@@ -9,6 +9,7 @@
     "rules": "node scripts/rules.mjs",
     "predev": "npm run rules",
     "dev": "node_modules/live-server/live-server.js --mount=/src:src web & node_modules/typescript/bin/tsc -w",
-    "build": "npm run rules && node_modules/typescript/bin/tsc"
+    "build": "npm run rules && node_modules/typescript/bin/tsc",
+    "cards": "node scripts/lite-cards.mjs"
   }
 }
