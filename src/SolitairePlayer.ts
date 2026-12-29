@@ -1336,45 +1336,75 @@ export class SolitairePlayer {
         this.redraw();
     }
 
-    // remember where every card is, so moved cards can slide from there
-    private cardOffsets(): { [id: string]: { left: number, top: number } } {
-        var result: { [id: string]: { left: number, top: number } } = {};
-        $('#' + this.id + ' .card[data-id]').each(function () {
+    // remember where every stack and card is, and the zoom, so they can slide (and scale) from there
+    private cardOffsets(): { zoom: number, at: { [key: string]: { left: number, top: number } } } {
+        var at: { [key: string]: { left: number, top: number } } = {};
+        $('#' + this.id + ' .stack[data-num], #' + this.id + ' .card[data-id]').each(function () {
             var o = $(this).offset();
-            if (o) result[$(this).attr('data-id') as string] = { left: o.left, top: o.top };
+            if (o) at[SolitairePlayer.slideKey(this as HTMLElement)] = { left: o.left, top: o.top };
         });
-        return result;
+        return { zoom: this.zoom, at: at };
     }
 
-    // slide moved cards from their old place (FLIP: first, last, invert, play)
-    private slideCards(before: { [id: string]: { left: number, top: number } }): void {
-        var moved: { [id: string]: string } = {};
-        $('#' + this.id + ' .card[data-id]').each(function () {
-            var el = $(this);
-            var id = el.attr('data-id') as string;
-            var old = before[id];
-            var now = el.offset();
-            if (!old || !now) return;
-            var dx = old.left - now.left;
-            var dy = old.top - now.top;
-            if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-            var delta = Math.round(dx) + ',' + Math.round(dy);
-            moved[id] = delta;
-            // a card inside a card that moves the same way already moves with its parent
-            var parent = el.parent().closest('.card[data-id]');
-            if (parent.length && moved[parent.attr('data-id') as string] == delta) return;
-            var node = this as HTMLElement;
-            node.style.transition = 'none';
-            node.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-            node.style.zIndex = '50';
-            node.getBoundingClientRect();
-            node.style.transition = 'transform 0.22s ease-out';
-            node.style.transform = '';
-            setTimeout(function () {
-                node.style.zIndex = '';
-                node.style.transition = '';
-            }, 240);
-        });
+    private static slideKey(el: HTMLElement): string {
+        return el.classList.contains('card') ? 'c' + el.getAttribute('data-id') : 's' + el.getAttribute('data-num');
+    }
+
+    // Slide moved cards from their old place (FLIP: first, last, invert, play). When the zoom changed
+    // (a long column makes the table smaller) the stacks and the cards also scale from their old size.
+    // A card lies inside its stack, or inside the card under it, and moves with it: its own transform is
+    // what is left after the transform of the element it lies in.
+    private slideCards(before: { zoom: number, at: { [key: string]: { left: number, top: number } } }): void {
+        var scale = before.zoom && this.zoom ? before.zoom / this.zoom : 1;
+        var nodes = $('#' + this.id + ' .stack[data-num], #' + this.id + ' .card[data-id]').toArray() as HTMLElement[];
+        // where every element is now, measured before any of them is moved
+        var now: { x: number, y: number }[] = [];
+        for (var i = 0; i < nodes.length; i++) {
+            var o = $(nodes[i]).offset() || { left: 0, top: 0 };
+            now.push({ x: o.left, y: o.top });
+        }
+        // for every element, where it starts on the screen and in which size (parents come first)
+        var start: { [index: number]: { x: number, y: number, s: number } } = {};
+        var moved: HTMLElement[] = [];
+        for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            var parentEl = $(el).parent().closest('.card[data-id], .stack[data-num]')[0] as HTMLElement | undefined;
+            var p = parentEl ? nodes.indexOf(parentEl) : -1;
+            var pn = p >= 0 ? now[p] : { x: 0, y: 0 };
+            var ps = p >= 0 ? start[p] : { x: 0, y: 0, s: 1 };
+            var old = before.at[SolitairePlayer.slideKey(el)];
+            // a card that was not there before rides along with what it lies in
+            var mine = old ? { x: old.left, y: old.top, s: scale } :
+                { x: ps.x + ps.s * (now[i].x - pn.x), y: ps.y + ps.s * (now[i].y - pn.y), s: ps.s };
+            start[i] = mine;
+            var s = mine.s / ps.s;
+            var dx = pn.x + (mine.x - ps.x) / ps.s - now[i].x;
+            var dy = pn.y + (mine.y - ps.y) / ps.s - now[i].y;
+            if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(s - 1) < 0.001) continue;
+            el.style.transition = 'none';
+            el.style.transformOrigin = '0 0';
+            el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)' + (Math.abs(s - 1) < 0.001 ? '' : ' scale(' + s + ')');
+            moved.push(el);
+            // a card that goes to another place passes over the other stacks
+            if (el.classList.contains('card') && (Math.abs(dx) >= 1 || Math.abs(dy) >= 1)) {
+                el.style.zIndex = '50';
+                var stack = $(el).closest('.stack')[0] as HTMLElement | undefined;
+                if (stack) { stack.style.zIndex = '50'; moved.push(stack); }
+            }
+        }
+        if (!moved.length) return;
+        document.body.getBoundingClientRect();
+        for (var i = 0; i < moved.length; i++) {
+            moved[i].style.transition = 'transform 0.22s ease-out';
+            moved[i].style.transform = '';
+        }
+        setTimeout(function () {
+            for (var i = 0; i < moved.length; i++) {
+                moved[i].style.zIndex = '';
+                moved[i].style.transition = '';
+                moved[i].style.transformOrigin = '';
+            }
+        }, 240);
     }
 
     // a new game is dealt like in cards4win: row by row over the piles, every card flies from the
@@ -1459,7 +1489,7 @@ export class SolitairePlayer {
             _this.updating = false;
         }, 0);
         var effects = Store.data.options.effects;
-        var before = effects ? this.cardOffsets() : {};
+        var before = effects ? this.cardOffsets() : { zoom: 0, at: {} };
         var dealing = this.dealing;
         var idElement = document.querySelector("#" + this.id) as HTMLElement;
         $(idElement).toggleClass('fx', effects).toggleClass('no-status', !Store.data.options.counters).addClass('c4w');
