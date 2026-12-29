@@ -1119,7 +1119,7 @@ export class SolitairePlayer {
         var html = '<div class="about">' + SolitairePlayer.logo;
         html += '<div class="about-text">';
         html += '<div class="about-name">AceCardGames</div>';
-        html += '<div>Solitaire, FreeCell and Spider in the browser.</div>';
+        html += '<div>Thirteen classic solitaire card games in the browser.</div>';
         html += '<div>&copy; ' + year + ' Maussoft B.V. (author: Maurits van der Schee)</div>';
         html += '<div>Released under the MIT License.</div>';
         html += '<a href="' + repo + '" target="_blank" rel="noopener">' + repo + '</a>';
