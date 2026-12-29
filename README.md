@@ -101,7 +101,7 @@ Yes, please. Links help others find the games.
 | **2017** | Rewritten in JavaScript with SVG graphics, so the games run without Flash |
 | **2021** | The website becomes fully responsive, with touch dragging |
 | **2023** | Rewritten in TypeScript |
-| **2026** | A visual make-over that matches the [cards4win](https://github.com/maussoft/cards4win) game, new features, and open source under the MIT License |
+| **2026** | Graphics now match [cards4win](https://github.com/maussoft/cards4win), new features, and open source under the MIT License |
 
 ## Development
 
