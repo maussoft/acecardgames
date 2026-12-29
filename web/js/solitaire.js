@@ -2225,6 +2225,19 @@ define("Store", ["require", "exports"], function (require, exports) {
     var Store = /** @class */ (function () {
         function Store() {
         }
+        // Tabs play their own games but share the players, the options and the statistics: take over
+        // what another tab saved, so that this tab does not write its older copy over it.
+        Store.watch = function () {
+            window.addEventListener('storage', function (e) {
+                if (e.key != Store.storageKey || !e.newValue)
+                    return;
+                var session = Store.data.session;
+                Store.data = Store.load();
+                Store.data.session = session;
+                if (Store.onChange)
+                    Store.onChange();
+            });
+        };
         Store.defaults = function () {
             return {
                 players: Store.fixedPlayers(),
@@ -2254,6 +2267,15 @@ define("Store", ["require", "exports"], function (require, exports) {
             catch (e) {
                 // ignore broken or blocked storage
             }
+            // a reloaded or duplicated tab goes on with its own game, a new tab with the game played last
+            try {
+                var own = JSON.parse(window.sessionStorage.getItem(Store.sessionKey) || 'null');
+                if (own)
+                    data.session = own;
+            }
+            catch (e) {
+                // ignore broken or blocked storage
+            }
             // the favorites are gone from the list of games
             delete data.favorites;
             // always the same four players
@@ -2268,6 +2290,12 @@ define("Store", ["require", "exports"], function (require, exports) {
         Store.save = function () {
             try {
                 window.localStorage.setItem(Store.storageKey, JSON.stringify(Store.data));
+            }
+            catch (e) {
+                // storage full or blocked: keep playing without saving
+            }
+            try {
+                window.sessionStorage.setItem(Store.sessionKey, JSON.stringify(Store.data.session));
             }
             catch (e) {
                 // storage full or blocked: keep playing without saving
@@ -2352,7 +2380,11 @@ define("Store", ["require", "exports"], function (require, exports) {
             return Store.dateString(new Date());
         };
         Store.storageKey = 'acecardgames';
+        // the game of this tab, also in sessionStorage, which the browser copies when the tab is duplicated
+        Store.sessionKey = 'acecardgames-session';
         Store.data = Store.load();
+        // called when another tab has saved, after the data was taken over
+        Store.onChange = null;
         return Store;
     }());
     exports.Store = Store;
@@ -2809,10 +2841,16 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.click = ('MouseEvent' in window) ? 'click' : 'touchend';
             Styles_js_1.Styles.install();
             Sound_js_1.Sound.enabled = Store_js_1.Store.data.options.sound;
+            Store_js_1.Store.watch();
+            Store_js_1.Store.onChange = function () { Sound_js_1.Sound.enabled = Store_js_1.Store.data.options.sound; };
             if (!GameCatalog_js_2.GameCatalog.exists(game))
                 game = GameCatalog_js_2.GameCatalog.games[0].type;
             var hash = window.location.hash.substring(1);
             var loaded = null;
+            // without a game in the url, continue the game that was left unfinished, like cards4win
+            var saved = Store_js_1.Store.data.session;
+            if (!hash && saved && saved.state && !saved.finished && saved.player == Store_js_1.Store.data.player)
+                hash = saved.state;
             if (hash) {
                 try {
                     loaded = this.createGameFromString(hash);
@@ -4441,8 +4479,15 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var _this = this;
             this.clearHighlight();
             this.updating = true;
-            if (!this.picking)
-                history.replaceState(null, '', '#' + this.cardGame.toHashString());
+            if (!this.picking) {
+                var state = this.cardGame.toHashString();
+                history.replaceState(null, '', '#' + state);
+                var session = Store_js_1.Store.data.session;
+                if (session && session.key == this.gameKey(this.cardGame) && session.state != state) {
+                    session.state = state;
+                    Store_js_1.Store.save();
+                }
+            }
             window.setTimeout(function () {
                 _this.updating = false;
             }, 0);

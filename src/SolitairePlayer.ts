@@ -69,9 +69,14 @@ export class SolitairePlayer {
         this.click = ('MouseEvent' in window) ? 'click' : 'touchend';
         Styles.install();
         Sound.enabled = Store.data.options.sound;
+        Store.watch();
+        Store.onChange = function () { Sound.enabled = Store.data.options.sound; };
         if (!GameCatalog.exists(game)) game = GameCatalog.games[0].type;
         var hash = window.location.hash.substring(1);
         var loaded: SolitaireGame | null = null;
+        // without a game in the url, continue the game that was left unfinished, like cards4win
+        var saved = Store.data.session;
+        if (!hash && saved && saved.state && !saved.finished && saved.player == Store.data.player) hash = saved.state;
         if (hash) {
             try {
                 loaded = this.createGameFromString(hash);
@@ -1576,7 +1581,15 @@ export class SolitairePlayer {
         var _this = this;
         this.clearHighlight();
         this.updating = true;
-        if (!this.picking) history.replaceState(null, '', '#' + this.cardGame.toHashString());
+        if (!this.picking) {
+            var state = this.cardGame.toHashString();
+            history.replaceState(null, '', '#' + state);
+            var session = Store.data.session;
+            if (session && session.key == this.gameKey(this.cardGame) && session.state != state) {
+                session.state = state;
+                Store.save();
+            }
+        }
         window.setTimeout(function () {
             _this.updating = false;
         }, 0);

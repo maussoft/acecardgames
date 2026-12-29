@@ -35,6 +35,7 @@ export interface Session {
     demo: boolean;        // the demo played in it, so it does not count
     daily: string;        // date (yyyy-mm-dd) when started as the game of the day
     moves: number;
+    state?: string;       // the game with its moves (as in the url), to continue it on the next visit
 }
 
 export interface Data {
@@ -49,7 +50,23 @@ export interface Data {
 export class Store {
 
     private static storageKey = 'acecardgames';
+    // the game of this tab, also in sessionStorage, which the browser copies when the tab is duplicated
+    private static sessionKey = 'acecardgames-session';
     public static data: Data = Store.load();
+    // called when another tab has saved, after the data was taken over
+    public static onChange: (() => void) | null = null;
+
+    // Tabs play their own games but share the players, the options and the statistics: take over
+    // what another tab saved, so that this tab does not write its older copy over it.
+    public static watch(): void {
+        window.addEventListener('storage', function (e) {
+            if (e.key != Store.storageKey || !e.newValue) return;
+            var session = Store.data.session;
+            Store.data = Store.load();
+            Store.data.session = session;
+            if (Store.onChange) Store.onChange();
+        });
+    }
 
     private static defaults(): Data {
         return {
@@ -78,6 +95,13 @@ export class Store {
         } catch (e) {
             // ignore broken or blocked storage
         }
+        // a reloaded or duplicated tab goes on with its own game, a new tab with the game played last
+        try {
+            var own = JSON.parse(window.sessionStorage.getItem(Store.sessionKey) || 'null');
+            if (own) data.session = own;
+        } catch (e) {
+            // ignore broken or blocked storage
+        }
         // the favorites are gone from the list of games
         delete (data as any).favorites;
         // always the same four players
@@ -93,6 +117,11 @@ export class Store {
     public static save(): void {
         try {
             window.localStorage.setItem(Store.storageKey, JSON.stringify(Store.data));
+        } catch (e) {
+            // storage full or blocked: keep playing without saving
+        }
+        try {
+            window.sessionStorage.setItem(Store.sessionKey, JSON.stringify(Store.data.session));
         } catch (e) {
             // storage full or blocked: keep playing without saving
         }
