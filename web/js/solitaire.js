@@ -2645,75 +2645,92 @@ define("Styles", ["require", "exports"], function (require, exports) {
     }());
     exports.Styles = Styles;
 });
-// The cards bounce off the foundations and leave a trail, drawn flat on a canvas.
+// Like in cards4win, the cards leave the foundations that they were collected on, one after the
+// other: the top card of every foundation, then the cards under them. Each is thrown up and falls
+// off the table. A click or a tap ends it.
 define("WinAnimation", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.WinAnimation = void 0;
+    // about how long the cards take to leave, in milliseconds
+    var partyTime = 3200;
     var WinAnimation = /** @class */ (function () {
-        function WinAnimation(container, cards, seconds, then) {
+        // cards: the pictures of the cards in the order that they leave
+        function WinAnimation(container, board, cards, then) {
             this.running = true;
             var _this = this;
             this.then = then;
-            this.canvas = document.createElement('canvas');
-            this.canvas.width = window.innerWidth;
-            this.canvas.height = window.innerHeight;
-            this.canvas.setAttribute('style', 'position:absolute; left:0; top:0; z-index:90; cursor:pointer;');
-            container.appendChild(this.canvas);
+            this.cards = cards;
+            var area = container.getBoundingClientRect();
+            var table = board.getBoundingClientRect();
+            // the cards fly over the table only, not over the menu or the status bar
+            var left = table.left - area.left, top = table.top - area.top;
+            this.layer = document.createElement('div');
+            this.layer.setAttribute('style', 'position:absolute; left:' + left + 'px; top:' + top + 'px; width:' + table.width + 'px; height:' + table.height + 'px; overflow:hidden; z-index:90; cursor:pointer;');
+            container.appendChild(this.layer);
             var stop = function (e) {
                 e.preventDefault();
                 e.stopPropagation();
                 _this.stop();
             };
-            this.canvas.addEventListener('mousedown', stop);
-            this.canvas.addEventListener('touchstart', stop);
-            var ctx = this.canvas.getContext('2d');
-            var floor = this.canvas.height;
-            var queue = cards.slice();
+            this.layer.addEventListener('mousedown', stop);
+            this.layer.addEventListener('touchstart', stop);
+            // the size of a card as it is laid out, without the transforms of the effects
+            var w = cards.length ? cards[0].offsetWidth : 0;
+            var h = cards.length ? cards[0].offsetHeight : 0;
+            var every = partyTime / Math.max(1, cards.length);
+            var next = 0;
             var flyers = [];
-            var w = cards.length ? cards[0].w : 0;
-            var h = cards.length ? cards[0].h : 0;
-            var frame = 0;
-            var step = function () {
+            var due = performance.now();
+            var last = due;
+            var step = function (now) {
                 if (!_this.running)
                     return;
-                if (frame % 12 == 0 && queue.length) {
-                    var c = queue.pop();
-                    var img = new Image();
-                    img.src = c.src;
-                    var speed = 3 + Math.random() * 5;
-                    flyers.push({ img: img, x: c.x, y: c.y, vx: Math.random() < 0.5 ? -speed : speed, vy: -Math.random() * 8 });
+                var seconds = Math.min(now - last, 50) / 1000;
+                last = now;
+                while (next < cards.length && now >= due) {
+                    var img = cards[next];
+                    var r = img.getBoundingClientRect();
+                    var el = document.createElement('img');
+                    el.src = img.src;
+                    el.setAttribute('style', 'position:absolute; left:0; top:0; width:' + w + 'px; height:' + h + 'px; will-change:transform; pointer-events:none;');
+                    _this.layer.appendChild(el);
+                    img.style.visibility = 'hidden';
+                    var side = Math.random() < 0.5 ? -1 : 1;
+                    flyers.push({ el: el, x: r.left + (r.width - w) / 2 - table.left, y: r.top + (r.height - h) / 2 - table.top,
+                        vx: side * (0.3 + 2.6 * Math.random()) * w, vy: -(2.4 + 2.8 * Math.random()) * h });
+                    next++;
+                    due += every;
                 }
-                for (var i = 0; i < flyers.length; i++) {
-                    var f = flyers[i];
-                    f.vy += 0.6;
-                    f.x += f.vx;
-                    f.y += f.vy;
-                    if (f.y + h > floor) {
-                        f.y = floor - h;
-                        f.vy = -f.vy * 0.75;
+                flyers = flyers.filter(function (f) {
+                    f.vy += 13 * h * seconds; // the cards fall
+                    f.x += f.vx * seconds;
+                    f.y += f.vy * seconds;
+                    if (f.y < table.height && f.x > -w && f.x < table.width) {
+                        f.el.style.transform = 'translate(' + f.x + 'px,' + f.y + 'px)';
+                        return true;
                     }
-                    if (f.img.complete)
-                        ctx.drawImage(f.img, f.x, f.y, w, h);
-                }
-                flyers = flyers.filter(function (f) { return f.x + w > 0 && f.x < _this.canvas.width; });
-                frame++;
-                if (!queue.length && !flyers.length) {
+                    if (f.el.parentNode)
+                        f.el.parentNode.removeChild(f.el);
+                    return false;
+                });
+                if (next == cards.length && !flyers.length) {
                     _this.stop();
                     return;
                 }
                 window.requestAnimationFrame(step);
             };
             window.requestAnimationFrame(step);
-            this.timer = setTimeout(function () { _this.stop(); }, seconds * 1000);
         }
+        // the cards are back where they were collected
         WinAnimation.prototype.stop = function () {
             if (!this.running)
                 return;
             this.running = false;
-            clearTimeout(this.timer);
-            if (this.canvas.parentNode)
-                this.canvas.parentNode.removeChild(this.canvas);
+            for (var i = 0; i < this.cards.length; i++)
+                this.cards[i].style.visibility = '';
+            if (this.layer.parentNode)
+                this.layer.parentNode.removeChild(this.layer);
             this.then();
         };
         return WinAnimation;
@@ -2773,6 +2790,10 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.paused = false;
             this.celebrating = false;
             this.dealing = false;
+            this.autoTimer = null;
+            this.autoNoPlay = false;
+            this.autoMove = null;
+            this.autoFinish = [];
             this.saveCounter = 0;
             this.noteText = '';
             this.noteTimer = null;
@@ -2906,6 +2927,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.setGame = function (game, daily, restart) {
             if (daily === void 0) { daily = ''; }
             if (restart === void 0) { restart = false; }
+            this.cancelAuto();
             this.stopDemo('');
             this.picking = false;
             var old = Store_js_1.Store.data.session;
@@ -2920,7 +2942,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.newSession(daily);
             if (counted)
                 Store_js_1.Store.data.session.started = true;
-            this.runAuto();
+            this.runAuto(false, true);
             this.updateSession();
             this.dealing = true;
             this.markSeen();
@@ -2934,6 +2956,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.hashChange = function (game, hash) {
             if (this.updating)
                 return;
+            this.cancelAuto();
             var hash = window.location.hash.substring(1);
             var next;
             try {
@@ -2957,6 +2980,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             if (fromDemo === void 0) { fromDemo = false; }
             if (this.paused || this.celebrating)
                 return false;
+            this.flushAuto();
             if (!fromDemo)
                 this.stopDemo('');
             this.picking = false;
@@ -2992,39 +3016,114 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.redraw();
             return true;
         };
-        // Turn face down cards and put cards on the foundations, as the options say.
-        SolitairePlayer.prototype.runAuto = function (noAutoplay) {
+        // Turn face down cards and put cards on the foundations, as the options say. Like in cards4win
+        // the cards that open go with the move, and the moves that the game makes by itself follow one
+        // after the other (at once without card animations, or with now).
+        SolitairePlayer.prototype.runAuto = function (noAutoplay, now) {
             if (noAutoplay === void 0) { noAutoplay = false; }
+            if (now === void 0) { now = false; }
+            this.cancelAuto();
+            this.autoNoPlay = noAutoplay;
+            if (now || !Store_js_1.Store.data.options.effects) {
+                this.autoAll();
+                return;
+            }
+            while (Store_js_1.Store.data.options.autoflip && MoveFinder_js_1.MoveFinder.flipMoves(this.cardGame).length && this.stepAuto(this.nextAuto())) { }
+            this.scheduleAuto();
+        };
+        // the next move that the game makes by itself
+        SolitairePlayer.prototype.nextAuto = function () {
             var o = Store_js_1.Store.data.options;
             var game = this.cardGame;
-            var played = false;
-            for (var guard = 0; guard < 500; guard++) {
-                if (o.autoflip) {
-                    var flips = MoveFinder_js_1.MoveFinder.flipMoves(game);
-                    if (flips.length) {
-                        flips[0].auto = true;
-                        game.move(flips[0]);
-                        continue;
-                    }
+            if (this.autoFinish.length)
+                return this.autoFinish.shift();
+            if (o.autoflip) {
+                var flips = MoveFinder_js_1.MoveFinder.flipMoves(game);
+                if (flips.length) {
+                    flips[0].auto = true;
+                    return flips[0];
                 }
-                var move = o.autoplay != 'off' && !noAutoplay ? MoveFinder_js_1.MoveFinder.autoMove(game, o.autoplay) : null;
-                if (!move || !game.move(move))
-                    break;
-                played = true;
             }
+            var move = o.autoplay != 'off' && !this.autoNoPlay ? MoveFinder_js_1.MoveFinder.autoMove(game, o.autoplay) : null;
+            if (move)
+                return move;
             // when everything is open, finish the game if that wins it
             if (o.autoplay == 'safe' && !game.won && this.allOpen()) {
                 var copy = MoveFinder_js_1.MoveFinder.copy(game);
                 MoveFinder_js_1.MoveFinder.finishAuto(copy, 'all');
                 if (copy.won) {
-                    var extra = copy.moves.slice(game.moves.length);
-                    for (var i = 0; i < extra.length; i++)
-                        game.move(extra[i]);
-                    played = true;
+                    this.autoFinish = copy.moves.slice(game.moves.length);
+                    return this.autoFinish.shift() || null;
                 }
             }
-            if (played)
+            return null;
+        };
+        SolitairePlayer.prototype.stepAuto = function (move) {
+            if (!move || !this.cardGame.move(move)) {
+                this.autoFinish = [];
+                return false;
+            }
+            return true;
+        };
+        // the moves that the game makes by itself, at once; it tells whether there were any
+        SolitairePlayer.prototype.autoAll = function () {
+            var played = false;
+            var up = false;
+            for (var guard = 0; guard < 500; guard++) {
+                var move = this.nextAuto();
+                if (!this.stepAuto(move))
+                    break;
+                played = true;
+                if (move.action == 'move')
+                    up = true;
+            }
+            if (up)
                 Sound_js_1.Sound.foundation();
+            return played;
+        };
+        // the next move that the game makes by itself, when the cards of the last one are on their way
+        SolitairePlayer.prototype.scheduleAuto = function () {
+            var _this = this;
+            var move = this.nextAuto();
+            if (!move)
+                return;
+            this.autoMove = move;
+            this.autoTimer = setTimeout(function () {
+                _this.autoTimer = null;
+                _this.autoMove = null;
+                if (!_this.stepAuto(move)) {
+                    _this.redraw(); // the cards can be dragged again
+                    return;
+                }
+                if (move.action == 'move')
+                    Sound_js_1.Sound.foundation();
+                _this.scheduleAuto();
+                _this.updateSession();
+                _this.redraw();
+            }, 110);
+        };
+        SolitairePlayer.prototype.cancelAuto = function () {
+            if (this.autoTimer)
+                clearTimeout(this.autoTimer);
+            this.autoTimer = null;
+            this.autoMove = null;
+            this.autoFinish = [];
+        };
+        // make the moves that are still to come at once
+        SolitairePlayer.prototype.flushAuto = function () {
+            if (!this.autoTimer)
+                return;
+            var move = this.autoMove;
+            clearTimeout(this.autoTimer);
+            this.autoTimer = null;
+            this.autoMove = null;
+            if (!this.stepAuto(move))
+                return;
+            if (move.action == 'move')
+                Sound_js_1.Sound.foundation();
+            this.autoAll();
+            this.updateSession();
+            this.redraw();
         };
         SolitairePlayer.prototype.allOpen = function () {
             var stacks = this.cardGame.getStacks();
@@ -3039,6 +3138,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.undoMove = function () {
             if (this.paused || this.celebrating)
                 return false;
+            this.cancelAuto();
             this.stopDemo('');
             var moves = this.cardGame.moves.slice();
             var removed = [];
@@ -3055,6 +3155,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             return false;
         };
         SolitairePlayer.prototype.redoMove = function () {
+            this.flushAuto();
             if (this.paused || this.celebrating || !this.redoStack.length)
                 return false;
             this.stopDemo('');
@@ -3100,6 +3201,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.showHint = function () {
             if (this.paused || this.celebrating)
                 return false;
+            this.flushAuto();
             var key = MoveFinder_js_1.MoveFinder.stateKey(this.cardGame);
             if (key != this.hintKey) {
                 this.hints = MoveFinder_js_1.MoveFinder.hints(this.cardGame);
@@ -3202,6 +3304,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             this.demoSeen = {};
             this.demoSeen[MoveFinder_js_1.MoveFinder.stateKey(this.cardGame)] = true;
             this.demoTimer = setInterval(function () {
+                _this.flushAuto();
                 if (_this.cardGame.won) {
                     _this.stopDemo('');
                     return;
@@ -3313,6 +3416,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             var _this = this;
             if (this.celebrating)
                 return;
+            this.flushAuto();
             this.stopDemo('');
             this.paused = true;
             this.redraw();
@@ -3431,6 +3535,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         };
         SolitairePlayer.prototype.runCommand = function (cmd) {
             var _this = this;
+            this.flushAuto();
             var o = Store_js_1.Store.data.options;
             var toggled = function (text) {
                 Store_js_1.Store.save();
@@ -4065,28 +4170,38 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     _this.newGame();
                 }, 'You won!', 'New game', 'Not now');
             };
-            var seconds = Store_js_1.Store.data.options.animation;
-            if (!seconds) {
+            var root = document.getElementById(this.id);
+            var board = root.querySelector('.c4w-board');
+            if (!Store_js_1.Store.data.options.animation || !board) {
                 message();
                 return;
             }
-            var cards = [];
+            // the top card of every foundation, then the cards under them
+            var piles = [];
             var stacks = this.cardGame.getStacks();
-            var root = $('#' + this.id);
             for (var i = 0; i < stacks.length; i++) {
                 if (!stacks[i].foundation)
                     continue;
-                var el = root.find('.stack[data-num="' + i + '"]');
-                if (!el.length)
-                    continue;
-                var off = el.offset();
-                var rootOff = root.offset();
+                var pile = [];
                 for (var j = 0; j < stacks[i].cards.length; j++) {
-                    var c = stacks[i].cards[j];
-                    cards.push({ src: this.images.url(c.suit + '-' + c.rank, this.cardSize.w, this.cardSize.h), x: off.left - rootOff.left, y: off.top - rootOff.top, w: el.width(), h: el.height() });
+                    var img = $(board).find('.stack[data-num="' + i + '"] .card[data-num="' + j + '"] > img')[0];
+                    if (img)
+                        pile.push(img);
+                }
+                piles.push(pile);
+            }
+            var cards = [];
+            for (var more = true; more;) {
+                more = false;
+                for (var i = 0; i < piles.length; i++) {
+                    var top = piles[i].pop();
+                    if (top) {
+                        cards.push(top);
+                        more = true;
+                    }
                 }
             }
-            new WinAnimation_js_1.WinAnimation(document.getElementById(this.id), cards, seconds, message);
+            new WinAnimation_js_1.WinAnimation(root, board, cards, message);
         };
         // ---------- window ----------
         SolitairePlayer.prototype.resizeGame = function () {
@@ -4363,7 +4478,8 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             if (effects && !dealing)
                 this.slideCards(before);
             var click = this.click;
-            if (!this.paused && !this.demoTimer && !this.celebrating) {
+            // while the game moves by itself the cards wait (a redraw would drop a card in the hand)
+            if (!this.paused && !this.demoTimer && !this.celebrating && !this.autoTimer) {
                 $('.card.drag').draggable({ revert: true, scroll: false, revertDuration: 100 });
                 if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
                     // on a touch screen one tap puts a card away

@@ -11,7 +11,7 @@ import { MoveFinder, Hint } from "./MoveFinder.js";
 import { Store, GameStats } from "./Store.js";
 import { Sound } from "./Sound.js";
 import { Styles } from "./Styles.js";
-import { WinAnimation, FlyingCard } from "./WinAnimation.js";
+import { WinAnimation } from "./WinAnimation.js";
 import { Stack } from "./Stack.js";
 import { Rules } from "./Rules.js";
 import { CardImages } from "./CardImages.js";
@@ -47,6 +47,10 @@ export class SolitairePlayer {
     private paused = false;
     private celebrating = false;
     private dealing = false;
+    private autoTimer: ReturnType<typeof setTimeout> | null = null;
+    private autoNoPlay = false;
+    private autoMove: SolitaireMove | null = null;
+    private autoFinish: SolitaireMove[] = [];
     private saveCounter = 0;
     private noteText = '';
     private noteTimer: ReturnType<typeof setTimeout> | null = null;
@@ -179,6 +183,7 @@ export class SolitairePlayer {
     // Start another deal (not used for undo and redo, which keep the session).
     // A restart keeps a game that was started counted: it stays the same game in the statistics.
     private setGame(game: SolitaireGame, daily: string = '', restart: boolean = false): void {
+        this.cancelAuto();
         this.stopDemo('');
         this.picking = false;
         var old = Store.data.session;
@@ -191,7 +196,7 @@ export class SolitairePlayer {
         this.celebrating = false;
         this.newSession(daily);
         if (counted) Store.data.session!.started = true;
-        this.runAuto();
+        this.runAuto(false, true);
         this.updateSession();
         this.dealing = true;
         this.markSeen();
@@ -204,6 +209,7 @@ export class SolitairePlayer {
 
     private hashChange(game: string, hash: string): void {
         if (this.updating) return;
+        this.cancelAuto();
         var hash = window.location.hash.substring(1);
         var next: SolitaireGame;
         try {
@@ -225,6 +231,7 @@ export class SolitairePlayer {
 
     private userMove(move: SolitaireMove, fromDemo: boolean = false): boolean {
         if (this.paused || this.celebrating) return false;
+        this.flushAuto();
         if (!fromDemo) this.stopDemo('');
         this.picking = false;
         var stacks = this.cardGame.getStacks();
@@ -252,35 +259,107 @@ export class SolitairePlayer {
         return true;
     }
 
-    // Turn face down cards and put cards on the foundations, as the options say.
-    private runAuto(noAutoplay: boolean = false): void {
+    // Turn face down cards and put cards on the foundations, as the options say. Like in cards4win
+    // the cards that open go with the move, and the moves that the game makes by itself follow one
+    // after the other (at once without card animations, or with now).
+    private runAuto(noAutoplay: boolean = false, now: boolean = false): void {
+        this.cancelAuto();
+        this.autoNoPlay = noAutoplay;
+        if (now || !Store.data.options.effects) {
+            this.autoAll();
+            return;
+        }
+        while (Store.data.options.autoflip && MoveFinder.flipMoves(this.cardGame).length && this.stepAuto(this.nextAuto())) { }
+        this.scheduleAuto();
+    }
+
+    // the next move that the game makes by itself
+    private nextAuto(): SolitaireMove | null {
         var o = Store.data.options;
         var game = this.cardGame;
-        var played = false;
-        for (var guard = 0; guard < 500; guard++) {
-            if (o.autoflip) {
-                var flips = MoveFinder.flipMoves(game);
-                if (flips.length) {
-                    flips[0].auto = true;
-                    game.move(flips[0]);
-                    continue;
-                }
+        if (this.autoFinish.length) return this.autoFinish.shift() as SolitaireMove;
+        if (o.autoflip) {
+            var flips = MoveFinder.flipMoves(game);
+            if (flips.length) {
+                flips[0].auto = true;
+                return flips[0];
             }
-            var move = o.autoplay != 'off' && !noAutoplay ? MoveFinder.autoMove(game, o.autoplay) : null;
-            if (!move || !game.move(move)) break;
-            played = true;
         }
+        var move = o.autoplay != 'off' && !this.autoNoPlay ? MoveFinder.autoMove(game, o.autoplay) : null;
+        if (move) return move;
         // when everything is open, finish the game if that wins it
         if (o.autoplay == 'safe' && !game.won && this.allOpen()) {
             var copy = MoveFinder.copy(game);
             MoveFinder.finishAuto(copy, 'all');
             if (copy.won) {
-                var extra = copy.moves.slice(game.moves.length);
-                for (var i = 0; i < extra.length; i++) game.move(extra[i]);
-                played = true;
+                this.autoFinish = copy.moves.slice(game.moves.length);
+                return this.autoFinish.shift() || null;
             }
         }
-        if (played) Sound.foundation();
+        return null;
+    }
+
+    private stepAuto(move: SolitaireMove | null): boolean {
+        if (!move || !this.cardGame.move(move)) {
+            this.autoFinish = [];
+            return false;
+        }
+        return true;
+    }
+
+    // the moves that the game makes by itself, at once; it tells whether there were any
+    private autoAll(): boolean {
+        var played = false;
+        var up = false;
+        for (var guard = 0; guard < 500; guard++) {
+            var move = this.nextAuto();
+            if (!this.stepAuto(move)) break;
+            played = true;
+            if (move!.action == 'move') up = true;
+        }
+        if (up) Sound.foundation();
+        return played;
+    }
+
+    // the next move that the game makes by itself, when the cards of the last one are on their way
+    private scheduleAuto(): void {
+        var _this = this;
+        var move = this.nextAuto();
+        if (!move) return;
+        this.autoMove = move;
+        this.autoTimer = setTimeout(function () {
+            _this.autoTimer = null;
+            _this.autoMove = null;
+            if (!_this.stepAuto(move)) {
+                _this.redraw(); // the cards can be dragged again
+                return;
+            }
+            if (move!.action == 'move') Sound.foundation();
+            _this.scheduleAuto();
+            _this.updateSession();
+            _this.redraw();
+        }, 110);
+    }
+
+    private cancelAuto(): void {
+        if (this.autoTimer) clearTimeout(this.autoTimer);
+        this.autoTimer = null;
+        this.autoMove = null;
+        this.autoFinish = [];
+    }
+
+    // make the moves that are still to come at once
+    private flushAuto(): void {
+        if (!this.autoTimer) return;
+        var move = this.autoMove;
+        clearTimeout(this.autoTimer);
+        this.autoTimer = null;
+        this.autoMove = null;
+        if (!this.stepAuto(move)) return;
+        if (move!.action == 'move') Sound.foundation();
+        this.autoAll();
+        this.updateSession();
+        this.redraw();
     }
 
     private allOpen(): boolean {
@@ -295,6 +374,7 @@ export class SolitairePlayer {
 
     private undoMove() {
         if (this.paused || this.celebrating) return false;
+        this.cancelAuto();
         this.stopDemo('');
         var moves = this.cardGame.moves.slice();
         var removed: SolitaireMove[] = [];
@@ -310,6 +390,7 @@ export class SolitairePlayer {
     }
 
     private redoMove() {
+        this.flushAuto();
         if (this.paused || this.celebrating || !this.redoStack.length) return false;
         this.stopDemo('');
         var group = this.redoStack.pop() as SolitaireMove[];
@@ -354,6 +435,7 @@ export class SolitairePlayer {
 
     private showHint() {
         if (this.paused || this.celebrating) return false;
+        this.flushAuto();
         var key = MoveFinder.stateKey(this.cardGame);
         if (key != this.hintKey) {
             this.hints = MoveFinder.hints(this.cardGame);
@@ -454,6 +536,7 @@ export class SolitairePlayer {
         this.demoSeen = {};
         this.demoSeen[MoveFinder.stateKey(this.cardGame)] = true;
         this.demoTimer = setInterval(function () {
+            _this.flushAuto();
             if (_this.cardGame.won) {
                 _this.stopDemo('');
                 return;
@@ -539,6 +622,7 @@ export class SolitairePlayer {
     private togglePause(): void {
         var _this = this;
         if (this.celebrating) return;
+        this.flushAuto();
         this.stopDemo('');
         this.paused = true;
         this.redraw();
@@ -658,6 +742,7 @@ export class SolitairePlayer {
 
     private runCommand(cmd: string): void {
         var _this = this;
+        this.flushAuto();
         var o = Store.data.options;
         var toggled = function (text: string) {
             Store.save();
@@ -1234,26 +1319,33 @@ export class SolitairePlayer {
                 _this.newGame();
             }, 'You won!', 'New game', 'Not now');
         };
-        var seconds = Store.data.options.animation;
-        if (!seconds) {
+        var root = document.getElementById(this.id) as HTMLElement;
+        var board = root.querySelector('.c4w-board') as HTMLElement | null;
+        if (!Store.data.options.animation || !board) {
             message();
             return;
         }
-        var cards: FlyingCard[] = [];
+        // the top card of every foundation, then the cards under them
+        var piles: HTMLImageElement[][] = [];
         var stacks = this.cardGame.getStacks();
-        var root = $('#' + this.id);
         for (var i = 0; i < stacks.length; i++) {
             if (!stacks[i].foundation) continue;
-            var el = root.find('.stack[data-num="' + i + '"]');
-            if (!el.length) continue;
-            var off = el.offset()!;
-            var rootOff = root.offset()!;
+            var pile: HTMLImageElement[] = [];
             for (var j = 0; j < stacks[i].cards.length; j++) {
-                var c = stacks[i].cards[j];
-                cards.push({ src: this.images.url(c.suit + '-' + c.rank, this.cardSize.w, this.cardSize.h), x: off.left - rootOff.left, y: off.top - rootOff.top, w: el.width()!, h: el.height()! });
+                var img = $(board).find('.stack[data-num="' + i + '"] .card[data-num="' + j + '"] > img')[0] as HTMLImageElement | undefined;
+                if (img) pile.push(img);
+            }
+            piles.push(pile);
+        }
+        var cards: HTMLImageElement[] = [];
+        for (var more = true; more;) {
+            more = false;
+            for (var i = 0; i < piles.length; i++) {
+                var top = piles[i].pop();
+                if (top) { cards.push(top); more = true; }
             }
         }
-        new WinAnimation(document.getElementById(this.id) as HTMLElement, cards, seconds, message);
+        new WinAnimation(root, board, cards, message);
     }
 
     // ---------- window ----------
@@ -1517,7 +1609,8 @@ export class SolitairePlayer {
         if (effects && dealing) this.dealCards(board);
         if (effects && !dealing) this.slideCards(before);
         var click = this.click;
-        if (!this.paused && !this.demoTimer && !this.celebrating) {
+        // while the game moves by itself the cards wait (a redraw would drop a card in the hand)
+        if (!this.paused && !this.demoTimer && !this.celebrating && !this.autoTimer) {
             $('.card.drag').draggable({ revert: true, scroll: false, revertDuration: 100 });
             if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
                 // on a touch screen one tap puts a card away
