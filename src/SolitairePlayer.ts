@@ -592,7 +592,7 @@ export class SolitairePlayer {
                 ['Restart Game', 'restart', ''],
                 ['Select Game...', 'games', 'F3'],
                 ['Game Number...', 'number', ''],
-                ['Solitaire of the Day...', 'daily', ''],
+                ['Game of the Day...', 'daily', ''],
                 null,
                 ['Undo', 'undo', 'Ctrl+Z'],
                 ['Redo', 'redo', 'Ctrl+Y'],
@@ -967,17 +967,14 @@ export class SolitairePlayer {
         return false;
     }
 
-    // every game in a list that scrolls, in groups with the favorites (gold star) as the first group;
-    // every row shows how often the game can be won
+    // every game in a list that scrolls, in groups; every row shows how often the game can be won
     private showGames(): void {
         var _this = this;
         var row = function (g: GameInfo): string {
-            var fav = Store.isFavorite(g.type);
             var pct = Math.round(g.winRate * 100);
             var level = pct >= 40 ? 'easy' : (pct >= 10 ? 'medium' : 'hard');
             var current = !_this.picking && g.type == _this.cardGame.type;
             var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
-            html += '<a href="#" class="gl-star' + (fav ? ' on' : '') + '" data-action="fav" data-value="' + g.type + '" role="button" aria-pressed="' + fav + '" title="' + (fav ? 'Remove from favorites' : 'Add to favorites') + '">' + (fav ? '&#9733;' : '&#9734;') + '</a>';
             html += '<span class="gl-name">' + g.title + (current ? '<span class="gl-tag">Playing</span>' : '') + '</span>';
             html += '<span class="gl-chance ' + level + '" title="About ' + Math.max(1, pct) + '% of the games can be won"><span class="gl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="gl-pct">' + Math.max(1, pct) + '%</span></span>';
             html += '</div>';
@@ -992,29 +989,19 @@ export class SolitairePlayer {
             return html + '</div>';
         };
         var render = function (): string {
-            // a favorite is not repeated in its own group; within a group the easiest game comes first
+            // within a group the easiest game comes first
             var easiest = function (a: GameInfo, b: GameInfo) { return b.winRate - a.winRate; };
             first = true;
             var html = '<div class="game-list">';
-            html += group('Favorites', GameCatalog.games.filter(function (g) { return Store.isFavorite(g.type); }).sort(easiest));
             for (var k = 0; k < GameCatalog.groups.length; k++) {
                 var name = GameCatalog.groups[k];
-                html += group(name, GameCatalog.games.filter(function (g) { return g.group == name && !Store.isFavorite(g.type); }).sort(easiest));
+                html += group(name, GameCatalog.games.filter(function (g) { return g.group == name; }).sort(easiest));
             }
             html += '</div>';
-            if (!Store.data.favorites.length) html += '<div class="dlg-small" style="margin-top:4px;">Tap a star to make a game a favorite; favorites come first.</div>';
             html += PanelDialog.actions(PanelDialog.button('Close', 'close'));
             return html;
         };
         var dialog = new PanelDialog(this, 'Select a game', render(), {
-            fav: function (el) {
-                Store.toggleFavorite(el.attr('data-value') as string);
-                Store.save();
-                var scroll = dialog.body.scrollTop();
-                dialog.setContent(render());
-                dialog.body.scrollTop(scroll || 0);
-                return true;
-            },
             play: function (el) { var t = el.attr('data-value') as string; setTimeout(function () { _this.newGame(t); }, 0); },
         });
         // Enter on a focused row starts that game
@@ -1025,15 +1012,22 @@ export class SolitairePlayer {
         });
     }
 
-    // the same game for everybody on a day
+    // the games of the Game of the Day; a fixed list (as in cards4win), as a game that is added to the
+    // catalog would change the game of every day
+    private static dailyGames: string[] = [
+        'klondike', 'free-cell', 'bakers-dozen', 'yukon', 'carpet', 'pas-seul',
+        'golf', 'eight-off', 'fortress', 'spider-four-suits', 'spider-two-suits', 'spider-one-suit',
+    ];
+
+    // the same game for everybody on a day, and the same as in cards4win
     private dailyGame(date: string): { type: string, number: number } {
         var h = 2166136261;
         for (var i = 0; i < date.length; i++) {
             h ^= date.charCodeAt(i);
             h = (h * 16777619) >>> 0;
         }
-        var games = GameCatalog.games;
-        return { type: games[h % games.length].type, number: Math.floor(h / games.length) % 1000000 };
+        var games = SolitairePlayer.dailyGames;
+        return { type: games[h % games.length], number: Math.floor(h / games.length) % 1000000 };
     }
 
     private showDaily(monthOffset: number): void {
@@ -1084,7 +1078,7 @@ export class SolitairePlayer {
             dialog.setContent(render());
             return true;
         };
-        var dialog = new PanelDialog(this, 'Solitaire of the Day', render(), {
+        var dialog = new PanelDialog(this, 'Game of the Day', render(), {
             prev: function () { offset--; return update(); },
             next: function () { offset++; return update(); },
             today: function () { offset = 0; selected = today; return update(); },

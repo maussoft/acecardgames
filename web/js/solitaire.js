@@ -2230,7 +2230,6 @@ define("Store", ["require", "exports"], function (require, exports) {
                 players: Store.fixedPlayers(),
                 player: 'p1',
                 options: { autoplay: 'safe', autoflip: true, sound: true, counters: true, confirm: true, animation: 8, effects: true, back: 'blue' },
-                favorites: [],
                 stats: {},
                 daily: {},
                 session: null,
@@ -2255,6 +2254,8 @@ define("Store", ["require", "exports"], function (require, exports) {
             catch (e) {
                 // ignore broken or blocked storage
             }
+            // the favorites are gone from the list of games
+            delete data.favorites;
             // always the same four players
             data.players = Store.fixedPlayers();
             if (!Store.findPlayer(data, data.player))
@@ -2341,17 +2342,6 @@ define("Store", ["require", "exports"], function (require, exports) {
             if (Store.data.daily[player][date] == 'won')
                 return;
             Store.data.daily[player][date] = result;
-            Store.save();
-        };
-        Store.isFavorite = function (type) {
-            return Store.data.favorites.indexOf(type) >= 0;
-        };
-        Store.toggleFavorite = function (type) {
-            var i = Store.data.favorites.indexOf(type);
-            if (i >= 0)
-                Store.data.favorites.splice(i, 1);
-            else
-                Store.data.favorites.push(type);
             Store.save();
         };
         Store.dateString = function (d) {
@@ -2557,20 +2547,17 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game .dlg-label { display: block; margin-bottom: 8px; color: var(--dim); }',
                 '#game .dlg-input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 6px 12px; font: 16px system-ui, sans-serif; color: var(--text); background: var(--field); border: 1px solid var(--line); border-bottom: 2px solid var(--accent); border-radius: 5px; outline: none; }',
                 '#game .dlg-input:focus { border-color: var(--accent); }',
-                // select a game: a rounded box per group, a row per game with a star, the name and the win chance
+                // select a game: a rounded box per group, a row per game with the name and the win chance
                 '#game .game-list { display: flex; flex-direction: column; }',
                 '#game .gl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); padding: 16px 12px 6px; }',
                 '#game .gl-head:first-child { padding-top: 0; }',
                 '#game .gl-head-chance { font-weight: normal; letter-spacing: 0; text-transform: none; }',
                 '#game .gl-group { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--dlg); }',
-                '#game .gl-row { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 14px 0 4px; cursor: pointer; outline: none; }',
+                '#game .gl-row { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 14px; cursor: pointer; outline: none; }',
                 '#game .gl-row + .gl-row { border-top: 1px solid var(--line); }',
                 '@media (hover: hover) { #game .gl-row:hover { background: var(--bar-hot); } }',
                 '#game .gl-row:active, #game .gl-row:focus-visible { background: var(--bar-hot); }',
                 '#game .gl-row.current { box-shadow: inset 3px 0 0 var(--accent); }',
-                '#game .gl-star { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 21px; line-height: 1; color: var(--dim); text-decoration: none; border-radius: 50%; }',
-                '#game .gl-star.on { color: #f5b301; }',
-                '@media (hover: hover) { #game .gl-star:hover { color: #f5b301; } }',
                 '#game .gl-name { flex: 1; min-width: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }',
                 '#game .gl-tag { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 10px; padding: 0 7px; line-height: 17px; }',
                 '#game .gl-chance { flex: none; display: flex; align-items: center; gap: 8px; }',
@@ -2624,7 +2611,7 @@ define("Styles", ["require", "exports"], function (require, exports) {
                 '#game.c4w .dlg-table th { color: var(--dim); font-weight: 600; }',
                 '#game.c4w .dlg-table th, #game.c4w .dlg-table td { border-bottom: 1px solid var(--line); padding: 4px 8px; }',
                 '#game .dlg-small { font-size: 13px; font-weight: normal; color: var(--dim); }',
-                // solitaire of the day: a calendar of square days, and the chosen day below it
+                // game of the day: a calendar of square days, and the chosen day below it
                 '#game.c4w .cal { width: min(100%, 380px); }',
                 '#game.c4w .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }',
                 '#game.c4w .cal-head .dlg-button { margin: 0; min-width: var(--touch); justify-content: center; font-size: 20px; }',
@@ -3377,7 +3364,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     ['Restart Game', 'restart', ''],
                     ['Select Game...', 'games', 'F3'],
                     ['Game Number...', 'number', ''],
-                    ['Solitaire of the Day...', 'daily', ''],
+                    ['Game of the Day...', 'daily', ''],
                     null,
                     ['Undo', 'undo', 'Ctrl+Z'],
                     ['Redo', 'redo', 'Ctrl+Y'],
@@ -3827,17 +3814,14 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 menu.addClass('open');
             return false;
         };
-        // every game in a list that scrolls, in groups with the favorites (gold star) as the first group;
-        // every row shows how often the game can be won
+        // every game in a list that scrolls, in groups; every row shows how often the game can be won
         SolitairePlayer.prototype.showGames = function () {
             var _this = this;
             var row = function (g) {
-                var fav = Store_js_1.Store.isFavorite(g.type);
                 var pct = Math.round(g.winRate * 100);
                 var level = pct >= 40 ? 'easy' : (pct >= 10 ? 'medium' : 'hard');
                 var current = !_this.picking && g.type == _this.cardGame.type;
                 var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
-                html += '<a href="#" class="gl-star' + (fav ? ' on' : '') + '" data-action="fav" data-value="' + g.type + '" role="button" aria-pressed="' + fav + '" title="' + (fav ? 'Remove from favorites' : 'Add to favorites') + '">' + (fav ? '&#9733;' : '&#9734;') + '</a>';
                 html += '<span class="gl-name">' + g.title + (current ? '<span class="gl-tag">Playing</span>' : '') + '</span>';
                 html += '<span class="gl-chance ' + level + '" title="About ' + Math.max(1, pct) + '% of the games can be won"><span class="gl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="gl-pct">' + Math.max(1, pct) + '%</span></span>';
                 html += '</div>';
@@ -3854,30 +3838,19 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 return html + '</div>';
             };
             var render = function () {
-                // a favorite is not repeated in its own group; within a group the easiest game comes first
+                // within a group the easiest game comes first
                 var easiest = function (a, b) { return b.winRate - a.winRate; };
                 first = true;
                 var html = '<div class="game-list">';
-                html += group('Favorites', GameCatalog_js_2.GameCatalog.games.filter(function (g) { return Store_js_1.Store.isFavorite(g.type); }).sort(easiest));
                 for (var k = 0; k < GameCatalog_js_2.GameCatalog.groups.length; k++) {
                     var name = GameCatalog_js_2.GameCatalog.groups[k];
-                    html += group(name, GameCatalog_js_2.GameCatalog.games.filter(function (g) { return g.group == name && !Store_js_1.Store.isFavorite(g.type); }).sort(easiest));
+                    html += group(name, GameCatalog_js_2.GameCatalog.games.filter(function (g) { return g.group == name; }).sort(easiest));
                 }
                 html += '</div>';
-                if (!Store_js_1.Store.data.favorites.length)
-                    html += '<div class="dlg-small" style="margin-top:4px;">Tap a star to make a game a favorite; favorites come first.</div>';
                 html += PanelDialog_js_1.PanelDialog.actions(PanelDialog_js_1.PanelDialog.button('Close', 'close'));
                 return html;
             };
             var dialog = new PanelDialog_js_1.PanelDialog(this, 'Select a game', render(), {
-                fav: function (el) {
-                    Store_js_1.Store.toggleFavorite(el.attr('data-value'));
-                    Store_js_1.Store.save();
-                    var scroll = dialog.body.scrollTop();
-                    dialog.setContent(render());
-                    dialog.body.scrollTop(scroll || 0);
-                    return true;
-                },
                 play: function (el) { var t = el.attr('data-value'); setTimeout(function () { _this.newGame(t); }, 0); },
             });
             // Enter on a focused row starts that game
@@ -3890,15 +3863,15 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 return true;
             });
         };
-        // the same game for everybody on a day
+        // the same game for everybody on a day, and the same as in cards4win
         SolitairePlayer.prototype.dailyGame = function (date) {
             var h = 2166136261;
             for (var i = 0; i < date.length; i++) {
                 h ^= date.charCodeAt(i);
                 h = (h * 16777619) >>> 0;
             }
-            var games = GameCatalog_js_2.GameCatalog.games;
-            return { type: games[h % games.length].type, number: Math.floor(h / games.length) % 1000000 };
+            var games = SolitairePlayer.dailyGames;
+            return { type: games[h % games.length], number: Math.floor(h / games.length) % 1000000 };
         };
         SolitairePlayer.prototype.showDaily = function (monthOffset) {
             var _this = this;
@@ -3953,7 +3926,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 dialog.setContent(render());
                 return true;
             };
-            var dialog = new PanelDialog_js_1.PanelDialog(this, 'Solitaire of the Day', render(), {
+            var dialog = new PanelDialog_js_1.PanelDialog(this, 'Game of the Day', render(), {
                 prev: function () { offset--; return update(); },
                 next: function () { offset++; return update(); },
                 today: function () { offset = 0; selected = today; return update(); },
@@ -4381,6 +4354,12 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
             }
         };
         SolitairePlayer.cardIds = 0;
+        // the games of the Game of the Day; a fixed list (as in cards4win), as a game that is added to the
+        // catalog would change the game of every day
+        SolitairePlayer.dailyGames = [
+            'klondike', 'free-cell', 'bakers-dozen', 'yukon', 'carpet', 'pas-seul',
+            'golf', 'eight-off', 'fortress', 'spider-four-suits', 'spider-two-suits', 'spider-one-suit',
+        ];
         // the cards4win logo: a light blue and an amber card face down, on them a white card with a spade
         SolitairePlayer.logo = '<svg class="about-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">' +
             '<defs><linearGradient id="acg-logo-back" gradientUnits="userSpaceOnUse" x1="32" y1="16" x2="160" y2="176">' +

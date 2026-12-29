@@ -32,7 +32,7 @@
 - **Hints, undo, redo and a demo** that plays the game for you
 - **Automatic moves** to the foundations, when safe or always
 - **Statistics** per game: played, won, streaks, best time and fewest moves
-- **Solitaire of the Day**, the same deal for everyone, with a calendar
+- **Game of the Day**, the same deal for everyone, with a calendar
 - **Every deal has a number**, so you can replay or share a game
 - **Bookmark any position**: the moves are kept in the address
 - **Four players** on one device, each with their own statistics
@@ -78,7 +78,7 @@ Yes. The first version from 2003 did not work on mobile devices, as it was using
 
 ### Is my data sent anywhere?
 
-No. The game makes no server connections at all. Options, statistics and favorites are kept in the local storage of your browser, and nothing else.
+No. The game makes no server connections at all. Options and statistics are kept in the local storage of your browser, and nothing else.
 
 ### What about the artwork?
 

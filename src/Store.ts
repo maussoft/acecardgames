@@ -33,7 +33,7 @@ export interface Session {
     started: boolean;     // a move has been made
     finished: boolean;    // the result has been counted
     demo: boolean;        // the demo played in it, so it does not count
-    daily: string;        // date (yyyy-mm-dd) when started as the solitaire of the day
+    daily: string;        // date (yyyy-mm-dd) when started as the game of the day
     moves: number;
 }
 
@@ -41,7 +41,6 @@ export interface Data {
     players: Player[];
     player: string;
     options: Options;
-    favorites: string[];
     stats: { [player: string]: { [type: string]: GameStats } };
     daily: { [player: string]: { [date: string]: string } };
     session: Session | null;
@@ -57,7 +56,6 @@ export class Store {
             players: Store.fixedPlayers(),
             player: 'p1',
             options: { autoplay: 'safe', autoflip: true, sound: true, counters: true, confirm: true, animation: 8, effects: true, back: 'blue' },
-            favorites: [],
             stats: {},
             daily: {},
             session: null,
@@ -80,6 +78,8 @@ export class Store {
         } catch (e) {
             // ignore broken or blocked storage
         }
+        // the favorites are gone from the list of games
+        delete (data as any).favorites;
         // always the same four players
         data.players = Store.fixedPlayers();
         if (!Store.findPlayer(data, data.player)) data.player = data.players[0].id;
@@ -171,17 +171,6 @@ export class Store {
         if (!Store.data.daily[player]) Store.data.daily[player] = {};
         if (Store.data.daily[player][date] == 'won') return;
         Store.data.daily[player][date] = result;
-        Store.save();
-    }
-
-    public static isFavorite(type: string): boolean {
-        return Store.data.favorites.indexOf(type) >= 0;
-    }
-
-    public static toggleFavorite(type: string): void {
-        var i = Store.data.favorites.indexOf(type);
-        if (i >= 0) Store.data.favorites.splice(i, 1);
-        else Store.data.favorites.push(type);
         Store.save();
     }
 

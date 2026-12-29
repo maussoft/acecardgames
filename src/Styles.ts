@@ -112,20 +112,17 @@ export class Styles {
             '#game .dlg-label { display: block; margin-bottom: 8px; color: var(--dim); }',
             '#game .dlg-input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 6px 12px; font: 16px system-ui, sans-serif; color: var(--text); background: var(--field); border: 1px solid var(--line); border-bottom: 2px solid var(--accent); border-radius: 5px; outline: none; }',
             '#game .dlg-input:focus { border-color: var(--accent); }',
-            // select a game: a rounded box per group, a row per game with a star, the name and the win chance
+            // select a game: a rounded box per group, a row per game with the name and the win chance
             '#game .game-list { display: flex; flex-direction: column; }',
             '#game .gl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); padding: 16px 12px 6px; }',
             '#game .gl-head:first-child { padding-top: 0; }',
             '#game .gl-head-chance { font-weight: normal; letter-spacing: 0; text-transform: none; }',
             '#game .gl-group { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--dlg); }',
-            '#game .gl-row { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 14px 0 4px; cursor: pointer; outline: none; }',
+            '#game .gl-row { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 14px; cursor: pointer; outline: none; }',
             '#game .gl-row + .gl-row { border-top: 1px solid var(--line); }',
             '@media (hover: hover) { #game .gl-row:hover { background: var(--bar-hot); } }',
             '#game .gl-row:active, #game .gl-row:focus-visible { background: var(--bar-hot); }',
             '#game .gl-row.current { box-shadow: inset 3px 0 0 var(--accent); }',
-            '#game .gl-star { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 21px; line-height: 1; color: var(--dim); text-decoration: none; border-radius: 50%; }',
-            '#game .gl-star.on { color: #f5b301; }',
-            '@media (hover: hover) { #game .gl-star:hover { color: #f5b301; } }',
             '#game .gl-name { flex: 1; min-width: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }',
             '#game .gl-tag { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 10px; padding: 0 7px; line-height: 17px; }',
             '#game .gl-chance { flex: none; display: flex; align-items: center; gap: 8px; }',
@@ -179,7 +176,7 @@ export class Styles {
             '#game.c4w .dlg-table th { color: var(--dim); font-weight: 600; }',
             '#game.c4w .dlg-table th, #game.c4w .dlg-table td { border-bottom: 1px solid var(--line); padding: 4px 8px; }',
             '#game .dlg-small { font-size: 13px; font-weight: normal; color: var(--dim); }',
-            // solitaire of the day: a calendar of square days, and the chosen day below it
+            // game of the day: a calendar of square days, and the chosen day below it
             '#game.c4w .cal { width: min(100%, 380px); }',
             '#game.c4w .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }',
             '#game.c4w .cal-head .dlg-button { margin: 0; min-width: var(--touch); justify-content: center; font-size: 20px; }',
