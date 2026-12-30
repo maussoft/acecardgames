@@ -123,6 +123,8 @@ This compiles the TypeScript in `src` to `web/js/solitaire.js`, watches for chan
 
 The rules that the game shows under Help, Rules come from [RULES.md](RULES.md): the build compiles them into `src/Rules.ts` (with `npm run rules`). Edit RULES.md, not the generated file.
 
+The build also makes a page for every game from RULES.md (`web/klondike.html`, `web/spider.html` and so on), the list of all games `web/games.html`, `web/sitemap.xml` and `web/robots.txt`, so that search engines find the games (with `npm run pages`). The screenshots on those pages are in `web/img/screenshots` and are made with `npm run screenshots`, which needs Chromium or Chrome.
+
 Phones and tablets use the cards in `web/img/cards-lite`: the same cards with fewer points, made from `web/img/cards` with `npm run cards`. On every device each card is drawn once to a bitmap at the size it has on the screen, so dragging and the animations stay smooth.
 
 | Folder | Contents |
@@ -130,7 +132,7 @@ Phones and tablets use the cards in `web/img/cards-lite`: the same cards with fe
 | `src/Games` | The rules of each game |
 | `src/Stacks` | The kinds of stacks and what may be dropped on them |
 | `src` | The player, dialogs, hints, statistics and styles |
-| `scripts` | The scripts that compile RULES.md into `src/Rules.ts` and make the light cards |
+| `scripts` | The scripts that compile RULES.md into `src/Rules.ts` and the game pages, and make the light cards and the screenshots |
 | `web` | The page, the compiled game, the libraries and the cards |
 
 ## Credits
