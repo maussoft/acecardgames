@@ -36,6 +36,7 @@
 - **Every deal has a number**, so you can replay or share a game
 - **Bookmark any position**: the moves are kept in the address
 - **Four players** on one device, each with their own statistics
+- **Works offline**, also when installed as an app
 - **Nothing leaves your browser**: no server, no account, no tracking
 
 ## The games

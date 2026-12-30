@@ -128,6 +128,7 @@ const layout = ({ path, title, description, image, body, ld }) => `<!DOCTYPE htm
 	<meta name="twitter:card" content="summary_large_image">
 	<script type="application/ld+json">${json(ld)}</script>
 	<style>${style}</style>
+	<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
 </head>
 
 <body>

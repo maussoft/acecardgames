@@ -49,6 +49,10 @@
 		}
 	</style>
 	<script type="text/javascript">require(["index"]);</script>
+	<script>
+		// works offline, also when installed as an app (web/sw.js)
+		if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+	</script>
 </head>
 
 <body>
