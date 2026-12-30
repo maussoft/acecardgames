@@ -45,7 +45,7 @@ export interface Data {
     player: string;
     options: Options;
     stats: { [player: string]: { [type: string]: GameStats } };
-    daily: { [player: string]: { [date: string]: string } };
+    daily: { [player: string]: { [key: string]: string } }; // by player, by type/date of the game
     session: Session | null;
 }
 
@@ -194,15 +194,17 @@ export class Store {
         Store.save();
     }
 
-    public static dailyResult(player: string, date: string): string {
+    // the result of the Game of the Day of a game on a day: 'won', 'played' or ''
+    public static dailyResult(player: string, type: string, date: string): string {
         var d = Store.data.daily[player] || {};
-        return d[date] || '';
+        return d[type + '/' + date] || '';
     }
 
-    public static setDailyResult(player: string, date: string, result: string): void {
+    public static setDailyResult(player: string, type: string, date: string, result: string): void {
         if (!Store.data.daily[player]) Store.data.daily[player] = {};
-        if (Store.data.daily[player][date] == 'won') return;
-        Store.data.daily[player][date] = result;
+        var key = type + '/' + date;
+        if (Store.data.daily[player][key] == 'won') return;
+        Store.data.daily[player][key] = result;
         Store.save();
     }
 

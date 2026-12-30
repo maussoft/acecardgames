@@ -92,6 +92,7 @@
     "Today": "Vandaag",
     "(today)": "(vandaag)",
     "{0}, game {1}": "{0}, spel {1}",
+    "{0}: no Game of the Day": "{0}: geen spel van de dag",
     "Play": "Spelen",
     "Game of the Day": "Spel van de dag",
     "{0} rules": "Spelregels {0}",

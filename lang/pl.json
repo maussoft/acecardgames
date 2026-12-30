@@ -92,6 +92,7 @@
     "Today": "Dziś",
     "(today)": "(dziś)",
     "{0}, game {1}": "{0}, gra {1}",
+    "{0}: no Game of the Day": "{0}: brak gry dnia",
     "Play": "Graj",
     "Game of the Day": "Gra dnia",
     "{0} rules": "Zasady: {0}",

@@ -93,6 +93,7 @@
     "Today": "Today",
     "(today)": "(today)",
     "{0}, game {1}": "{0}, game {1}",
+    "{0}: no Game of the Day": "{0}: no Game of the Day",
     "Play": "Play",
     "Game of the Day": "Game of the Day",
     "{0} rules": "{0} rules",

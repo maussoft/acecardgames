@@ -14,6 +14,7 @@ import { Styles } from "./Styles.js";
 import { WinAnimation } from "./WinAnimation.js";
 import { Stack } from "./Stack.js";
 import { Rules } from "./Rules.js";
+import { Daily } from "./Daily.js";
 import { I18n, t } from "./I18n.js";
 import { CardImages } from "./CardImages.js";
 
@@ -180,7 +181,7 @@ export class SolitairePlayer {
         if (!s || !s.started || s.finished) return;
         s.finished = true;
         Store.lose(s.player, s.key.split('_')[0]);
-        if (s.daily) Store.setDailyResult(s.player, s.daily, 'played');
+        if (s.daily) Store.setDailyResult(s.player, s.key.split('_')[0], s.daily, 'played');
     }
 
     // Like cards4win, a game counts as played when its first move is made.
@@ -191,7 +192,7 @@ export class SolitairePlayer {
         if (s.moves > 0 && !s.started && !s.demo) {
             s.started = true;
             Store.start(s.player, this.cardGame.type);
-            if (s.daily) Store.setDailyResult(s.player, s.daily, 'played');
+            if (s.daily) Store.setDailyResult(s.player, s.key.split('_')[0], s.daily, 'played');
         }
     }
 
@@ -1121,29 +1122,35 @@ export class SolitairePlayer {
         });
     }
 
-    // the games of the Game of the Day; a fixed list (as in cards4win), as a game that is added to the
-    // catalog would change the game of every day
-    private static dailyGames: string[] = [
-        'klondike', 'free-cell', 'bakers-dozen', 'yukon', 'carpet', 'pas-seul',
-        'golf', 'eight-off', 'fortress', 'spider-four-suits', 'spider-two-suits', 'spider-one-suit',
-    ];
+    // the Game of the Day of every game, from Daily.ts, by day from its first one
+    private static dailyDays: number[][] | null = null;
 
-    // the same game for everybody on a day, and the same as in cards4win
-    private dailyGame(date: string): { type: string, number: number } {
-        var h = 2166136261;
-        for (var i = 0; i < date.length; i++) {
-            h ^= date.charCodeAt(i);
-            h = (h * 16777619) >>> 0;
+    // The number of the Game of the Day of a game on a day, the same as in cards4win: a deal that
+    // the solver of cards4win won. 0 when that game has none that day.
+    private dailyNumber(type: string, date: string): number {
+        if (!SolitairePlayer.dailyDays) {
+            SolitairePlayer.dailyDays = Daily.days.split(';').map(function (line) {
+                return line.split(',').map(function (n) { return n ? parseInt(n, 10) : 0; });
+            });
         }
-        var games = SolitairePlayer.dailyGames;
-        return { type: games[h % games.length], number: Math.floor(h / games.length) % 1000000 };
+        var utc = function (s: string) { return Date.UTC(parseInt(s.substr(0, 4), 10), parseInt(s.substr(5, 2), 10) - 1, parseInt(s.substr(8, 2), 10)); };
+        var day = Math.round((utc(date) - utc(Daily.start)) / 86400000);
+        var game = Daily.games.indexOf(type);
+        var row = SolitairePlayer.dailyDays[day];
+        return row && game >= 0 ? row[game] || 0 : 0;
     }
 
+    // The calendar of the Game of the Day of the game on the table. A day can be played when it has
+    // come and the game has a Game of the Day then; the other days are off.
     private showDaily(monthOffset: number): void {
         var _this = this;
+        var type = this.cardGame.type;
+        var title = t(GameCatalog.info(type).title);
+        var player = Store.data.player;
         var offset = monthOffset;
         var today = Store.today();
         var selected = today;
+        var playable = function (date: string): boolean { return date <= today && _this.dailyNumber(type, date) > 0; };
         // the names of the months and days come from the browser, in the language of the game
         var dateText = function (d: Date, how: Intl.DateTimeFormatOptions): string { var s = d.toLocaleDateString(I18n.lang, how); return s.charAt(0).toUpperCase() + s.slice(1); };
         var resultText: { [r: string]: string } = { won: t('Won'), played: t('Played, not won yet'), '': t('Not played yet') };
@@ -1162,22 +1169,27 @@ export class SolitairePlayer {
             for (var i = 0; i < lead; i++) html += '<span></span>';
             for (var d = 1; d <= days; d++) {
                 var date = Store.dateString(new Date(first.getFullYear(), first.getMonth(), d));
-                var cls = 'cal-day ' + Store.dailyResult(Store.data.player, date);
+                var cls = 'cal-day ' + Store.dailyResult(player, type, date);
                 if (date == today) cls += ' today';
                 if (date == selected) cls += ' selected';
-                html += '<a href="#" class="' + cls + '" data-action="pick" data-value="' + date + '">' + d + '</a>';
+                if (playable(date)) html += '<a href="#" class="' + cls + '" data-action="pick" data-value="' + date + '">' + d + '</a>';
+                else html += '<span class="' + cls + ' off">' + d + '</span>'; // to come, or no game
             }
             html += '</div>';
             html += '<div class="cal-legend"><span><i class="dot won"></i>' + t('Won') + '</span><span><i class="dot played"></i>' + t('Played, not won yet') + '</span><span><i class="dot today"></i>' + t('Today') + '</span></div>';
             var parts = selected.split('-');
             var day = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-            var g = _this.dailyGame(selected);
+            var number = _this.dailyNumber(type, selected);
             html += '<div class="cal-pick">';
             html += '<div class="cal-date">' + dateText(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (selected == today ? ' ' + t('(today)') : '') + '</div>';
-            html += '<div class="cal-game">' + t('{0}, game {1}', t(GameCatalog.info(g.type).title), g.number) + '</div>';
-            html += '<div class="dlg-small">' + resultText[Store.dailyResult(Store.data.player, selected)] + '</div>';
+            if (playable(selected)) {
+                html += '<div class="cal-game">' + t('{0}, game {1}', title, number) + '</div>';
+                html += '<div class="dlg-small">' + resultText[Store.dailyResult(player, type, selected)] + '</div>';
+            } else {
+                html += '<div class="cal-game">' + t('{0}: no Game of the Day', title) + '</div>';
+            }
             html += '</div>';
-            var buttons = PanelDialog.primary(t('Play'), 'play', selected);
+            var buttons = playable(selected) ? PanelDialog.primary(t('Play'), 'play', selected) : '<span class="dlg-button on off">' + t('Play') + '</span>';
             if (offset != 0 || selected != today) buttons += PanelDialog.button(t('Today'), 'today');
             html += PanelDialog.actions(buttons + PanelDialog.button(t('Close'), 'close'));
             html += '</div>';
@@ -1187,15 +1199,16 @@ export class SolitairePlayer {
             dialog.setContent(render());
             return true;
         };
-        var dialog = new PanelDialog(this, t('Game of the Day'), render(), {
+        var dialog = new PanelDialog(this, t('Game of the Day') + ' - ' + title, render(), {
             prev: function () { offset--; return update(); },
             next: function () { offset++; return update(); },
             today: function () { offset = 0; selected = today; return update(); },
             pick: function (el) { selected = el.attr('data-value') as string; return update(); },
             play: function (el) {
                 var date = el.attr('data-value') as string;
-                var g = _this.dailyGame(date);
-                setTimeout(function () { _this.setGame(_this.createGame(g.type, g.number), date); }, 0);
+                var number = _this.dailyNumber(type, date);
+                if (!number) return true;
+                setTimeout(function () { _this.setGame(_this.createGame(type, number), date); }, 0);
             },
         });
     }
@@ -1336,7 +1349,7 @@ export class SolitairePlayer {
             s.finished = true;
             if (s.started && !s.demo) {
                 Store.win(s.player, this.cardGame.type, s.elapsed, s.moves);
-                if (s.daily) Store.setDailyResult(s.player, s.daily, 'won');
+                if (s.daily) Store.setDailyResult(s.player, this.cardGame.type, s.daily, 'won');
                 counted = true;
             }
             Store.save();

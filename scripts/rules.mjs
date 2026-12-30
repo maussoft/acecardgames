@@ -47,7 +47,7 @@ const sources = [];
 const walk = (dir) => {
     for (const entry of readdirSync(new URL(dir, root), { withFileTypes: true })) {
         if (entry.isDirectory()) walk(dir + entry.name + '/');
-        else if (entry.name.endsWith('.ts') && !/^(Rules|Translations)\.ts$/.test(entry.name)) sources.push(dir + entry.name);
+        else if (entry.name.endsWith('.ts') && !/^(Rules|Translations|Daily)\.ts$/.test(entry.name)) sources.push(dir + entry.name);
     }
 };
 walk('src/');

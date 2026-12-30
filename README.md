@@ -32,7 +32,7 @@
 - **Hints, undo, redo and a demo** that plays the game for you
 - **Automatic moves** to the foundations, when safe or always
 - **Statistics** per game: played, won, streaks, best time and fewest moves
-- **Game of the Day**, the same deal for everyone, with a calendar
+- **Game of the Day** of every game, a deal that can be won, the same for everyone, with a calendar
 - **Every deal has a number**, so you can replay or share a game
 - **Bookmark any position**: the moves are kept in the address
 - **Four players** on one device, each with their own statistics

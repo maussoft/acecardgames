@@ -189,6 +189,8 @@ export class Styles {
             '#game.c4w .cal-day.played { background: #c0392b; color: #fff; }',
             '#game.c4w .cal-day.today { font-weight: 700; box-shadow: inset 0 0 0 2px var(--accent); }',
             '#game.c4w .cal-day.selected { outline: 3px solid var(--accent); outline-offset: 1px; }',
+            '#game.c4w .cal-day.off { opacity: 0.35; cursor: default; border-color: transparent; }',
+            '#game.c4w .dlg-button.off { opacity: 0.45; cursor: default; pointer-events: none; }',
             '#game.c4w .cal-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0; font-size: 12px; color: var(--dim); }',
             '#game.c4w .cal-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }',
             '#game.c4w .cal-legend .dot.won { background: #2a8a4a; }',
