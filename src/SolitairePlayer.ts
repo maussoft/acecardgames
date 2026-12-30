@@ -607,6 +607,7 @@ export class SolitairePlayer {
             case 'h': this.showHint(); return false;
             case 'p': this.togglePause(); return false;
             case 'n': case 'f2': this.newGame(); return false;
+            case 'r': this.restartGame(); return false;
             case 'd': case ' ':
                 var deck = this.deckIndex();
                 if (deck >= 0) this.userMove(new SolitaireMove('click', deck));
@@ -678,7 +679,7 @@ export class SolitairePlayer {
         return {
             'Game': [
                 ['New Game', 'new', 'F2'],
-                ['Restart Game', 'restart', ''],
+                ['Restart Game', 'restart', 'R'],
                 ['Select Game...', 'games', 'F3'],
                 ['Game Number...', 'number', ''],
                 ['Game of the Day...', 'daily', ''],
@@ -785,7 +786,7 @@ export class SolitairePlayer {
             case 'back-red': o.back = 'red'; toggled(''); break;
             case 'keys':
                 new PanelDialog(this, 'Keys', '<table class="dlg-table">' +
-                    '<tr><td>F2, N</td><td>New game</td></tr><tr><td>F3</td><td>Select game</td></tr><tr><td>F4</td><td>Statistics</td></tr>' +
+                    '<tr><td>F2, N</td><td>New game</td></tr><tr><td>R</td><td>Restart game</td></tr><tr><td>F3</td><td>Select game</td></tr><tr><td>F4</td><td>Statistics</td></tr>' +
                     '<tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / redo</td></tr><tr><td>H</td><td>Hint (again for the next)</td></tr>' +
                     '<tr><td>D, Space</td><td>Deal from the stock</td></tr><tr><td>P</td><td>Pause</td></tr><tr><td>F7</td><td>Automatic moves on or off</td></tr>' +
                     '<tr><td>M</td><td>Menu</td></tr></table><div class="dlg-small" style="margin-top:8px;">Double click (or tap on a touch screen) to put a card away.</div>' +
