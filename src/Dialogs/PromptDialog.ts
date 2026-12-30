@@ -1,3 +1,4 @@
+import { t } from "../I18n.js";
 import { Dialog } from "../Dialog.js";
 import { SolitairePlayer } from "../SolitairePlayer.js";
 
@@ -8,8 +9,8 @@ export class PromptDialog extends Dialog {
     public constructor(parent: SolitairePlayer, message: string, value: string, then: Function, title: string = '') {
         var input = $('<input class="dlg-input" type="text" inputmode="numeric" autocomplete="off">').val(value) as JQuery<HTMLElement>;
         var form = $('<form></form>').append($('<label class="dlg-label"></label>').html(message)).append(input) as JQuery<HTMLElement>;
-        var ok = Dialog.makeButton('OK', true);
-        var cancel = Dialog.makeButton('Cancel', false);
+        var ok = Dialog.makeButton(t('OK'), true);
+        var cancel = Dialog.makeButton(t('Cancel'), false);
         super(parent, title, form, [ok, cancel], then, '');
         var _this = this;
         this.input = input;

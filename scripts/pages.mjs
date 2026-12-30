@@ -1,8 +1,9 @@
 // Generates a landing page for every game (web/klondike.html, web/spider.html, ...), the list of
 // all games (web/games.html), web/sitemap.xml and web/robots.txt, so that search engines find
-// pages about each game. The text comes from RULES.md, the games from src/GameCatalog.ts and the
-// screenshots from web/img/screenshots (made with npm run screenshots).
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+// pages about each game. Every language in lang/ gets the same pages in its own folder
+// (web/de/klondike.html, ...). The text comes from RULES.md and lang/<code>.json, the games from
+// src/GameCatalog.ts and the screenshots from web/img/screenshots (made with npm run screenshots).
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url);
 const site = 'https://www.acecardgames.com/';
@@ -38,7 +39,35 @@ if (games.length != Object.keys(pages).length) throw new Error('Not all games fo
 // by group, easiest first, like the list of games in the game
 games.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || b.winRate - a.winRate);
 
-// the rules, from RULES.md
+// the rules in English, from RULES.md (as markdown, by the title of the game)
+const parts = read('RULES.md').split(/^## +/m);
+const englishRules = { intro: parts.shift().replace(/^# .*$/m, '').trim() };
+for (const part of parts) {
+    const newline = part.indexOf('\n');
+    englishRules[part.slice(0, newline).trim()] = part.slice(newline + 1).trim();
+}
+for (const game of games) {
+    if (!englishRules[game.title]) throw new Error('No rules for ' + game.title + ' in RULES.md');
+}
+
+// the languages: English, and every translation in lang/ (en.json is the template, made by scripts/rules.mjs)
+const languages = { en: { strings: {}, rules: englishRules } };
+for (const file of readdirSync(new URL('lang/', root)).sort()) {
+    if (file.endsWith('.json') && file != 'en.json') languages[file.replace(/\.json$/, '')] = JSON.parse(read('lang/' + file));
+}
+const locales = { en: 'en_US', nl: 'nl_NL', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT', pt: 'pt_PT', pl: 'pl_PL' };
+
+// the language of the page being made, and its texts: t('Play {0}', title), like the game
+let lang = 'en';
+const t = (text, ...values) => {
+    let s = (languages[lang].strings && languages[lang].strings[text]) || text;
+    values.forEach((v, i) => { s = s.split('{' + i + '}').join(v); });
+    return s;
+};
+const rules = (title) => (languages[lang].rules && languages[lang].rules[title]) || englishRules[title];
+// the folder of a language, from the root of the site
+const folder = (code) => code == 'en' ? '' : code + '/';
+
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = (s) => escape(s)
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
@@ -46,21 +75,16 @@ const inline = (s) => escape(s)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 const paragraphs = (text) => text.split(/\n\s*\n/).map((p) => p.trim().replace(/\s*\n\s*/g, ' ')).filter(Boolean);
 const plain = (s) => s.replace(/\*\*?(.+?)\*\*?/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
-const parts = read('RULES.md').split(/^## +/m);
-const intro = paragraphs(parts.shift().replace(/^# .*$/m, ''));
-const rules = {};
-for (const part of parts) {
-    const newline = part.indexOf('\n');
-    rules[part.slice(0, newline).trim()] = paragraphs(part.slice(newline + 1));
-}
-for (const game of games) {
-    if (!rules[game.title]) throw new Error('No rules for ' + game.title + ' in RULES.md');
-}
 
-const difficulty = (rate) => rate >= 0.5 ? 'Easy' : rate >= 0.2 ? 'Medium' : rate >= 0.05 ? 'Hard' : 'Very hard';
+const difficulty = (rate) => rate >= 0.5 ? t('Easy') : rate >= 0.2 ? t('Medium') : rate >= 0.05 ? t('Hard') : t('Very hard');
 const percent = (rate) => Math.round(rate * 100) + '%';
 // the name people search for: Klondike Solitaire (Draw One), Spider Solitaire (Two Suits), Golf Solitaire
-const name = (game) => /^(Klondike|Spider) /.test(game.title) ? game.title.replace(/^(\w+) (.*)$/, '$1 Solitaire ($2)') : game.title + ' Solitaire';
+const englishName = (game) => /^(Klondike|Spider) /.test(game.title) ? game.title.replace(/^(\w+) (.*)$/, '$1 Solitaire ($2)') : game.title + ' Solitaire';
+const name = (game) => t(englishName(game));
+const title = (game) => t(game.title);
+const group = (g) => t(g);
+// Klondike games, FreeCell games; the groups named games already (Open games, More games) as they are
+const groupHeading = (g) => / games$/.test(g) ? t(g) : t('{0} games', t(g));
 const screenshot = (game, size) => 'img/screenshots/' + game.page + (size == 'small' ? '-small' : '') + '.png';
 const hasScreenshot = (game) => existsSync(new URL('web/' + screenshot(game), root));
 const json = (data) => JSON.stringify(data, null, 1).replace(/</g, '\\u003c');
@@ -94,92 +118,111 @@ const style = `
 	.games span { display: block; padding: 8px 12px; }
 	.games small { display: block; color: #5b6b61; }
 	footer { margin-top: 48px; padding-top: 16px; padding-bottom: 32px; border-top: 1px solid #c9d8ce; font-size: 14px; color: #5b6b61; }
+	footer .languages a { margin-right: 10px; }
 	@media (max-width: 600px) { h1 { font-size: 28px; } header .bar a:not(.home) { display: none; } }
 `;
 
-const features = [
-    'Free, in the browser, on desktop, tablet and phone, with mouse or touch',
-    'Hints, undo, redo and a demo that plays the game for you',
-    'Statistics per game: played, won, streaks, best time and fewest moves',
-    'A Game of the Day, and a number for every deal so you can replay or share it',
-    'No account and no tracking: nothing leaves your browser',
+const features = () => [
+    t('Free, in the browser, on desktop, tablet and phone, with mouse or touch'),
+    t('Hints, undo, redo and a demo that plays the game for you'),
+    t('Statistics per game: played, won, streaks, best time and fewest moves'),
+    t('A Game of the Day, and a number for every deal so you can replay or share it'),
+    t('Works offline, also when installed as an app'),
+    t('No account and no tracking: nothing leaves your browser'),
 ];
 
-const layout = ({ path, title, description, image, body, ld }) => `<!DOCTYPE html>
-<html lang="en">
+const languageNames = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', pl: 'Polski' };
+
+// path is the page within a language folder, like klondike.html; up leads from the page to the root of the site
+const layout = ({ path, pageTitle, description, image, body, ld }) => {
+    const up = lang == 'en' ? './' : '../';
+    const alternates = Object.keys(languages).map((code) => `\t<link rel="alternate" hreflang="${code}" href="${site + folder(code) + path}">`).join('\n');
+    const switcher = Object.keys(languages).map((code) => code == lang ? `<b>${languageNames[code]}</b>` : `<a href="${up + folder(code) + path}" hreflang="${code}">${languageNames[code]}</a>`).join(' ');
+    return `<!DOCTYPE html>
+<html lang="${lang}">
 
 <head>
-	<!-- Generated from RULES.md by scripts/pages.mjs, do not edit. -->
+	<!-- Generated from RULES.md and lang/*.json by scripts/pages.mjs, do not edit. -->
 	<meta charset="utf-8">
-	<title>${escape(title)}</title>
+	<title>${escape(pageTitle)}</title>
 	<meta name="description" content="${escape(description)}">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#126b3f">
-	<link rel="canonical" href="${site + path}">
-	<link rel="icon" href="./img/logo.svg" type="image/svg+xml">
-	<link rel="icon" href="./img/icon-192.png" type="image/png" sizes="192x192">
-	<link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
+	<link rel="canonical" href="${site + folder(lang) + path}">
+${alternates}
+	<link rel="alternate" hreflang="x-default" href="${site + path}">
+	<link rel="icon" href="${up}img/logo.svg" type="image/svg+xml">
+	<link rel="icon" href="${up}img/icon-192.png" type="image/png" sizes="192x192">
+	<link rel="apple-touch-icon" href="${up}img/apple-touch-icon.png">
 	<meta property="og:type" content="website">
 	<meta property="og:site_name" content="AceCardGames">
-	<meta property="og:title" content="${escape(title)}">
+	<meta property="og:locale" content="${locales[lang] || lang}">
+	<meta property="og:title" content="${escape(pageTitle)}">
 	<meta property="og:description" content="${escape(description)}">
-	<meta property="og:url" content="${site + path}">
+	<meta property="og:url" content="${site + folder(lang) + path}">
 	<meta property="og:image" content="${site + image}">
 	<meta name="twitter:card" content="summary_large_image">
 	<script type="application/ld+json">${json(ld)}</script>
 	<style>${style}</style>
-	<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+	<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('${up}sw.js');</script>
 </head>
 
 <body>
 	<header>
 		<div class="bar">
-			<a class="home" href="./games.html"><img src="./img/logo.svg" alt="" width="36" height="36">AceCardGames</a>
-			<a href="./games.html">All games</a>
-			<a href="./">Play</a>
+			<a class="home" href="./games.html"><img src="${up}img/logo.svg" alt="" width="36" height="36">AceCardGames</a>
+			<a href="./games.html">${t('All games')}</a>
+			<a href="${up}">${t('Play')}</a>
 		</div>
 	</header>
 	<main>
 ${body}
 	</main>
 	<footer>
-		<p>AceCardGames: ${games.length} classic solitaire card games, online since 2003. Free and <a href="https://github.com/maussoft/acecardgames">open source</a>. &copy; ${new Date().getFullYear()} Maussoft B.V.</p>
+		<p class="languages">${switcher}</p>
+		<p>${t('AceCardGames: {0} classic solitaire card games, online since 2003.', games.length)} ${t('Free and <a href="{0}">open source</a>.', 'https://github.com/maussoft/acecardgames')} &copy; ${new Date().getFullYear()} Maussoft B.V.</p>
 	</footer>
 </body>
 
 </html>
 `;
+};
 
-const tile = (game) => `\t\t\t<li><a href="./${game.page}.html"><img src="./${hasScreenshot(game) ? screenshot(game, 'small') : 'img/logo.svg'}" alt="${escape(game.title)}" width="600" height="350" loading="lazy"><span>${escape(game.title)}<small>${game.group}, ${difficulty(game.winRate).toLowerCase()}</small></span></a></li>`;
+const tile = (game) => {
+    const up = lang == 'en' ? './' : '../';
+    const img = up + (hasScreenshot(game) ? screenshot(game, 'small') : 'img/logo.svg');
+    return `\t\t\t<li><a href="./${game.page}.html"><img src="${img}" alt="${escape(title(game))}" width="600" height="350" loading="lazy"><span>${escape(title(game))}<small>${escape(group(game.group))}, ${difficulty(game.winRate).toLowerCase()}</small></span></a></li>`;
+};
 
 const organization = { '@type': 'Organization', name: 'Maussoft B.V.', url: site };
 
 function gamePage(game) {
-    const [lead, ...rest] = rules[game.title];
+    const up = lang == 'en' ? './' : '../';
+    const [lead, ...rest] = paragraphs(rules(game.title));
     const path = game.page + '.html';
-    const play = './#' + game.type;
+    const play = up + '#' + game.type;
     const image = hasScreenshot(game) ? screenshot(game) : 'img/icon-512.png';
-    const description = 'Play ' + name(game) + ' free online, no download. ' + plain(lead);
+    const description = t('Play {0} free online, no download.', name(game)) + ' ' + plain(lead);
     const related = games.filter((g) => g.group == game.group && g != game);
     const others = games.filter((g) => g.group != game.group);
     const body = `\t\t<h1>${escape(name(game))}</h1>
 		<p class="lead">${inline(lead)}</p>
-		<a class="play" href="${play}">Play ${escape(game.title)}</a>
-${hasScreenshot(game) ? `\t\t<a class="shot" href="${play}"><img src="./${image}" alt="A new game of ${escape(game.title)}" width="1200" height="700"></a>\n` : ''}\t\t<ul class="facts">
-			<li><b>Family</b>${game.group}</li>
-			<li><b>Decks</b>${game.decks == 1 ? 'One deck, 52 cards' : 'Two decks, 104 cards'}</li>
-			<li><b>Difficulty</b>${difficulty(game.winRate)}</li>
-			<li><b>Win chance</b>About ${percent(game.winRate)}</li>
+		<a class="play" href="${play}">${escape(t('Play {0}', title(game)))}</a>
+${hasScreenshot(game) ? `\t\t<a class="shot" href="${play}"><img src="${up + image}" alt="${escape(t('A new game of {0}', title(game)))}" width="1200" height="700"></a>\n` : ''}\t\t<ul class="facts">
+			<li><b>${t('Family')}</b>${escape(group(game.group))}</li>
+			<li><b>${t('Decks')}</b>${game.decks == 1 ? t('One deck, 52 cards') : t('Two decks, 104 cards')}</li>
+			<li><b>${t('Difficulty')}</b>${difficulty(game.winRate)}</li>
+			<li><b>${t('Win chance')}</b>${t('About {0}', percent(game.winRate))}</li>
 		</ul>
-		<h2>How to play ${escape(game.title)}</h2>
-${[...intro, ...rest].map((p) => '\t\t<p>' + inline(p) + '</p>').join('\n')}
-		<p>The win chance is a rough estimate for a good player. The same rules are in the game under Help, Rules.</p>
-		<p><a class="play" href="${play}">Play now</a></p>
-		<h2>Playing on AceCardGames</h2>
+		<h2>${escape(t('How to play {0}', title(game)))}</h2>
+${[...paragraphs(rules('intro')), ...rest].map((p) => '\t\t<p>' + inline(p) + '</p>').join('\n')}
+		<p>${t('The win chance is a rough estimate for a good player. The same rules are in the game under Help, Rules.')}</p>
+		<p><a class="play" href="${play}">${t('Play now')}</a></p>
+		<h2>${t('Playing on AceCardGames')}</h2>
 		<ul>
-${features.map((f) => '\t\t\t<li>' + f + '</li>').join('\n')}
+${features().map((f) => '\t\t\t<li>' + f + '</li>').join('\n')}
 		</ul>
-${related.length ? `\t\t<h2>More ${game.group == 'More games' ? 'games' : escape(game.group) + ' games'}</h2>\n\t\t<ul class="games">\n${related.map(tile).join('\n')}\n\t\t</ul>\n` : ''}\t\t<h2>Other solitaire games</h2>
+${related.length ? `\t\t<h2>${escape(groupHeading(game.group))}</h2>\n\t\t<ul class="games">\n${related.map(tile).join('\n')}\n\t\t</ul>\n` : ''}\t\t<h2>${t('Other solitaire games')}</h2>
 		<ul class="games">
 ${others.map(tile).join('\n')}
 		</ul>`;
@@ -187,10 +230,11 @@ ${others.map(tile).join('\n')}
         '@context': 'https://schema.org',
         '@type': 'VideoGame',
         name: name(game),
-        url: site + path,
+        url: site + folder(lang) + path,
         image: site + image,
         description: plain(lead),
-        genre: ['Solitaire', 'Card game'],
+        inLanguage: lang,
+        genre: [t('Solitaire'), t('Card game')],
         gamePlatform: 'Web browser',
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any',
@@ -201,38 +245,44 @@ ${others.map(tile).join('\n')}
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Solitaire games', item: site + 'games.html' },
-            { '@type': 'ListItem', position: 2, name: game.title, item: site + path },
+            { '@type': 'ListItem', position: 1, name: t('Solitaire games'), item: site + folder(lang) + 'games.html' },
+            { '@type': 'ListItem', position: 2, name: title(game), item: site + folder(lang) + path },
         ],
     }];
-    return layout({ path, title: name(game) + ': rules and free online game | AceCardGames', description, image, body, ld });
+    return layout({ path, pageTitle: t('{0}: rules and free online game', name(game)) + ' | AceCardGames', description, image, body, ld });
 }
 
 function gamesPage() {
+    const up = lang == 'en' ? './' : '../';
     const path = 'games.html';
-    const description = 'Play ' + games.length + ' classic solitaire card games free online: Klondike, FreeCell, Spider, Yukon, Golf and more. No download, no account.';
-    const body = `\t\t<h1>Free solitaire card games</h1>
-		<p class="lead">${games.length} classic solitaire card games that you can play in your browser, online since 2003. Pick a game to read the rules, or start playing right away.</p>
-		<a class="play" href="./">Play Solitaire</a>
-${groups.map((group) => `\t\t<h2>${group == 'More games' ? 'More games' : escape(group) + ' games'}</h2>\n\t\t<ul class="games">\n${games.filter((g) => g.group == group).map(tile).join('\n')}\n\t\t</ul>`).join('\n')}
-		<h2>Playing on AceCardGames</h2>
+    const description = t('Play {0} classic solitaire card games free online: Klondike, FreeCell, Spider, Yukon, Golf and more. No download, no account.', games.length);
+    const body = `\t\t<h1>${t('Free solitaire card games')}</h1>
+		<p class="lead">${t('{0} classic solitaire card games that you can play in your browser, online since 2003. Pick a game to read the rules, or start playing right away.', games.length)}</p>
+		<a class="play" href="${up}">${t('Play Solitaire')}</a>
+${groups.map((g) => `\t\t<h2>${escape(groupHeading(g))}</h2>\n\t\t<ul class="games">\n${games.filter((game) => game.group == g).map(tile).join('\n')}\n\t\t</ul>`).join('\n')}
+		<h2>${t('Playing on AceCardGames')}</h2>
 		<ul>
-${features.map((f) => '\t\t\t<li>' + f + '</li>').join('\n')}
+${features().map((f) => '\t\t\t<li>' + f + '</li>').join('\n')}
 		</ul>`;
     const ld = {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: 'Solitaire card games',
-        itemListElement: games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: site + g.page + '.html' })),
+        name: t('Solitaire card games'),
+        itemListElement: games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: title(g), url: site + folder(lang) + g.page + '.html' })),
     };
-    return layout({ path, title: 'Free solitaire card games: Klondike, FreeCell, Spider and more | AceCardGames', description, image: 'img/icon-512.png', body, ld });
+    return layout({ path, pageTitle: t('Free solitaire card games: Klondike, FreeCell, Spider and more') + ' | AceCardGames', description, image: 'img/icon-512.png', body, ld });
 }
 
 const write = (path, content) => writeFileSync(new URL('web/' + path, root), content);
-for (const game of games) write(game.page + '.html', gamePage(game));
-write('games.html', gamesPage());
-const urls = ['', 'games.html', ...games.map((g) => g.page + '.html')];
+const urls = [''];
+for (const code of Object.keys(languages)) {
+    lang = code;
+    if (code != 'en') mkdirSync(new URL('web/' + code + '/', root), { recursive: true });
+    for (const game of games) write(folder(code) + game.page + '.html', gamePage(game));
+    write(folder(code) + 'games.html', gamesPage());
+    urls.push(folder(code) + 'games.html', ...games.map((g) => folder(code) + g.page + '.html'));
+}
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map((u) => '\t<url><loc>' + site + u + '</loc></url>').join('\n') + '\n</urlset>\n');
 write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + site + 'sitemap.xml\n');
-console.log('web: pages of ' + games.length + ' games, games.html, sitemap.xml and robots.txt');
+console.log('web: pages of ' + games.length + ' games and games.html in ' + Object.keys(languages).join(', ') + ', sitemap.xml and robots.txt');

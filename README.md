@@ -36,6 +36,7 @@
 - **Every deal has a number**, so you can replay or share a game
 - **Bookmark any position**: the moves are kept in the address
 - **Four players** on one device, each with their own statistics
+- **Eight languages**: English, Dutch, German, French, Spanish, Italian, Portuguese and Polish, following the browser or chosen under Options
 - **Works offline**, also when installed as an app
 - **Nothing leaves your browser**: no server, no account, no tracking
 
@@ -124,7 +125,9 @@ This compiles the TypeScript in `src` to `web/js/solitaire.js`, watches for chan
 
 The rules that the game shows under Help, Rules come from [RULES.md](RULES.md): the build compiles them into `src/Rules.ts` (with `npm run rules`). Edit RULES.md, not the generated file.
 
-The build also makes a page for every game from RULES.md (`web/klondike.html`, `web/spider.html` and so on), the list of all games `web/games.html`, `web/sitemap.xml` and `web/robots.txt`, so that search engines find the games (with `npm run pages`). The screenshots on those pages are in `web/img/screenshots` and are made with `npm run screenshots`, which needs Chromium or Chrome.
+The translations are in `lang`, one JSON file per language (`lang/de.json` and so on) with the texts of the game and of the pages under `strings`, by their English text, and the rules under `rules`, written like RULES.md. In the code a text is written as `t('New Game')`, or `t('Game {0}', number)` with a value. The build makes `lang/en.json` from the code and RULES.md: it lists every text there is to translate, so a new language starts as a copy of it. The build compiles the translations into `src/Translations.ts` and lists the texts that are missing in a language; those show in English. To add a language, add its file and its name in `src/I18n.ts`.
+
+The build also makes a page for every game from RULES.md (`web/klondike.html`, `web/spider.html` and so on), the list of all games `web/games.html`, the same pages in every language (`web/de/klondike.html`), `web/sitemap.xml` and `web/robots.txt`, so that search engines find the games (with `npm run pages`). The screenshots on those pages are in `web/img/screenshots` and are made with `npm run screenshots`, which needs Chromium or Chrome.
 
 Phones and tablets use the cards in `web/img/cards-lite`: the same cards with fewer points, made from `web/img/cards` with `npm run cards`. On every device each card is drawn once to a bitmap at the size it has on the screen, so dragging and the animations stay smooth.
 
@@ -133,7 +136,8 @@ Phones and tablets use the cards in `web/img/cards-lite`: the same cards with fe
 | `src/Games` | The rules of each game |
 | `src/Stacks` | The kinds of stacks and what may be dropped on them |
 | `src` | The player, dialogs, hints, statistics and styles |
-| `scripts` | The scripts that compile RULES.md into `src/Rules.ts` and the game pages, and make the light cards and the screenshots |
+| `lang` | The translations, one JSON file per language |
+| `scripts` | The scripts that compile RULES.md and the translations into the game and the game pages, and make the light cards and the screenshots |
 | `web` | The page, the compiled game, the libraries and the cards |
 
 ## Credits

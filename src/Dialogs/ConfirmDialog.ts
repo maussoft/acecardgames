@@ -1,9 +1,10 @@
 import { Dialog } from "../Dialog.js";
+import { t } from "../I18n.js";
 import { SolitairePlayer } from "../SolitairePlayer.js";
 
 export class ConfirmDialog extends Dialog {
 
-    public constructor(parent: SolitairePlayer, message: string, then: Function, title: string = '', okLabel: string = 'OK', cancelLabel: string = 'Cancel') {
+    public constructor(parent: SolitairePlayer, message: string, then: Function, title: string = '', okLabel: string = t('OK'), cancelLabel: string = t('Cancel')) {
         var body = $('<div></div>').html(message);
         var ok = Dialog.makeButton(okLabel, true);
         var cancel = Dialog.makeButton(cancelLabel, false);

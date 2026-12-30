@@ -2,18 +2,28 @@
 <html lang="en">
 
 <head>
-	<!-- Generated from RULES.md by scripts/pages.mjs, do not edit. -->
+	<!-- Generated from RULES.md and lang/*.json by scripts/pages.mjs, do not edit. -->
 	<meta charset="utf-8">
 	<title>Free solitaire card games: Klondike, FreeCell, Spider and more | AceCardGames</title>
 	<meta name="description" content="Play 13 classic solitaire card games free online: Klondike, FreeCell, Spider, Yukon, Golf and more. No download, no account.">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#126b3f">
 	<link rel="canonical" href="https://www.acecardgames.com/games.html">
+	<link rel="alternate" hreflang="en" href="https://www.acecardgames.com/games.html">
+	<link rel="alternate" hreflang="de" href="https://www.acecardgames.com/de/games.html">
+	<link rel="alternate" hreflang="es" href="https://www.acecardgames.com/es/games.html">
+	<link rel="alternate" hreflang="fr" href="https://www.acecardgames.com/fr/games.html">
+	<link rel="alternate" hreflang="it" href="https://www.acecardgames.com/it/games.html">
+	<link rel="alternate" hreflang="nl" href="https://www.acecardgames.com/nl/games.html">
+	<link rel="alternate" hreflang="pl" href="https://www.acecardgames.com/pl/games.html">
+	<link rel="alternate" hreflang="pt" href="https://www.acecardgames.com/pt/games.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.acecardgames.com/games.html">
 	<link rel="icon" href="./img/logo.svg" type="image/svg+xml">
 	<link rel="icon" href="./img/icon-192.png" type="image/png" sizes="192x192">
 	<link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
 	<meta property="og:type" content="website">
 	<meta property="og:site_name" content="AceCardGames">
+	<meta property="og:locale" content="en_US">
 	<meta property="og:title" content="Free solitaire card games: Klondike, FreeCell, Spider and more | AceCardGames">
 	<meta property="og:description" content="Play 13 classic solitaire card games free online: Klondike, FreeCell, Spider, Yukon, Golf and more. No download, no account.">
 	<meta property="og:url" content="https://www.acecardgames.com/games.html">
@@ -133,6 +143,7 @@
 	.games span { display: block; padding: 8px 12px; }
 	.games small { display: block; color: #5b6b61; }
 	footer { margin-top: 48px; padding-top: 16px; padding-bottom: 32px; border-top: 1px solid #c9d8ce; font-size: 14px; color: #5b6b61; }
+	footer .languages a { margin-right: 10px; }
 	@media (max-width: 600px) { h1 { font-size: 28px; } header .bar a:not(.home) { display: none; } }
 </style>
 	<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
@@ -162,7 +173,7 @@
 			<li><a href="./freecell.html"><img src="./img/screenshots/freecell-small.png" alt="FreeCell" width="600" height="350" loading="lazy"><span>FreeCell<small>FreeCell, medium</small></span></a></li>
 			<li><a href="./eight-off.html"><img src="./img/screenshots/eight-off-small.png" alt="Eight Off" width="600" height="350" loading="lazy"><span>Eight Off<small>FreeCell, medium</small></span></a></li>
 		</ul>
-		<h2>Open games games</h2>
+		<h2>Open games</h2>
 		<ul class="games">
 			<li><a href="./bakers-dozen.html"><img src="./img/screenshots/bakers-dozen-small.png" alt="Baker's Dozen" width="600" height="350" loading="lazy"><span>Baker's Dozen<small>Open games, medium</small></span></a></li>
 			<li><a href="./fortress.html"><img src="./img/screenshots/fortress-small.png" alt="Fortress" width="600" height="350" loading="lazy"><span>Fortress<small>Open games, very hard</small></span></a></li>
@@ -184,10 +195,12 @@
 			<li>Hints, undo, redo and a demo that plays the game for you</li>
 			<li>Statistics per game: played, won, streaks, best time and fewest moves</li>
 			<li>A Game of the Day, and a number for every deal so you can replay or share it</li>
+			<li>Works offline, also when installed as an app</li>
 			<li>No account and no tracking: nothing leaves your browser</li>
 		</ul>
 	</main>
 	<footer>
+		<p class="languages"><b>English</b> <a href="./de/games.html" hreflang="de">Deutsch</a> <a href="./es/games.html" hreflang="es">Español</a> <a href="./fr/games.html" hreflang="fr">Français</a> <a href="./it/games.html" hreflang="it">Italiano</a> <a href="./nl/games.html" hreflang="nl">Nederlands</a> <a href="./pl/games.html" hreflang="pl">Polski</a> <a href="./pt/games.html" hreflang="pt">Português</a></p>
 		<p>AceCardGames: 13 classic solitaire card games, online since 2003. Free and <a href="https://github.com/maussoft/acecardgames">open source</a>. &copy; 2026 Maussoft B.V.</p>
 	</footer>
 </body>

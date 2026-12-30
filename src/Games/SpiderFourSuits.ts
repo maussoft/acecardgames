@@ -1,3 +1,4 @@
+import { t } from "../I18n.js";
 import { Stack } from "../Stack.js";
 import { DeckStack } from "../Stacks/DeckStack.js";
 import { SpiderAceStack } from "../Stacks/SpiderAceStack.js";
@@ -100,7 +101,7 @@ export class SpiderFourSuits extends SolitaireGame {
 	public refused(stack: number): string {
 		var deck = this.indices['deck'][0];
 		if (stack == deck && !this.stacks[deck].empty() && this.emptyColumns() > 0) {
-			return 'Put a card on every empty column before you deal';
+			return t('Put a card on every empty column before you deal');
 		}
 		return '';
 	}

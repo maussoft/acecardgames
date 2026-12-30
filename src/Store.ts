@@ -1,4 +1,5 @@
 // Everything that is kept between visits, in localStorage.
+import { t } from "./I18n.js";
 
 export interface Player {
     id: string;
@@ -14,6 +15,7 @@ export interface Options {
     animation: number;  // seconds of the winning animation, 0 is off
     effects: boolean;   // card animations (flip, slide, tilt)
     back: string;       // card back: 'blue' or 'red'
+    language: string;   // code of the language, '' for the language of the browser
 }
 
 // What is kept of a game, like cards4win: there is no score.
@@ -72,7 +74,7 @@ export class Store {
         return {
             players: Store.fixedPlayers(),
             player: 'p1',
-            options: { autoplay: 'safe', autoflip: true, sound: true, counters: true, confirm: true, animation: 8, effects: true, back: 'blue' },
+            options: { autoplay: 'safe', autoflip: true, sound: true, counters: true, confirm: true, animation: 8, effects: true, back: 'blue', language: '' },
             stats: {},
             daily: {},
             session: null,
@@ -140,7 +142,8 @@ export class Store {
 
     public static playerName(id: string): string {
         var p = Store.findPlayer(Store.data, id);
-        return p ? p.name : '?';
+        // the players are always Player 1 to 4, in the language of the game
+        return p ? t('Player {0}', p.id.slice(1)) : '?';
     }
 
     public static stats(player: string, type: string): GameStats {

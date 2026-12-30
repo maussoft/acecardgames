@@ -14,6 +14,7 @@ import { Styles } from "./Styles.js";
 import { WinAnimation } from "./WinAnimation.js";
 import { Stack } from "./Stack.js";
 import { Rules } from "./Rules.js";
+import { I18n, t } from "./I18n.js";
 import { CardImages } from "./CardImages.js";
 
 export class SolitairePlayer {
@@ -70,7 +71,8 @@ export class SolitairePlayer {
         Styles.install();
         Sound.enabled = Store.data.options.sound;
         Store.watch();
-        Store.onChange = function () { Sound.enabled = Store.data.options.sound; };
+        I18n.use(Store.data.options.language);
+        Store.onChange = function () { Sound.enabled = Store.data.options.sound; I18n.use(Store.data.options.language); };
         if (!GameCatalog.exists(game)) game = GameCatalog.games[0].type;
         var hash = window.location.hash.substring(1);
         var loaded: SolitaireGame | null = null;
@@ -461,12 +463,12 @@ export class SolitairePlayer {
     private noMoreMoves(): void {
         var _this = this;
         if (!this.cardGame.moves.length) {
-            new AlertDialog(this, 'There is nothing to play in this position.', function () { }, 'No moves found');
+            new AlertDialog(this, t('There is nothing to play in this position.'), function () { }, t('No moves found'));
             return;
         }
-        new ConfirmDialog(this, 'There are no more moves. Do you want to undo the last move?', function (confirmed: boolean) {
+        new ConfirmDialog(this, t('There are no more moves. Do you want to undo the last move?'), function (confirmed: boolean) {
             if (confirmed) _this.undoMove();
-        }, 'No more moves', 'Undo');
+        }, t('No more moves'), t('Undo'));
     }
 
     private highlight(move: SolitaireMove): void {
@@ -548,7 +550,7 @@ export class SolitairePlayer {
             }
             var move = MoveFinder.demoMove(_this.cardGame, _this.demoSeen, Store.data.options.autoplay);
             if (!move) {
-                _this.stopDemo('The demo found no more moves.');
+                _this.stopDemo(t('The demo found no more moves.'));
                 return;
             }
             _this.userMove(move, true);
@@ -562,7 +564,7 @@ export class SolitairePlayer {
         clearInterval(this.demoTimer);
         this.demoTimer = null;
         this.redraw();
-        if (message) new AlertDialog(this, message, function () { }, 'Demo');
+        if (message) new AlertDialog(this, message, function () { }, t('Demo'));
     }
 
     // ---------- timer and keys ----------
@@ -586,9 +588,9 @@ export class SolitairePlayer {
     private statusText(): string {
         var s = Store.data.session;
         if (window.innerWidth < 600) {
-            return this.userMoves() + ' moves  \u00b7  ' + this.formatTime(s ? s.elapsed : 0);
+            return t('{0} moves', this.userMoves()) + '  \u00b7  ' + this.formatTime(s ? s.elapsed : 0);
         }
-        return 'Moves: ' + this.userMoves() + '    Time: ' + this.formatTime(s ? s.elapsed : 0);
+        return t('Moves: {0}', this.userMoves()) + '    ' + t('Time: {0}', this.formatTime(s ? s.elapsed : 0));
     }
 
     private keyDown(e: JQuery.KeyDownEvent): boolean {
@@ -617,7 +619,7 @@ export class SolitairePlayer {
             case 'f7':
                 Store.data.options.autoplay = Store.data.options.autoplay == 'off' ? 'safe' : 'off';
                 Store.save();
-                this.note('Automatic moves are ' + (Store.data.options.autoplay == 'off' ? 'off' : 'on') + '.');
+                this.note(Store.data.options.autoplay == 'off' ? t('Automatic moves are off.') : t('Automatic moves are on.'));
                 return false;
             case 'm': this.showMenu(); return false;
             case 'f1': this.runCommand('keys'); return false;
@@ -632,7 +634,7 @@ export class SolitairePlayer {
         this.stopDemo('');
         this.paused = true;
         this.redraw();
-        new PanelDialog(this, 'Paused', 'The clock is stopped. The cards are hidden until you continue.' + PanelDialog.actions(PanelDialog.primary('Continue', 'close')), {}, function () {
+        new PanelDialog(this, t('Paused'), t('The clock is stopped. The cards are hidden until you continue.') + PanelDialog.actions(PanelDialog.primary(t('Continue'), 'close')), {}, function () {
             _this.paused = false;
             _this.redraw();
         });
@@ -655,50 +657,52 @@ export class SolitairePlayer {
         // the fourth field marks an item that can be ticked: 'on' or 'off'
         var check = function (on: boolean) { return on ? 'on' : 'off'; };
         var options: (string[] | null)[] = [
-            ['Turn Cards Automatically', 'autoflip', '', check(o.autoflip)],
-            ['Card Animations', 'effects', '', check(o.effects)],
-            ['Winning Animation', 'animation', '', check(o.animation > 0)],
-            ['Sounds', 'sound', '', check(o.sound)],
-            ['Show Status Bar', 'counters', '', check(o.counters)],
-            ['Ask Before Restart and Exit', 'confirm', '', check(o.confirm)],
+            [t('Turn Cards Automatically'), 'autoflip', '', check(o.autoflip)],
+            [t('Card Animations'), 'effects', '', check(o.effects)],
+            [t('Winning Animation'), 'animation', '', check(o.animation > 0)],
+            [t('Sounds'), 'sound', '', check(o.sound)],
+            [t('Show Status Bar'), 'counters', '', check(o.counters)],
+            [t('Ask Before Restart and Exit'), 'confirm', '', check(o.confirm)],
             null,
-            ['No Automatic Moves', 'autoplay-off', '', check(o.autoplay == 'off')],
-            ['Automatic Moves When Safe', 'autoplay-safe', 'F7', check(o.autoplay == 'safe')],
-            ['Always Automatic Moves', 'autoplay-all', '', check(o.autoplay == 'all')],
+            [t('No Automatic Moves'), 'autoplay-off', '', check(o.autoplay == 'off')],
+            [t('Automatic Moves When Safe'), 'autoplay-safe', 'F7', check(o.autoplay == 'safe')],
+            [t('Always Automatic Moves'), 'autoplay-all', '', check(o.autoplay == 'all')],
             null,
-            ['Blue Card Back', 'back-blue', '', check(o.back != 'red')],
-            ['Red Card Back', 'back-red', '', check(o.back == 'red')],
+            [t('Blue Card Back'), 'back-blue', '', check(o.back != 'red')],
+            [t('Red Card Back'), 'back-red', '', check(o.back == 'red')],
+            null,
+            [t('Language...'), 'language', ''],
         ];
-        if ((document.documentElement as any).requestFullscreen) options.unshift(['Full Screen', 'fullscreen', '', check(this.isFullScreen())], null);
+        if ((document.documentElement as any).requestFullscreen) options.unshift([t('Full Screen'), 'fullscreen', '', check(this.isFullScreen())], null);
         options.push(null);
         // four players, each with their own statistics
         for (var i = 0; i < Store.data.players.length; i++) {
             var p = Store.data.players[i];
-            options.push([p.name, 'player-' + p.id, '', check(p.id == Store.data.player)]);
+            options.push([Store.playerName(p.id), 'player-' + p.id, '', check(p.id == Store.data.player)]);
         }
         return {
-            'Game': [
-                ['New Game', 'new', 'F2'],
-                ['Restart Game', 'restart', 'R'],
-                ['Select Game...', 'games', 'F3'],
-                ['Game Number...', 'number', ''],
-                ['Game of the Day...', 'daily', ''],
+            [t('Game')]: [
+                [t('New Game'), 'new', 'F2'],
+                [t('Restart Game'), 'restart', 'R'],
+                [t('Select Game...'), 'games', 'F3'],
+                [t('Game Number...'), 'number', ''],
+                [t('Game of the Day...'), 'daily', ''],
                 null,
-                ['Undo', 'undo', 'Ctrl+Z'],
-                ['Redo', 'redo', 'Ctrl+Y'],
-                ['Hint', 'hint', 'H'],
-                ['Demo', 'demo', ''],
-                ['Pause', 'pause', 'P'],
+                [t('Undo'), 'undo', t('Ctrl') + '+Z'],
+                [t('Redo'), 'redo', t('Ctrl') + '+Y'],
+                [t('Hint'), 'hint', 'H'],
+                [t('Demo'), 'demo', ''],
+                [t('Pause'), 'pause', 'P'],
                 null,
-                ['Statistics...', 'stats', 'F4'],
+                [t('Statistics...'), 'stats', 'F4'],
                 null,
-                ['Exit', 'exit', ''],
+                [t('Exit'), 'exit', ''],
             ],
-            'Options': options,
-            'Help': [
-                ['Rules...', 'rules', ''],
-                ['Keys...', 'keys', 'F1'],
-                ['About...', 'about', ''],
+            [t('Options')]: options,
+            [t('Help')]: [
+                [t('Rules...'), 'rules', ''],
+                [t('Keys...'), 'keys', 'F1'],
+                [t('About...'), 'about', ''],
             ],
         };
     }
@@ -707,9 +711,9 @@ export class SolitairePlayer {
         var html = '<div class="c4w-root">';
         html += '<div class="c4w-bar">';
         // in landscape on a phone the menu bar is a floating button that opens the menus full screen, side by side
-        html += '<a href="#" class="c4w-burger" draggable="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>';
+        html += '<a href="#" class="c4w-burger" draggable="false" aria-label="' + t('Menu') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>';
         html += '<div class="c4w-menus">';
-        html += '<a href="#" class="c4w-close" draggable="false" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>';
+        html += '<a href="#" class="c4w-close" draggable="false" aria-label="' + t('Close menu') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>';
         var menus = this.menuItems();
         for (var title in menus) {
             html += '<div class="c4w-menu"><a href="#" draggable="false">' + title + '</a><div class="c4w-drop">';
@@ -725,8 +729,9 @@ export class SolitairePlayer {
         html += '</div></div>';
         html += '<div class="c4w-board"></div>';
         html += '<div class="c4w-status">';
-        var left = GameCatalog.info(this.cardGame.type).title + (window.innerWidth < 600 ? ' #' : '&nbsp;&nbsp; Game ') + this.cardGame.number;
-        if (this.demoTimer) left = 'Demo&nbsp;&nbsp; ' + left;
+        var title = t(GameCatalog.info(this.cardGame.type).title);
+        var left = window.innerWidth < 600 ? title + ' #' + this.cardGame.number : title + '&nbsp;&nbsp; ' + t('Game {0}', this.cardGame.number);
+        if (this.demoTimer) left = t('Demo') + '&nbsp;&nbsp; ' + left;
         html += '<span class="c4w-left">' + left + '</span>';
         html += '<span class="c4w-note">' + this.escape(this.noteText) + '</span>';
         html += '<span class="status">' + this.statusText() + '</span>';
@@ -772,25 +777,30 @@ export class SolitairePlayer {
             case 'stats': this.showStatistics(); break;
             case 'fullscreen': this.toggleFullScreen(); break;
             case 'exit': this.endGame(); break;
-            case 'autoplay': o.autoplay = o.autoplay == 'off' ? 'safe' : 'off'; toggled('Automatic moves are ' + (o.autoplay == 'off' ? 'off.' : 'on.')); break;
-            case 'autoplay-off': o.autoplay = 'off'; toggled('Automatic moves are off.'); break;
-            case 'autoplay-safe': o.autoplay = 'safe'; toggled('Cards go to the foundations when it is safe.'); break;
-            case 'autoplay-all': o.autoplay = 'all'; toggled('Cards always go to the foundations.'); break;
-            case 'animation': o.animation = o.animation > 0 ? 0 : 8; toggled('The winning animation is ' + (o.animation ? 'on.' : 'off.')); break;
+            case 'autoplay': o.autoplay = o.autoplay == 'off' ? 'safe' : 'off'; toggled(o.autoplay == 'off' ? t('Automatic moves are off.') : t('Automatic moves are on.')); break;
+            case 'autoplay-off': o.autoplay = 'off'; toggled(t('Automatic moves are off.')); break;
+            case 'autoplay-safe': o.autoplay = 'safe'; toggled(t('Cards go to the foundations when it is safe.')); break;
+            case 'autoplay-all': o.autoplay = 'all'; toggled(t('Cards always go to the foundations.')); break;
+            case 'animation': o.animation = o.animation > 0 ? 0 : 8; toggled(o.animation ? t('The winning animation is on.') : t('The winning animation is off.')); break;
             case 'counters': o.counters = !o.counters; toggled(''); break;
-            case 'confirm': o.confirm = !o.confirm; toggled(o.confirm ? 'Restart and exit ask first.' : 'Restart and exit no longer ask.'); break;
-            case 'autoflip': o.autoflip = !o.autoflip; toggled('Turning cards automatically is ' + (o.autoflip ? 'on.' : 'off.')); break;
-            case 'effects': o.effects = !o.effects; toggled('Animations are ' + (o.effects ? 'on.' : 'off.')); break;
-            case 'sound': o.sound = !o.sound; toggled('Sounds are ' + (o.sound ? 'on.' : 'off.')); break;
+            case 'confirm': o.confirm = !o.confirm; toggled(o.confirm ? t('Restart and exit ask first.') : t('Restart and exit no longer ask.')); break;
+            case 'autoflip': o.autoflip = !o.autoflip; toggled(o.autoflip ? t('Turning cards automatically is on.') : t('Turning cards automatically is off.')); break;
+            case 'effects': o.effects = !o.effects; toggled(o.effects ? t('Animations are on.') : t('Animations are off.')); break;
+            case 'sound': o.sound = !o.sound; toggled(o.sound ? t('Sounds are on.') : t('Sounds are off.')); break;
             case 'back-blue': o.back = 'blue'; toggled(''); break;
             case 'back-red': o.back = 'red'; toggled(''); break;
             case 'keys':
-                new PanelDialog(this, 'Keys', '<table class="dlg-table">' +
-                    '<tr><td>F2, N</td><td>New game</td></tr><tr><td>R</td><td>Restart game</td></tr><tr><td>F3</td><td>Select game</td></tr><tr><td>F4</td><td>Statistics</td></tr>' +
-                    '<tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / redo</td></tr><tr><td>H</td><td>Hint (again for the next)</td></tr>' +
-                    '<tr><td>D, Space</td><td>Deal from the stock</td></tr><tr><td>P</td><td>Pause</td></tr><tr><td>F7</td><td>Automatic moves on or off</td></tr>' +
-                    '<tr><td>M</td><td>Menu</td></tr></table><div class="dlg-small" style="margin-top:8px;">Double click (or tap on a touch screen) to put a card away.</div>' +
-                    PanelDialog.actions(PanelDialog.primary('Close', 'close')), {});
+                var keys = [['F2, N', t('New game')], ['R', t('Restart game')], ['F3', t('Select game')], ['F4', t('Statistics')],
+                    [t('Ctrl') + '+Z / ' + t('Ctrl') + '+Y', t('Undo / redo')], ['H', t('Hint (again for the next)')], ['D, ' + t('Space'), t('Deal from the stock')],
+                    ['P', t('Pause')], ['F7', t('Automatic moves on or off')], ['M', t('Menu')]];
+                var rows = '';
+                for (var k = 0; k < keys.length; k++) rows += '<tr><td>' + keys[k][0] + '</td><td>' + keys[k][1] + '</td></tr>';
+                new PanelDialog(this, t('Keys'), '<table class="dlg-table">' + rows + '</table><div class="dlg-small" style="margin-top:8px;">' +
+                    t('Double click (or tap on a touch screen) to put a card away.') + '</div>' +
+                    PanelDialog.actions(PanelDialog.primary(t('Close'), 'close')), {});
+                break;
+            case 'language':
+                this.showLanguages();
                 break;
             case 'rules':
                 this.showRules();
@@ -803,7 +813,7 @@ export class SolitairePlayer {
                     var id = cmd.slice(7);
                     if (id != Store.data.player) {
                         this.switchPlayer(id);
-                        this.note(Store.player().name + ' plays now.');
+                        this.note(t('{0} plays now.', Store.playerName(id)));
                     }
                 }
                 break;
@@ -1007,12 +1017,12 @@ export class SolitairePlayer {
 
     private chooseGameNumber() {
         var _this = this;
-        var title = GameCatalog.info(this.cardGame.type).title;
-        new PromptDialog(this, 'Every number deals the same ' + this.escape(title) + ' game each time.', "" + this.cardGame.number, function (number: string) {
+        var title = t(GameCatalog.info(this.cardGame.type).title);
+        new PromptDialog(this, t('Every number deals the same {0} game each time.', this.escape(title)), "" + this.cardGame.number, function (number: string) {
             if (number.length && !isNaN(parseInt(number))) {
                 _this.setGame(_this.createGame(_this.cardGame.type, Math.abs(parseInt(number))));
             }
-        }, 'Game number');
+        }, t('Game number'));
         return false;
     }
 
@@ -1026,9 +1036,9 @@ export class SolitairePlayer {
             restart();
             return false;
         }
-        new ConfirmDialog(this, 'Deal this game again from the start?', function (confirmed: boolean) {
+        new ConfirmDialog(this, t('Deal this game again from the start?'), function (confirmed: boolean) {
             if (confirmed) restart();
-        }, 'Restart game', 'Restart');
+        }, t('Restart game'), t('Restart'));
         return false;
     }
 
@@ -1038,11 +1048,11 @@ export class SolitairePlayer {
             document.location = _this.returnUrl;
             return false;
         }
-        new ConfirmDialog(this, 'Do you want to stop playing? A game you started counts as lost.', function (confirmed: boolean) {
+        new ConfirmDialog(this, t('Do you want to stop playing? A game you started counts as lost.'), function (confirmed: boolean) {
             if (!confirmed) return;
             Store.save();
             document.location = _this.returnUrl;
-        }, 'Exit', 'Exit');
+        }, t('Exit'), t('Exit'));
         return false;
     }
 
@@ -1066,15 +1076,15 @@ export class SolitairePlayer {
             var level = pct >= 40 ? 'easy' : (pct >= 10 ? 'medium' : 'hard');
             var current = !_this.picking && g.type == _this.cardGame.type;
             var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
-            html += '<span class="gl-name">' + g.title + (current ? '<span class="gl-tag">Playing</span>' : '') + '</span>';
-            html += '<span class="gl-chance ' + level + '" title="About ' + Math.max(1, pct) + '% of the games can be won"><span class="gl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="gl-pct">' + Math.max(1, pct) + '%</span></span>';
+            html += '<span class="gl-name">' + t(g.title) + (current ? '<span class="gl-tag">' + t('Playing') + '</span>' : '') + '</span>';
+            html += '<span class="gl-chance ' + level + '" title="' + t('About {0}% of the games can be won', Math.max(1, pct)) + '"><span class="gl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="gl-pct">' + Math.max(1, pct) + '%</span></span>';
             html += '</div>';
             return html;
         };
         var first = true;
         var group = function (title: string, list: GameInfo[]): string {
             if (!list.length) return '';
-            var html = '<div class="gl-head"><span>' + title + '</span>' + (first ? '<span class="gl-head-chance">Win chance</span>' : '') + '</div><div class="gl-group">';
+            var html = '<div class="gl-head"><span>' + t(title) + '</span>' + (first ? '<span class="gl-head-chance">' + t('Win chance') + '</span>' : '') + '</div><div class="gl-group">';
             first = false;
             for (var i = 0; i < list.length; i++) html += row(list[i]);
             return html + '</div>';
@@ -1089,10 +1099,10 @@ export class SolitairePlayer {
                 html += group(name, GameCatalog.games.filter(function (g) { return g.group == name; }).sort(easiest));
             }
             html += '</div>';
-            html += PanelDialog.actions(PanelDialog.button('Close', 'close'));
+            html += PanelDialog.actions(PanelDialog.button(t('Close'), 'close'));
             return html;
         };
-        var dialog = new PanelDialog(this, 'Select a game', render(), {
+        var dialog = new PanelDialog(this, t('Select a game'), render(), {
             play: function (el) { var t = el.attr('data-value') as string; setTimeout(function () { _this.newGame(t); }, 0); },
         });
         // Enter on a focused row starts that game
@@ -1126,20 +1136,20 @@ export class SolitairePlayer {
         var offset = monthOffset;
         var today = Store.today();
         var selected = today;
-        var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        var weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        var resultText: { [r: string]: string } = { won: 'Won', played: 'Played, not won yet', '': 'Not played yet' };
+        // the names of the months and days come from the browser, in the language of the game
+        var dateText = function (d: Date, how: Intl.DateTimeFormatOptions): string { var s = d.toLocaleDateString(I18n.lang, how); return s.charAt(0).toUpperCase() + s.slice(1); };
+        var resultText: { [r: string]: string } = { won: t('Won'), played: t('Played, not won yet'), '': t('Not played yet') };
         var render = function (): string {
             var now = new Date();
             var first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
             var days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
             var html = '<div class="cal">';
-            html += '<div class="cal-head">' + PanelDialog.button('&lsaquo;', 'prev', '', 'Previous month');
-            html += '<span class="cal-month">' + months[first.getMonth()] + ' ' + first.getFullYear() + '</span>';
-            html += PanelDialog.button('&rsaquo;', 'next', '', 'Next month') + '</div>';
+            html += '<div class="cal-head">' + PanelDialog.button('&lsaquo;', 'prev', '', t('Previous month'));
+            html += '<span class="cal-month">' + dateText(first, { month: 'long', year: 'numeric' }) + '</span>';
+            html += PanelDialog.button('&rsaquo;', 'next', '', t('Next month')) + '</div>';
             html += '<div class="cal-grid">';
-            var names = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-            for (var i = 0; i < names.length; i++) html += '<span class="cal-wd">' + names[i] + '</span>';
+            // 1 January 2024 was a Monday
+            for (var i = 0; i < 7; i++) html += '<span class="cal-wd">' + dateText(new Date(2024, 0, 1 + i), { weekday: 'short' }).replace(/\.$/, '') + '</span>';
             var lead = (first.getDay() + 6) % 7;
             for (var i = 0; i < lead; i++) html += '<span></span>';
             for (var d = 1; d <= days; d++) {
@@ -1150,18 +1160,18 @@ export class SolitairePlayer {
                 html += '<a href="#" class="' + cls + '" data-action="pick" data-value="' + date + '">' + d + '</a>';
             }
             html += '</div>';
-            html += '<div class="cal-legend"><span><i class="dot won"></i>Won</span><span><i class="dot played"></i>Played, not won yet</span><span><i class="dot today"></i>Today</span></div>';
+            html += '<div class="cal-legend"><span><i class="dot won"></i>' + t('Won') + '</span><span><i class="dot played"></i>' + t('Played, not won yet') + '</span><span><i class="dot today"></i>' + t('Today') + '</span></div>';
             var parts = selected.split('-');
             var day = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
             var g = _this.dailyGame(selected);
             html += '<div class="cal-pick">';
-            html += '<div class="cal-date">' + weekdays[day.getDay()] + ' ' + day.getDate() + ' ' + months[day.getMonth()] + ' ' + day.getFullYear() + (selected == today ? ' (today)' : '') + '</div>';
-            html += '<div class="cal-game">' + GameCatalog.info(g.type).title + ', game ' + g.number + '</div>';
+            html += '<div class="cal-date">' + dateText(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (selected == today ? ' ' + t('(today)') : '') + '</div>';
+            html += '<div class="cal-game">' + t('{0}, game {1}', t(GameCatalog.info(g.type).title), g.number) + '</div>';
             html += '<div class="dlg-small">' + resultText[Store.dailyResult(Store.data.player, selected)] + '</div>';
             html += '</div>';
-            var buttons = PanelDialog.primary('Play', 'play', selected);
-            if (offset != 0 || selected != today) buttons += PanelDialog.button('Today', 'today');
-            html += PanelDialog.actions(buttons + PanelDialog.button('Close', 'close'));
+            var buttons = PanelDialog.primary(t('Play'), 'play', selected);
+            if (offset != 0 || selected != today) buttons += PanelDialog.button(t('Today'), 'today');
+            html += PanelDialog.actions(buttons + PanelDialog.button(t('Close'), 'close'));
             html += '</div>';
             return html;
         };
@@ -1169,7 +1179,7 @@ export class SolitairePlayer {
             dialog.setContent(render());
             return true;
         };
-        var dialog = new PanelDialog(this, 'Game of the Day', render(), {
+        var dialog = new PanelDialog(this, t('Game of the Day'), render(), {
             prev: function () { offset--; return update(); },
             next: function () { offset++; return update(); },
             today: function () { offset = 0; selected = today; return update(); },
@@ -1199,9 +1209,31 @@ export class SolitairePlayer {
     // the rules of the game on the table, from RULES.md (compiled into Rules.ts when building)
     private showRules(): void {
         var title = GameCatalog.info(this.cardGame.type).title;
-        var html = '<div class="rules">' + (Rules.games[title] || '') + '<div class="dlg-small">' + Rules.intro + '</div></div>';
-        html += PanelDialog.actions(PanelDialog.primary('Close', 'close'));
-        new PanelDialog(this, this.escape(title) + ' rules', html, {}, function () { }, false);
+        var html = '<div class="rules">' + (I18n.rules(title) || Rules.games[title] || '') + '<div class="dlg-small">' + (I18n.rules('intro') || Rules.intro) + '</div></div>';
+        html += PanelDialog.actions(PanelDialog.primary(t('Close'), 'close'));
+        new PanelDialog(this, t('{0} rules', this.escape(t(title))), html, {}, function () { }, false);
+    }
+
+    // the languages in a list like the games; the first follows the language of the browser
+    private showLanguages(): void {
+        var _this = this;
+        var o = Store.data.options;
+        var row = function (code: string, name: string): string {
+            var current = o.language == code;
+            return '<div class="gl-row' + (current ? ' current' : '') + '" data-action="pick" data-value="' + code + '" role="button" tabindex="0">' +
+                '<span class="gl-name">' + name + (current ? '<span class="gl-tag">' + t('Chosen') + '</span>' : '') + '</span></div>';
+        };
+        var html = '<div class="game-list"><div class="gl-group">' + row('', t('Language of the browser'));
+        for (var code in I18n.languages) html += row(code, I18n.languages[code]);
+        html += '</div></div>' + PanelDialog.actions(PanelDialog.button(t('Close'), 'close'));
+        new PanelDialog(this, t('Language'), html, {
+            pick: function (el) {
+                o.language = el.attr('data-value') as string;
+                I18n.use(o.language);
+                Store.save();
+                _this.redraw();
+            },
+        });
     }
 
     private showAbout(): void {
@@ -1210,13 +1242,13 @@ export class SolitairePlayer {
         var html = '<div class="about">' + SolitairePlayer.logo;
         html += '<div class="about-text">';
         html += '<div class="about-name">AceCardGames</div>';
-        html += '<div>Thirteen classic solitaire card games in the browser.</div>';
-        html += '<div>&copy; ' + year + ' Maussoft B.V. (author: Maurits van der Schee)</div>';
-        html += '<div>Released under the MIT License.</div>';
+        html += '<div>' + t('Thirteen classic solitaire card games in the browser.') + '</div>';
+        html += '<div>&copy; ' + year + ' Maussoft B.V. (' + t('author: {0}', 'Maurits van der Schee') + ')</div>';
+        html += '<div>' + t('Released under the MIT License.') + '</div>';
         html += '<a href="' + repo + '" target="_blank" rel="noopener">' + repo + '</a>';
         html += '</div></div>';
-        html += PanelDialog.actions(PanelDialog.primary('Close', 'close'));
-        new PanelDialog(this, 'About AceCardGames', html, {}, function () { }, false);
+        html += PanelDialog.actions(PanelDialog.primary(t('Close'), 'close'));
+        new PanelDialog(this, t('About AceCardGames'), html, {}, function () { }, false);
     }
 
     // the cards4win logo: a light blue and an amber card face down, on them a white card with a spade
@@ -1237,28 +1269,28 @@ export class SolitairePlayer {
         var _this = this;
         var player = Store.data.player;
         var render = function (): string {
-            var html = '<table class="dlg-table stats-table"><tr><th>Game</th><th class="num">Played</th><th class="num">Won</th><th class="num">Win %</th>';
+            var html = '<table class="dlg-table stats-table"><tr><th>' + t('Game') + '</th><th class="num">' + t('Played') + '</th><th class="num">' + t('Won') + '</th><th class="num">' + t('Win %') + '</th>';
             // on a phone the headers are short, so that the table fits the width of the screen
             var head = function (long: string, short: string): string { return '<th class="num"><span class="th-long">' + long + '</span><span class="th-short">' + short + '</span></th>'; };
-            html += '<th class="num">Streak</th>' + head('Best streak', 'Best') + head('Best time', 'Time') + head('Fewest moves', 'Moves') + '</tr>';
+            html += '<th class="num">' + t('Streak') + '</th>' + head(t('Best streak'), t('Best')) + head(t('Best time'), t('Time')) + head(t('Fewest moves'), t('Moves')) + '</tr>';
             var games = _this.byPlayed(GameCatalog.games);
             for (var i = 0; i < games.length; i++) {
                 var g = games[i];
                 var s = Store.stats(player, g.type);
                 var here = g.type == _this.cardGame.type ? ' style="font-weight:600;"' : '';
-                html += '<tr' + here + '><td>' + g.title + '</td><td class="num">' + s.played + '</td><td class="num">' + s.won + '</td><td class="num">' + _this.percent(s) + '</td>';
+                html += '<tr' + here + '><td>' + t(g.title) + '</td><td class="num">' + s.played + '</td><td class="num">' + s.won + '</td><td class="num">' + _this.percent(s) + '</td>';
                 html += '<td class="num">' + s.streak + '</td><td class="num">' + s.bestStreak + '</td>';
                 html += '<td class="num">' + (s.won ? _this.formatTime(s.bestTime) : '-') + '</td><td class="num">' + (s.won && s.bestMoves !== null ? s.bestMoves : '-') + '</td></tr>';
             }
             html += '</table>';
-            html += PanelDialog.actions(PanelDialog.button('Reset', 'reset') + PanelDialog.button('Close', 'close'));
+            html += PanelDialog.actions(PanelDialog.button(t('Reset'), 'reset') + PanelDialog.button(t('Close'), 'close'));
             return html;
         };
-        var title = 'Statistics <span class="dlg-sub">(' + this.escape(Store.playerName(player)) + ')</span>';
+        var title = t('Statistics') + ' <span class="dlg-sub">(' + this.escape(Store.playerName(player)) + ')</span>';
         var dialog = new PanelDialog(this, title, render(), {
             reset: function () {
                 setTimeout(function () {
-                    new ConfirmDialog(_this, 'Set the statistics of all games back to zero?', function (ok: boolean) {
+                    new ConfirmDialog(_this, t('Set the statistics of all games back to zero?'), function (ok: boolean) {
                         if (!ok) return;
                         Store.clearStats(player);
                         // the game on the table counts again from its next move
@@ -1266,7 +1298,7 @@ export class SolitairePlayer {
                         if (s && !s.finished) s.started = false;
                         _this.updateSession();
                         Store.save();
-                    }, 'Reset statistics', 'Reset');
+                    }, t('Reset statistics'), t('Reset'));
                 }, 0);
             },
         });
@@ -1306,16 +1338,16 @@ export class SolitairePlayer {
         var message = function () {
             // like cards4win: the game, its time and moves, and how many games were won
             var g = GameCatalog.info(_this.cardGame.type);
-            var text = 'You won game ' + _this.cardGame.number + ' of ' + g.title;
-            text += s ? ' in ' + _this.formatTime(s.elapsed) + ', with ' + s.moves + ' moves.' : '.';
+            var text = s ? t('You won game {0} of {1} in {2}, with {3} moves.', _this.cardGame.number, t(g.title), _this.formatTime(s.elapsed), s.moves)
+                : t('You won game {0} of {1}.', _this.cardGame.number, t(g.title));
             var st = Store.stats(Store.data.player, _this.cardGame.type);
             text += '<div class="dlg-stats">';
-            text += '<div><b>' + st.won + ' of ' + st.played + '</b><span>Games won</span></div>';
-            text += '<div><b>' + _this.percent(st) + '</b><span>Win %</span></div>';
-            text += '<div><b>' + st.streak + '</b><span>Won in a row</span></div>';
+            text += '<div><b>' + t('{0} of {1}', st.won, st.played) + '</b><span>' + t('Games won') + '</span></div>';
+            text += '<div><b>' + _this.percent(st) + '</b><span>' + t('Win %') + '</span></div>';
+            text += '<div><b>' + st.streak + '</b><span>' + t('Won in a row') + '</span></div>';
             text += '</div>';
-            if (!counted) text += '<div class="dlg-small">' + (s && s.demo ? 'The demo played, so this game does not count.' : 'This game was not counted.') + '</div>';
-            text += 'Deal a new game?';
+            if (!counted) text += '<div class="dlg-small">' + (s && s.demo ? t('The demo played, so this game does not count.') : t('This game was not counted.')) + '</div>';
+            text += t('Deal a new game?');
             new ConfirmDialog(_this, text, function (yes: boolean) {
                 // without a new deal the won game stays on the table (still celebrating, so it is not
                 // celebrated again); the menu deals the next one
@@ -1323,7 +1355,7 @@ export class SolitairePlayer {
                 _this.celebrating = false;
                 Store.data.session = null;
                 _this.newGame();
-            }, 'You won!', 'New game', 'Not now');
+            }, t('You won!'), t('New game'), t('Not now'));
         };
         var root = document.getElementById(this.id) as HTMLElement;
         var board = root.querySelector('.c4w-board') as HTMLElement | null;
