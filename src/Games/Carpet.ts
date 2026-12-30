@@ -42,6 +42,15 @@ export class Carpet extends SolitaireGame {
 		var deck = this.indices['deck'][0];
 		var free = this.indices['free'];
 		this.createCards(deck);
+		// the Aces start on the foundations
+		var aces = this.indices['ace'];
+		var cards = this.stacks[deck].cards;
+		for (var i = cards.length - 1, a = 0; i >= 0; i--) {
+			if (cards[i].rank != 1) continue;
+			var ace = cards.splice(i, 1)[0];
+			ace.open = true;
+			this.stacks[aces[a++]].push([ace]);
+		}
 		this.stacks[deck].shuffle(this.number);
 		for (var i = 0; i < free.length; i++) {
 			var stack = free[i];
