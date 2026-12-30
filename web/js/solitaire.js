@@ -2961,6 +2961,18 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                     $('#' + _this.id + ' .c4w-bar').removeClass('burger-open');
                 }
             });
+            // the back and forward buttons of the mouse undo and redo, instead of leaving the page
+            $(document).on('mousedown mouseup auxclick', function (e) {
+                if (e.button != 3 && e.button != 4)
+                    return true;
+                if (e.type == 'mouseup' && !$('#' + _this.id + ' div.dialog').length) {
+                    if (e.button == 3)
+                        _this.undoMove();
+                    else
+                        _this.redoMove();
+                }
+                return false;
+            });
             $(window).on('beforeunload pagehide', function () { Store_js_1.Store.save(); });
             setInterval(function () { _this.tick(); }, 1000);
             this.redraw();
