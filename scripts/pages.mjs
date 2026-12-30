@@ -1,8 +1,9 @@
 // Generates a landing page for every game (web/klondike.html, web/spider.html, ...), the list of
-// all games (web/games.html), web/sitemap.xml and web/robots.txt, so that search engines find
-// pages about each game. Every language in lang/ gets the same pages in its own folder
-// (web/de/klondike.html, ...). The text comes from RULES.md and lang/<code>.json, the games from
-// src/GameCatalog.ts and the screenshots from web/img/screenshots (made with npm run screenshots).
+// all games (web/games.html), the page with the code to embed a game (web/embed.html),
+// web/sitemap.xml and web/robots.txt, so that search engines find pages about each game. Every
+// language in lang/ gets the same pages in its own folder (web/de/klondike.html, ...). The text
+// comes from RULES.md and lang/<code>.json, the games from src/GameCatalog.ts and the screenshots
+// from web/img/screenshots (made with npm run screenshots).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url);
@@ -119,6 +120,12 @@ const style = `
 	.games small { display: block; color: #5b6b61; }
 	footer { margin-top: 48px; padding-top: 16px; padding-bottom: 32px; border-top: 1px solid #c9d8ce; font-size: 14px; color: #5b6b61; }
 	footer .languages a { margin-right: 10px; }
+	.embed { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 24px 0 12px; }
+	.embed label { display: flex; flex-direction: column; font-weight: 600; font-size: 14px; }
+	.embed select { font: inherit; font-weight: normal; font-size: 16px; padding: 6px 8px; border: 1px solid #c9d8ce; border-radius: 6px; background: #fff; min-width: 240px; }
+	textarea.code { display: block; width: 100%; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 12px; border: 1px solid #c9d8ce; border-radius: 8px; background: #fff; resize: vertical; }
+	button.play { border: 0; cursor: pointer; font-family: inherit; margin-top: 12px; }
+	.preview { margin: 24px 0; }
 	@media (max-width: 600px) { h1 { font-size: 28px; } header .bar a:not(.home) { display: none; } }
 `;
 
@@ -180,7 +187,7 @@ ${body}
 	</main>
 	<footer>
 		<p class="languages">${switcher}</p>
-		<p>${t('AceCardGames: {0} classic solitaire card games, online since 2003.', games.length)} ${t('Free and <a href="{0}">open source</a>.', 'https://github.com/maussoft/acecardgames')} &copy; ${new Date().getFullYear()} Maussoft B.V.</p>
+		<p>${t('AceCardGames: {0} classic solitaire card games, online since 2003.', games.length)} ${t('Free and <a href="{0}">open source</a>.', 'https://github.com/maussoft/acecardgames')} <a href="./embed.html">${t('Embed a game on your website')}</a>. &copy; ${new Date().getFullYear()} Maussoft B.V.</p>
 	</footer>
 </body>
 
@@ -273,6 +280,93 @@ ${features().map((f) => '\t\t\t<li>' + f + '</li>').join('\n')}
     return layout({ path, pageTitle: t('Free solitaire card games: Klondike, FreeCell, Spider and more') + ' | AceCardGames', description, image: 'img/icon-512.png', body, ld });
 }
 
+// the code to embed a game: an iframe with the game, and a line that links to the page of the game.
+// It also runs in the browser, on the embed page, so it is written in plain old JavaScript.
+function embedCode(o) {
+    var e = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    var size = o.width ? ' width="' + o.width + '" height="' + o.height + '"' : '';
+    var style = o.width ? 'border:0;max-width:100%' : 'display:block;width:100%;aspect-ratio:47/27;min-height:360px;border:0';
+    var credit = e(o.from).split('{0}').join(e(o.name)).split('{1}').join('<a href="' + e(o.link) + '">AceCardGames</a>');
+    return '<iframe src="' + e(o.src) + '"' + size + ' title="' + e(o.name) + '" allow="fullscreen" style="' + style + '"></iframe>\n' +
+        '<p style="font-size:13px">' + credit + '</p>';
+}
+
+// the sizes to choose from: fit the width of the page (''), or a fixed size in the shape of the game
+const embedSizes = ['', '640x368', '940x540', '1280x735'];
+
+function embedPage() {
+    const up = lang == 'en' ? './' : '../';
+    const path = 'embed.html';
+    const data = {
+        // the preview plays the game from this site (src), so it also works in development and offline
+        games: games.map((g) => ({ name: name(g), src: up + '#' + g.type, link: site + folder(lang) + g.page + '.html' })),
+        site,
+        from: t('{0} from {1}'),
+    };
+    const first = data.games[0];
+    const code = embedCode({ ...first, src: site + first.src.slice(up.length), from: data.from });
+    const preview = embedCode({ ...first, from: data.from });
+    const sizeName = (size) => size ? t('{0} by {1} pixels', ...size.split('x')) : t('Fits the width of the page');
+    const description = t('Embed {0} solitaire card games on your website for free: copy the code of Klondike, FreeCell, Spider and more. No account and no tracking.', games.length);
+    const body = `\t\t<h1>${t('Embed a game on your website')}</h1>
+		<p class="lead">${t('Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.', games.length)}</p>
+		<form class="embed" onsubmit="return false">
+			<label>${t('Select a game')}<select id="embed-game">
+${data.games.map((g, i) => `\t\t\t\t<option value="${i}">${escape(g.name)}</option>`).join('\n')}
+			</select></label>
+			<label>${t('Size')}<select id="embed-size">
+${embedSizes.map((size) => `\t\t\t\t<option value="${size}">${escape(sizeName(size))}</option>`).join('\n')}
+			</select></label>
+		</form>
+		<textarea class="code" id="embed-code" rows="4" readonly aria-label="${escape(t('Copy code'))}">${escape(code)}</textarea>
+		<button class="play" type="button" id="embed-copy">${t('Copy code')}</button>
+		<h2>${t('Preview')}</h2>
+		<div class="preview" id="embed-preview">${preview}</div>
+		<h2>${t('Good to know')}</h2>
+		<ul>
+			<li>${t('The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.')}</li>
+			<li>${t('It speaks the language of the browser of your visitor, and keeps the statistics in that browser. Nothing is sent to us or to you.')}</li>
+			<li>${t('Embedding is free, also on commercial websites. The line under the game links back to us; you may remove it, but we would like you to keep it.')}</li>
+		</ul>
+		<script>
+		(function () {
+			var data = ${json(data)};
+			${embedCode.toString().split('\n').join('\n\t\t\t')}
+			var game = document.getElementById('embed-game'), size = document.getElementById('embed-size');
+			var code = document.getElementById('embed-code'), copy = document.getElementById('embed-copy'), preview = document.getElementById('embed-preview');
+			// the game and size in the preview, made by this script; the browser may bring back other choices after a reload
+			var shown = '0 ';
+			function update() {
+				var g = data.games[game.value], wh = size.value.split('x');
+				var o = { src: data.site + g.src.slice(${up.length}), name: g.name, link: g.link, from: data.from, width: wh[0], height: wh[1] };
+				code.value = embedCode(o);
+				if (shown == game.value + ' ' + size.value) return;
+				shown = game.value + ' ' + size.value;
+				o.src = g.src;
+				preview.innerHTML = embedCode(o);
+			}
+			game.onchange = size.onchange = update;
+			code.onfocus = function () { code.select(); };
+			copy.onclick = function () {
+				code.select();
+				var done = function () { copy.textContent = ${json(t('Copied'))}; setTimeout(function () { copy.textContent = ${json(t('Copy code'))}; }, 2000); };
+				if (navigator.clipboard) navigator.clipboard.writeText(code.value).then(done); else { document.execCommand('copy'); done(); }
+			};
+			update();
+		})();
+		</script>`;
+    const ld = {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: t('Embed a game on your website'),
+        url: site + folder(lang) + path,
+        description,
+        inLanguage: lang,
+        publisher: organization,
+    };
+    return layout({ path, pageTitle: t('Embed a game on your website') + ' | AceCardGames', description, image: 'img/icon-512.png', body, ld });
+}
+
 const write = (path, content) => writeFileSync(new URL('web/' + path, root), content);
 const urls = [''];
 for (const code of Object.keys(languages)) {
@@ -280,9 +374,10 @@ for (const code of Object.keys(languages)) {
     if (code != 'en') mkdirSync(new URL('web/' + code + '/', root), { recursive: true });
     for (const game of games) write(folder(code) + game.page + '.html', gamePage(game));
     write(folder(code) + 'games.html', gamesPage());
-    urls.push(folder(code) + 'games.html', ...games.map((g) => folder(code) + g.page + '.html'));
+    write(folder(code) + 'embed.html', embedPage());
+    urls.push(folder(code) + 'games.html', ...games.map((g) => folder(code) + g.page + '.html'), folder(code) + 'embed.html');
 }
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map((u) => '\t<url><loc>' + site + u + '</loc></url>').join('\n') + '\n</urlset>\n');
 write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + site + 'sitemap.xml\n');
-console.log('web: pages of ' + games.length + ' games and games.html in ' + Object.keys(languages).join(', ') + ', sitemap.xml and robots.txt');
+console.log('web: pages of ' + games.length + ' games, games.html and embed.html in ' + Object.keys(languages).join(', ') + ', sitemap.xml and robots.txt');

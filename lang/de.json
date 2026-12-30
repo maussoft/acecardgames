@@ -193,7 +193,21 @@
     "Klondike": "Klondike",
     "Open games": "Offene Spiele",
     "Spider": "Spider",
-    "Ctrl": "Strg"
+    "Ctrl": "Strg",
+    "{0} by {1} pixels": "{0} mal {1} Pixel",
+    "{0} from {1}": "{0} von {1}",
+    "Copied": "Kopiert",
+    "Copy code": "Code kopieren",
+    "Embed {0} solitaire card games on your website for free: copy the code of Klondike, FreeCell, Spider and more. No account and no tracking.": "Binde {0} Solitär-Kartenspiele kostenlos auf deiner Website ein: kopiere den Code von Klondike, FreeCell, Spider und mehr. Kein Konto und kein Tracking.",
+    "Embed a game on your website": "Ein Spiel auf deiner Website einbinden",
+    "Embedding is free, also on commercial websites. The line under the game links back to us; you may remove it, but we would like you to keep it.": "Das Einbinden ist kostenlos, auch auf kommerziellen Websites. Die Zeile unter dem Spiel verlinkt auf uns; du darfst sie entfernen, aber wir freuen uns, wenn du sie stehen lässt.",
+    "Fits the width of the page": "Passt sich der Breite der Seite an",
+    "Good to know": "Gut zu wissen",
+    "It speaks the language of the browser of your visitor, and keeps the statistics in that browser. Nothing is sent to us or to you.": "Es spricht die Sprache des Browsers deiner Besucher und speichert die Statistik in diesem Browser. Nichts wird an uns oder an dich gesendet.",
+    "Preview": "Vorschau",
+    "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Stelle jedes der {0} Spiele kostenlos auf deine eigene Website oder deinen Blog. Wähle ein Spiel und eine Größe, kopiere den Code und füge ihn in deine Seite ein.",
+    "Size": "Größe",
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Das Spiel läuft in einem Rahmen mit allem, was es kann: Tipps, Rückgängig, die Demo, die Statistik und das Spiel des Tages."
   },
   "rules": {
     "intro": "In den meisten Spielen legst du auf den **Ablagestapeln** (den leeren Stapeln mit einem Kreis) die Karten einer Farbe vom Ass bis zum König ab.",

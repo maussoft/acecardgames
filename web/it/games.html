@@ -144,6 +144,12 @@
 	.games small { display: block; color: #5b6b61; }
 	footer { margin-top: 48px; padding-top: 16px; padding-bottom: 32px; border-top: 1px solid #c9d8ce; font-size: 14px; color: #5b6b61; }
 	footer .languages a { margin-right: 10px; }
+	.embed { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 24px 0 12px; }
+	.embed label { display: flex; flex-direction: column; font-weight: 600; font-size: 14px; }
+	.embed select { font: inherit; font-weight: normal; font-size: 16px; padding: 6px 8px; border: 1px solid #c9d8ce; border-radius: 6px; background: #fff; min-width: 240px; }
+	textarea.code { display: block; width: 100%; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 12px; border: 1px solid #c9d8ce; border-radius: 8px; background: #fff; resize: vertical; }
+	button.play { border: 0; cursor: pointer; font-family: inherit; margin-top: 12px; }
+	.preview { margin: 24px 0; }
 	@media (max-width: 600px) { h1 { font-size: 28px; } header .bar a:not(.home) { display: none; } }
 </style>
 	<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js');</script>
@@ -201,7 +207,7 @@
 	</main>
 	<footer>
 		<p class="languages"><a href="../games.html" hreflang="en">English</a> <a href="../de/games.html" hreflang="de">Deutsch</a> <a href="../es/games.html" hreflang="es">Español</a> <a href="../fr/games.html" hreflang="fr">Français</a> <b>Italiano</b> <a href="../nl/games.html" hreflang="nl">Nederlands</a> <a href="../pl/games.html" hreflang="pl">Polski</a> <a href="../pt/games.html" hreflang="pt">Português</a></p>
-		<p>AceCardGames: 13 solitari classici con le carte, online dal 2003. Gratis e <a href="https://github.com/maussoft/acecardgames">open source</a>. &copy; 2026 Maussoft B.V.</p>
+		<p>AceCardGames: 13 solitari classici con le carte, online dal 2003. Gratis e <a href="https://github.com/maussoft/acecardgames">open source</a>. <a href="./embed.html">Inserisci un gioco nel tuo sito</a>. &copy; 2026 Maussoft B.V.</p>
 	</footer>
 </body>
 

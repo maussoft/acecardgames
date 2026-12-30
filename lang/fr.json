@@ -193,7 +193,21 @@
     "Klondike": "Klondike",
     "Open games": "Jeux à découvert",
     "Spider": "Spider",
-    "Ctrl": "Ctrl"
+    "Ctrl": "Ctrl",
+    "{0} by {1} pixels": "{0} sur {1} pixels",
+    "{0} from {1}": "{0} sur {1}",
+    "Copied": "Copié",
+    "Copy code": "Copier le code",
+    "Embed {0} solitaire card games on your website for free: copy the code of Klondike, FreeCell, Spider and more. No account and no tracking.": "Intégrez {0} jeux de solitaire gratuitement sur votre site : copiez le code de Klondike, FreeCell, Spider et d’autres. Sans compte et sans pistage.",
+    "Embed a game on your website": "Intégrer un jeu sur votre site",
+    "Embedding is free, also on commercial websites. The line under the game links back to us; you may remove it, but we would like you to keep it.": "L’intégration est gratuite, même sur un site commercial. La ligne sous le jeu renvoie vers nous ; vous pouvez la retirer, mais nous aimerions que vous la gardiez.",
+    "Fits the width of the page": "S’adapte à la largeur de la page",
+    "Good to know": "Bon à savoir",
+    "It speaks the language of the browser of your visitor, and keeps the statistics in that browser. Nothing is sent to us or to you.": "Il parle la langue du navigateur de votre visiteur et garde les statistiques dans ce navigateur. Rien n’est envoyé, ni à nous ni à vous.",
+    "Preview": "Aperçu",
+    "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Mettez n’importe lequel des {0} jeux sur votre site ou votre blog, gratuitement. Choisissez un jeu et une taille, copiez le code et collez-le dans votre page.",
+    "Size": "Taille",
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Le jeu tourne dans un cadre avec tout ce qu’il propose : indices, annulation, la démo, les statistiques et la partie du jour."
   },
   "rules": {
     "intro": "Dans la plupart des jeux, vous montez les cartes de l'As au Roi, par couleur, sur les **fondations** : les piles vides marquées d'un cercle.",

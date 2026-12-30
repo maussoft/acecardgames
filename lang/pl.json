@@ -193,7 +193,21 @@
     "Klondike": "Klondike",
     "Open games": "Gry otwarte",
     "Spider": "Spider",
-    "Ctrl": "Ctrl"
+    "Ctrl": "Ctrl",
+    "{0} by {1} pixels": "{0} na {1} pikseli",
+    "{0} from {1}": "{0} od {1}",
+    "Copied": "Skopiowano",
+    "Copy code": "Skopiuj kod",
+    "Embed {0} solitaire card games on your website for free: copy the code of Klondike, FreeCell, Spider and more. No account and no tracking.": "Umieść {0} pasjansów za darmo na swojej stronie: skopiuj kod Klondike, FreeCell, Spider i innych. Bez konta i bez śledzenia.",
+    "Embed a game on your website": "Umieść grę na swojej stronie",
+    "Embedding is free, also on commercial websites. The line under the game links back to us; you may remove it, but we would like you to keep it.": "Umieszczanie jest darmowe, także na stronach komercyjnych. Wiersz pod grą prowadzi do nas; możesz go usunąć, ale chcielibyśmy, żeby został.",
+    "Fits the width of the page": "Dopasowuje się do szerokości strony",
+    "Good to know": "Warto wiedzieć",
+    "It speaks the language of the browser of your visitor, and keeps the statistics in that browser. Nothing is sent to us or to you.": "Mówi w języku przeglądarki odwiedzającego i trzyma statystyki w tej przeglądarce. Nic nie jest wysyłane ani do nas, ani do Ciebie.",
+    "Preview": "Podgląd",
+    "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Umieść dowolną z {0} gier na swojej stronie lub blogu, za darmo. Wybierz grę i rozmiar, skopiuj kod i wklej go na swoją stronę.",
+    "Size": "Rozmiar",
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Gra działa w ramce ze wszystkim, co ma: podpowiedziami, cofaniem, demo, statystykami i grą dnia."
   },
   "rules": {
     "intro": "W większości gier układasz karty od asa do króla w tym samym kolorze na **stosach docelowych**: pustych miejscach oznaczonych kółkiem.",

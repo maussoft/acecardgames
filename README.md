@@ -38,6 +38,7 @@
 - **Four players** on one device, each with their own statistics
 - **Eight languages**: English, Dutch, German, French, Spanish, Italian, Portuguese and Polish, following the browser or chosen under Options
 - **Works offline**, also when installed as an app
+- **Embed any game** on your own website, with the code from the [embed page](https://www.acecardgames.com/embed.html)
 - **Nothing leaves your browser**: no server, no account, no tracking
 
 ## The games

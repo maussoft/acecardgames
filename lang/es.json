@@ -193,7 +193,21 @@
     "Klondike": "Klondike",
     "Open games": "Juegos abiertos",
     "Spider": "Spider",
-    "Ctrl": "Ctrl"
+    "Ctrl": "Ctrl",
+    "{0} by {1} pixels": "{0} por {1} píxeles",
+    "{0} from {1}": "{0} de {1}",
+    "Copied": "Copiado",
+    "Copy code": "Copiar el código",
+    "Embed {0} solitaire card games on your website for free: copy the code of Klondike, FreeCell, Spider and more. No account and no tracking.": "Inserta {0} solitarios de cartas gratis en tu web: copia el código de Klondike, FreeCell, Spider y más. Sin cuenta y sin rastreo.",
+    "Embed a game on your website": "Inserta un juego en tu web",
+    "Embedding is free, also on commercial websites. The line under the game links back to us; you may remove it, but we would like you to keep it.": "Insertarlo es gratis, también en webs comerciales. La línea bajo el juego enlaza con nosotros; puedes quitarla, pero nos gustaría que la dejaras.",
+    "Fits the width of the page": "Se ajusta al ancho de la página",
+    "Good to know": "Bueno saber",
+    "It speaks the language of the browser of your visitor, and keeps the statistics in that browser. Nothing is sent to us or to you.": "Habla el idioma del navegador de tu visitante y guarda las estadísticas en ese navegador. No se envía nada, ni a nosotros ni a ti.",
+    "Preview": "Vista previa",
+    "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Pon cualquiera de los {0} juegos en tu propia web o blog, gratis. Elige un juego y un tamaño, copia el código y pégalo en tu página.",
+    "Size": "Tamaño",
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "El juego funciona en un marco con todo lo que tiene: pistas, deshacer, la demostración, las estadísticas y la partida del día."
   },
   "rules": {
     "intro": "En la mayoría de los juegos construyes del As al Rey por palos en las **fundaciones**: los montones vacíos con un círculo.",

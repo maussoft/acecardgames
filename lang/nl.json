@@ -193,7 +193,21 @@
     "Klondike": "Klondike",
     "Open games": "Open spellen",
     "Spider": "Spider",
-    "Ctrl": "Ctrl"
+    "Ctrl": "Ctrl",
+    "{0} by {1} pixels": "{0} bij {1} pixels",
+    "{0} from {1}": "{0} van {1}",
+    "Copied": "Gekopieerd",
+    "Copy code": "Kopieer de code",
+    "Embed {0} solitaire card games on your website for free: copy the code of Klondike, FreeCell, Spider and more. No account and no tracking.": "Zet {0} patiencespellen gratis op je website: kopieer de code van Klondike, FreeCell, Spider en meer. Geen account en geen tracking.",
+    "Embed a game on your website": "Zet een spel op je website",
+    "Embedding is free, also on commercial websites. The line under the game links back to us; you may remove it, but we would like you to keep it.": "Insluiten is gratis, ook op commerciële websites. De regel onder het spel linkt naar ons; je mag hem weghalen, maar we zien hem graag staan.",
+    "Fits the width of the page": "Past in de breedte van de pagina",
+    "Good to know": "Goed om te weten",
+    "It speaks the language of the browser of your visitor, and keeps the statistics in that browser. Nothing is sent to us or to you.": "Het spreekt de taal van de browser van je bezoeker en bewaart de statistieken in die browser. Er wordt niets naar ons of naar jou gestuurd.",
+    "Preview": "Voorbeeld",
+    "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Zet elk van de {0} spellen gratis op je eigen website of blog. Kies een spel en een grootte, kopieer de code en plak hem in je pagina.",
+    "Size": "Grootte",
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Het spel speelt in een frame met alles erop en eraan: hints, ongedaan maken, de demo, statistieken en het spel van de dag."
   },
   "rules": {
     "intro": "In de meeste spellen bouw je op de **basisstapels** van aas tot heer in dezelfde kleur: de lege stapels met een cirkel.",

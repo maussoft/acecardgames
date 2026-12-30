@@ -193,7 +193,21 @@
     "Klondike": "Klondike",
     "Open games": "Solitari scoperti",
     "Spider": "Spider",
-    "Ctrl": "Ctrl"
+    "Ctrl": "Ctrl",
+    "{0} by {1} pixels": "{0} per {1} pixel",
+    "{0} from {1}": "{0} da {1}",
+    "Copied": "Copiato",
+    "Copy code": "Copia il codice",
+    "Embed {0} solitaire card games on your website for free: copy the code of Klondike, FreeCell, Spider and more. No account and no tracking.": "Inserisci {0} solitari con le carte gratis nel tuo sito: copia il codice di Klondike, FreeCell, Spider e altri. Nessun account e nessun tracciamento.",
+    "Embed a game on your website": "Inserisci un gioco nel tuo sito",
+    "Embedding is free, also on commercial websites. The line under the game links back to us; you may remove it, but we would like you to keep it.": "L’inserimento è gratuito, anche su siti commerciali. La riga sotto il gioco rimanda a noi; puoi toglierla, ma ci farebbe piacere se la lasciassi.",
+    "Fits the width of the page": "Si adatta alla larghezza della pagina",
+    "Good to know": "Buono a sapersi",
+    "It speaks the language of the browser of your visitor, and keeps the statistics in that browser. Nothing is sent to us or to you.": "Parla la lingua del browser del tuo visitatore e conserva le statistiche in quel browser. Non viene inviato nulla, né a noi né a te.",
+    "Preview": "Anteprima",
+    "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Metti uno qualsiasi dei {0} giochi sul tuo sito o blog, gratis. Scegli un gioco e una dimensione, copia il codice e incollalo nella tua pagina.",
+    "Size": "Dimensione",
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Il gioco funziona in un riquadro con tutto ciò che offre: suggerimenti, annulla mossa, la demo, le statistiche e la partita del giorno."
   },
   "rules": {
     "intro": "Nella maggior parte dei giochi costruisci dall'Asso al Re dello stesso seme sulle **fondazioni**: le pile vuote con un cerchio.",
