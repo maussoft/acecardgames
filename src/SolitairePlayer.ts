@@ -1151,7 +1151,7 @@ export class SolitairePlayer {
         var offset = monthOffset;
         var today = Store.today();
         var selected = today;
-        var playable = function (date: string): boolean { return date <= today && _this.dailyNumber(type, date) > 0; };
+        var playable = function (date: string): boolean { return _this.dailyNumber(type, date) > 0; };
         // the names of the months and days come from the browser, in the language of the game
         var dateText = function (d: Date, how: Intl.DateTimeFormatOptions): string { var s = d.toLocaleDateString(I18n.lang, how); return s.charAt(0).toUpperCase() + s.slice(1); };
         var resultText: { [r: string]: string } = { won: t('Won'), played: t('Played, not won yet'), '': t('Not played yet') };
@@ -1174,7 +1174,7 @@ export class SolitairePlayer {
                 if (date == today) cls += ' today';
                 if (date == selected) cls += ' selected';
                 if (playable(date)) html += '<a href="#" class="' + cls + '" data-action="pick" data-value="' + date + '">' + d + '</a>';
-                else html += '<span class="' + cls + ' off">' + d + '</span>'; // to come, or no game
+                else html += '<span class="' + cls + ' off">' + d + '</span>'; // no game
             }
             html += '</div>';
             html += '<div class="cal-legend"><span><i class="dot won"></i>' + t('Won') + '</span><span><i class="dot played"></i>' + t('Played, not won yet') + '</span><span><i class="dot today"></i>' + t('Today') + '</span></div>';
