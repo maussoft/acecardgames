@@ -4217,7 +4217,7 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
                 dialog.setContent(render());
                 return true;
             };
-            var dialog = new PanelDialog_js_1.PanelDialog(this, (0, I18n_js_6.t)('Game of the Day') + ' - ' + title, render(), {
+            var dialog = new PanelDialog_js_1.PanelDialog(this, (0, I18n_js_6.t)('Game of the Day') + ' <span class="dlg-sub">(' + this.escape(Store_js_1.Store.playerName(player)) + ')</span>', render(), {
                 prev: function () { offset--; return update(); },
                 next: function () { offset++; return update(); },
                 today: function () { offset = 0; selected = today; return update(); },

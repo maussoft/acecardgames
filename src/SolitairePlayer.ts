@@ -1199,7 +1199,7 @@ export class SolitairePlayer {
             dialog.setContent(render());
             return true;
         };
-        var dialog = new PanelDialog(this, t('Game of the Day') + ' - ' + title, render(), {
+        var dialog = new PanelDialog(this, t('Game of the Day') + ' <span class="dlg-sub">(' + this.escape(Store.playerName(player)) + ')</span>', render(), {
             prev: function () { offset--; return update(); },
             next: function () { offset++; return update(); },
             today: function () { offset = 0; selected = today; return update(); },
