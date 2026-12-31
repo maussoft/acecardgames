@@ -222,7 +222,7 @@ ${hasScreenshot(game) ? `\t\t<a class="shot" href="${play}"><img src="${up + ima
 		</ul>
 		<h2>${escape(t('How to play {0}', title(game)))}</h2>
 ${[...paragraphs(rules('intro')), ...rest].map((p) => '\t\t<p>' + inline(p) + '</p>').join('\n')}
-		<p>${t('Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.')}</p>
+		<p>${t('Winnable is how many of the first 10,000 games the solver of cards4win won. The same rules are in the game under Help, Rules.')}</p>
 		<p><a class="play" href="${play}">${t('Play now')}</a></p>
 		<h2>${t('Playing on AceCardGames')}</h2>
 		<ul>

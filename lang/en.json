@@ -151,7 +151,7 @@
     "Two decks, 104 cards": "Two decks, 104 cards",
     "Difficulty": "Difficulty",
     "How to play {0}": "How to play {0}",
-    "Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.",
+    "Winnable is how many of the first 10,000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Winnable is how many of the first 10,000 games the solver of cards4win won. The same rules are in the game under Help, Rules.",
     "Play now": "Play now",
     "Playing on AceCardGames": "Playing on AceCardGames",
     "Other solitaire games": "Other solitaire games",

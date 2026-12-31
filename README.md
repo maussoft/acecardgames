@@ -45,21 +45,21 @@
 
 | Game | Group | Decks | Winnable |
 | --- | --- | :---: | :---: |
-| [Klondike Draw One](RULES.md#klondike-draw-one) | Klondike | 1 | 81% |
+| [Klondike Draw One](RULES.md#klondike-draw-one) | Klondike | 1 | 80% |
 | [Klondike Draw Three](RULES.md#klondike-draw-three) | Klondike | 1 | 74% |
-| [Pas Seul](RULES.md#pas-seul) | Klondike | 1 | 79% |
-| [Yukon](RULES.md#yukon) | Klondike | 1 | 87% |
+| [Pas Seul](RULES.md#pas-seul) | Klondike | 1 | 78% |
+| [Yukon](RULES.md#yukon) | Klondike | 1 | 86% |
 | [FreeCell](RULES.md#freecell) | FreeCell | 1 | 100% |
 | [Eight Off](RULES.md#eight-off) | FreeCell | 1 | 100% |
-| [Baker's Dozen](RULES.md#bakers-dozen) | Open games | 1 | 91% |
+| [Baker's Dozen](RULES.md#bakers-dozen) | Open games | 1 | 90% |
 | [Fortress](RULES.md#fortress) | Open games | 1 | 99% |
 | [Spider One Suit](RULES.md#spider-one-suit) | Spider | 2 | 100% |
 | [Spider Two Suits](RULES.md#spider-two-suits) | Spider | 2 | 99% |
-| [Spider Four Suits](RULES.md#spider-four-suits) | Spider | 2 | 74% |
+| [Spider Four Suits](RULES.md#spider-four-suits) | Spider | 2 | 72% |
 | [Carpet](RULES.md#carpet) | More games | 1 | 95% |
-| [Golf](RULES.md#golf) | More games | 1 | 66% |
+| [Golf](RULES.md#golf) | More games | 1 | 64% |
 
-Winnable is how many of the first 2000 games the solver of [cards4win](https://github.com/maussoft/cards4win) won. The rules of every game are in [RULES.md](RULES.md), and in the game under Help, Rules.
+Winnable is how many of the first 10,000 games the solver of [cards4win](https://github.com/maussoft/cards4win) won. The rules of every game are in [RULES.md](RULES.md), and in the game under Help, Rules.
 
 ## FAQ
 

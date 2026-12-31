@@ -207,7 +207,7 @@
     "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Il gioco funziona in un riquadro con tutto ciò che offre: suggerimenti, annulla mossa, la demo, le statistiche e la partita del giorno.",
     "Winnable": "Vincibile",
     "{0}% of the games can be won": "Il {0}% delle partite si può vincere",
-    "Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Vincibile indica quante delle prime 2000 partite ha vinto il risolutore di cards4win. Le stesse regole si trovano nel gioco sotto Aiuto, Regole."
+    "Winnable is how many of the first 10,000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Vincibile indica quante delle prime 10.000 partite ha vinto il risolutore di cards4win. Le stesse regole si trovano nel gioco sotto Aiuto, Regole."
   },
   "rules": {
     "intro": "Nella maggior parte dei giochi costruisci dall'Asso al Re dello stesso seme sulle **fondazioni**: le pile vuote con un cerchio.",
