@@ -45,16 +45,16 @@
 
 | Game | Group | Decks | Winnable |
 | --- | --- | :---: | :---: |
-| [Klondike Draw One](RULES.md#klondike-draw-one) | Klondike | 1 | 79% |
-| [Klondike Draw Three](RULES.md#klondike-draw-three) | Klondike | 1 | 73% |
-| [Pas Seul](RULES.md#pas-seul) | Klondike | 1 | 67% |
-| [Yukon](RULES.md#yukon) | Klondike | 1 | 86% |
+| [Klondike Draw One](RULES.md#klondike-draw-one) | Klondike | 1 | 81% |
+| [Klondike Draw Three](RULES.md#klondike-draw-three) | Klondike | 1 | 74% |
+| [Pas Seul](RULES.md#pas-seul) | Klondike | 1 | 79% |
+| [Yukon](RULES.md#yukon) | Klondike | 1 | 87% |
 | [FreeCell](RULES.md#freecell) | FreeCell | 1 | 100% |
 | [Eight Off](RULES.md#eight-off) | FreeCell | 1 | 100% |
 | [Baker's Dozen](RULES.md#bakers-dozen) | Open games | 1 | 80% |
-| [Fortress](RULES.md#fortress) | Open games | 1 | 93% |
+| [Fortress](RULES.md#fortress) | Open games | 1 | 99% |
 | [Spider One Suit](RULES.md#spider-one-suit) | Spider | 2 | 100% |
-| [Spider Two Suits](RULES.md#spider-two-suits) | Spider | 2 | 97% |
+| [Spider Two Suits](RULES.md#spider-two-suits) | Spider | 2 | 99% |
 | [Spider Four Suits](RULES.md#spider-four-suits) | Spider | 2 | 52% |
 | [Carpet](RULES.md#carpet) | More games | 1 | 95% |
 | [Golf](RULES.md#golf) | More games | 1 | 66% |

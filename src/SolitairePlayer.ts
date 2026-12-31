@@ -1081,9 +1081,8 @@ export class SolitairePlayer {
     private showGames(): void {
         var _this = this;
         var row = function (g: GameInfo): string {
-            var rate = Math.round(g.winRate * 100);
-            var level = rate >= 40 ? 'easy' : (rate >= 10 ? 'medium' : 'hard');
             var pct = g.winnable;
+            var level = pct >= 90 ? 'easy' : (pct >= 70 ? 'medium' : 'hard');
             var current = !_this.picking && g.type == _this.cardGame.type;
             var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
             html += '<span class="gl-name">' + t(g.title) + (current ? '<span class="gl-tag">' + t('Playing') + '</span>' : '') + '</span>';

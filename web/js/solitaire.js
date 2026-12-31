@@ -2066,18 +2066,18 @@ define("GameCatalog", ["require", "exports", "Games/Klondike", "Games/KlondikeDr
             throw "Unknown solitaire game type: " + type;
         };
         GameCatalog.games = [
-            { type: 'klondike', title: 'Klondike Draw Three', winRate: 0.2, winnable: 73, group: 'Klondike' },
-            { type: 'klondike-draw-one', title: 'Klondike Draw One', winRate: 0.33, winnable: 79, group: 'Klondike' },
+            { type: 'klondike', title: 'Klondike Draw Three', winRate: 0.2, winnable: 74, group: 'Klondike' },
+            { type: 'klondike-draw-one', title: 'Klondike Draw One', winRate: 0.33, winnable: 81, group: 'Klondike' },
             { type: 'free-cell', title: 'FreeCell', winRate: 0.33, winnable: 100, group: 'FreeCell' },
             { type: 'bakers-dozen', title: "Baker's Dozen", winRate: 0.2, winnable: 80, group: 'Open games' },
-            { type: 'yukon', title: 'Yukon', winRate: 0.04, winnable: 86, group: 'Klondike' },
+            { type: 'yukon', title: 'Yukon', winRate: 0.04, winnable: 87, group: 'Klondike' },
             { type: 'carpet', title: 'Carpet', winRate: 0.5, winnable: 95, group: 'More games' },
-            { type: 'pas-seul', title: 'Pas Seul', winRate: 0.1, winnable: 67, group: 'Klondike' },
+            { type: 'pas-seul', title: 'Pas Seul', winRate: 0.1, winnable: 79, group: 'Klondike' },
             { type: 'golf', title: 'Golf', winRate: 0.04, winnable: 66, group: 'More games' },
             { type: 'eight-off', title: 'Eight Off', winRate: 0.33, winnable: 100, group: 'FreeCell' },
-            { type: 'fortress', title: 'Fortress', winRate: 0.01, winnable: 93, group: 'Open games' },
+            { type: 'fortress', title: 'Fortress', winRate: 0.01, winnable: 99, group: 'Open games' },
             { type: 'spider-four-suits', title: 'Spider Four Suits', winRate: 0.05, winnable: 52, group: 'Spider' },
-            { type: 'spider-two-suits', title: 'Spider Two Suits', winRate: 0.2, winnable: 97, group: 'Spider' },
+            { type: 'spider-two-suits', title: 'Spider Two Suits', winRate: 0.2, winnable: 99, group: 'Spider' },
             { type: 'spider-one-suit', title: 'Spider One Suit', winRate: 0.67, winnable: 100, group: 'Spider' },
         ];
         // the groups in the list of games; within a group the games are listed easiest first
@@ -4091,9 +4091,8 @@ define("SolitairePlayer", ["require", "exports", "Rectangle", "Dialogs/AlertDial
         SolitairePlayer.prototype.showGames = function () {
             var _this = this;
             var row = function (g) {
-                var rate = Math.round(g.winRate * 100);
-                var level = rate >= 40 ? 'easy' : (rate >= 10 ? 'medium' : 'hard');
                 var pct = g.winnable;
+                var level = pct >= 90 ? 'easy' : (pct >= 70 ? 'medium' : 'hard');
                 var current = !_this.picking && g.type == _this.cardGame.type;
                 var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
                 html += '<span class="gl-name">' + (0, I18n_js_6.t)(g.title) + (current ? '<span class="gl-tag">' + (0, I18n_js_6.t)('Playing') + '</span>' : '') + '</span>';
