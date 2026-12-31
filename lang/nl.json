@@ -81,8 +81,6 @@
     "Restart": "Opnieuw beginnen",
     "Do you want to stop playing? A game you started counts as lost.": "Wil je stoppen met spelen? Een begonnen spel telt als verloren.",
     "Playing": "Bezig",
-    "About {0}% of the games can be won": "Ongeveer {0}% van de spellen is te winnen",
-    "Win chance": "Winkans",
     "Select a game": "Kies een spel",
     "Won": "Gewonnen",
     "Played, not won yet": "Gespeeld, nog niet gewonnen",
@@ -149,9 +147,7 @@
     "One deck, 52 cards": "Eén spel, 52 kaarten",
     "Two decks, 104 cards": "Twee spellen, 104 kaarten",
     "Difficulty": "Moeilijkheid",
-    "About {0}": "Over {0}",
     "How to play {0}": "Zo speel je {0}",
-    "The win chance is a rough estimate for a good player. The same rules are in the game under Help, Rules.": "De winkans is een ruwe schatting voor een goede speler. Dezelfde spelregels staan in het spel onder Help, Spelregels.",
     "Play now": "Nu spelen",
     "Playing on AceCardGames": "Spelen op AceCardGames",
     "Other solitaire games": "Andere patiencespellen",
@@ -208,7 +204,10 @@
     "Preview": "Voorbeeld",
     "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Zet elk van de {0} spellen gratis op je eigen website of blog. Kies een spel en een grootte, kopieer de code en plak hem in je pagina.",
     "Size": "Grootte",
-    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Het spel speelt in een frame met alles erop en eraan: hints, ongedaan maken, de demo, statistieken en het spel van de dag."
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Het spel speelt in een frame met alles erop en eraan: hints, ongedaan maken, de demo, statistieken en het spel van de dag.",
+    "Winnable": "Winbaar",
+    "{0}% of the games can be won": "{0}% van de spellen is te winnen",
+    "Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Winbaar is hoeveel van de eerste 2000 spellen de solver van cards4win won. Dezelfde spelregels staan in het spel onder Help, Spelregels."
   },
   "rules": {
     "intro": "In de meeste spellen bouw je op de **basisstapels** van aas tot heer in dezelfde kleur: de lege stapels met een cirkel.",

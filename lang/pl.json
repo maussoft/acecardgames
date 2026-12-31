@@ -81,8 +81,6 @@
     "Restart": "Od nowa",
     "Do you want to stop playing? A game you started counts as lost.": "Czy chcesz przestać grać? Rozpoczęta gra zostanie zaliczona jako przegrana.",
     "Playing": "W grze",
-    "About {0}% of the games can be won": "Około {0}% gier można wygrać",
-    "Win chance": "Szansa na wygraną",
     "Select a game": "Wybierz grę",
     "Won": "Wygrane",
     "Played, not won yet": "Rozegrana, jeszcze nie wygrana",
@@ -149,9 +147,7 @@
     "One deck, 52 cards": "Jedna talia, 52 karty",
     "Two decks, 104 cards": "Dwie talie, 104 karty",
     "Difficulty": "Trudność",
-    "About {0}": "Około {0}",
     "How to play {0}": "Jak grać: {0}",
-    "The win chance is a rough estimate for a good player. The same rules are in the game under Help, Rules.": "Szansa na wygraną to przybliżone oszacowanie dla dobrego gracza. Te same zasady znajdziesz w grze w menu Pomoc, Zasady.",
     "Play now": "Zagraj teraz",
     "Playing on AceCardGames": "Gra na AceCardGames",
     "Other solitaire games": "Inne pasjanse",
@@ -208,7 +204,10 @@
     "Preview": "Podgląd",
     "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Umieść dowolną z {0} gier na swojej stronie lub blogu, za darmo. Wybierz grę i rozmiar, skopiuj kod i wklej go na swoją stronę.",
     "Size": "Rozmiar",
-    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Gra działa w ramce ze wszystkim, co ma: podpowiedziami, cofaniem, demo, statystykami i grą dnia."
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Gra działa w ramce ze wszystkim, co ma: podpowiedziami, cofaniem, demo, statystykami i grą dnia.",
+    "Winnable": "Do wygrania",
+    "{0}% of the games can be won": "{0}% gier można wygrać",
+    "Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Do wygrania to liczba spośród pierwszych 2000 gier, które wygrał solver cards4win. Te same zasady znajdziesz w grze w menu Pomoc, Zasady."
   },
   "rules": {
     "intro": "W większości gier układasz karty od asa do króla w tym samym kolorze na **stosach docelowych**: pustych miejscach oznaczonych kółkiem.",

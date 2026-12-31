@@ -31,10 +31,10 @@ const pages = {
 const catalog = read('src/GameCatalog.ts');
 const groups = JSON.parse(catalog.match(/groups: string\[\] = (\[.*?\]);/)[1].replace(/'/g, '"'));
 const games = [];
-for (const m of catalog.matchAll(/\{ type: '([^']+)', title: (['"])(.+?)\2, winRate: ([\d.]+), group: '([^']+)' \}/g)) {
-    const [, type, , title, winRate, group] = m;
+for (const m of catalog.matchAll(/\{ type: '([^']+)', title: (['"])(.+?)\2, winRate: ([\d.]+), winnable: (\d+), group: '([^']+)' \}/g)) {
+    const [, type, , title, winRate, winnable, group] = m;
     if (!pages[type]) throw new Error('No page for game ' + type);
-    games.push({ type, title, winRate: parseFloat(winRate), group, ...pages[type] });
+    games.push({ type, title, winRate: parseFloat(winRate), winnable: parseInt(winnable), group, ...pages[type] });
 }
 if (games.length != Object.keys(pages).length) throw new Error('Not all games found in src/GameCatalog.ts');
 // by group, easiest first, like the list of games in the game
@@ -78,7 +78,6 @@ const paragraphs = (text) => text.split(/\n\s*\n/).map((p) => p.trim().replace(/
 const plain = (s) => s.replace(/\*\*?(.+?)\*\*?/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 
 const difficulty = (rate) => rate >= 0.5 ? t('Easy') : rate >= 0.2 ? t('Medium') : rate >= 0.05 ? t('Hard') : t('Very hard');
-const percent = (rate) => Math.round(rate * 100) + '%';
 // the name people search for: Klondike Solitaire (Draw One), Spider Solitaire (Two Suits), Golf Solitaire
 const englishName = (game) => /^(Klondike|Spider) /.test(game.title) ? game.title.replace(/^(\w+) (.*)$/, '$1 Solitaire ($2)') : game.title + ' Solitaire';
 const name = (game) => t(englishName(game));
@@ -219,11 +218,11 @@ ${hasScreenshot(game) ? `\t\t<a class="shot" href="${play}"><img src="${up + ima
 			<li><b>${t('Family')}</b>${escape(group(game.group))}</li>
 			<li><b>${t('Decks')}</b>${game.decks == 1 ? t('One deck, 52 cards') : t('Two decks, 104 cards')}</li>
 			<li><b>${t('Difficulty')}</b>${difficulty(game.winRate)}</li>
-			<li><b>${t('Win chance')}</b>${t('About {0}', percent(game.winRate))}</li>
+			<li><b>${t('Winnable')}</b>${game.winnable}%</li>
 		</ul>
 		<h2>${escape(t('How to play {0}', title(game)))}</h2>
 ${[...paragraphs(rules('intro')), ...rest].map((p) => '\t\t<p>' + inline(p) + '</p>').join('\n')}
-		<p>${t('The win chance is a rough estimate for a good player. The same rules are in the game under Help, Rules.')}</p>
+		<p>${t('Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.')}</p>
 		<p><a class="play" href="${play}">${t('Play now')}</a></p>
 		<h2>${t('Playing on AceCardGames')}</h2>
 		<ul>

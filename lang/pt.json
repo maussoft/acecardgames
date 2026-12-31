@@ -81,8 +81,6 @@
     "Restart": "Reiniciar",
     "Do you want to stop playing? A game you started counts as lost.": "Deseja parar de jogar? Um jogo iniciado conta como perdido.",
     "Playing": "Jogando",
-    "About {0}% of the games can be won": "Cerca de {0}% dos jogos podem ser ganhos",
-    "Win chance": "Chance de vitória",
     "Select a game": "Escolha um jogo",
     "Won": "Ganho",
     "Played, not won yet": "Jogado, ainda não ganho",
@@ -149,9 +147,7 @@
     "One deck, 52 cards": "Um baralho, 52 cartas",
     "Two decks, 104 cards": "Dois baralhos, 104 cartas",
     "Difficulty": "Dificuldade",
-    "About {0}": "Cerca de {0}",
     "How to play {0}": "Como jogar {0}",
-    "The win chance is a rough estimate for a good player. The same rules are in the game under Help, Rules.": "A chance de vitória é uma estimativa aproximada para um bom jogador. As mesmas regras estão no jogo, em Ajuda, Regras.",
     "Play now": "Jogar agora",
     "Playing on AceCardGames": "Jogar no AceCardGames",
     "Other solitaire games": "Outros jogos de paciência",
@@ -208,7 +204,10 @@
     "Preview": "Pré-visualização",
     "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Coloque qualquer um dos {0} jogos no seu site ou blogue, grátis. Escolha um jogo e um tamanho, copie o código e cole-o na sua página.",
     "Size": "Tamanho",
-    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "O jogo corre numa moldura com tudo o que tem: dicas, desfazer, a demonstração, as estatísticas e o jogo do dia."
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "O jogo corre numa moldura com tudo o que tem: dicas, desfazer, a demonstração, as estatísticas e o jogo do dia.",
+    "Winnable": "Vencível",
+    "{0}% of the games can be won": "{0}% dos jogos podem ser ganhos",
+    "Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Vencível é quantos dos primeiros 2000 jogos o solucionador do cards4win ganhou. As mesmas regras estão no jogo, em Ajuda, Regras."
   },
   "rules": {
     "intro": "Na maioria dos jogos, você monta do Ás ao Rei, do mesmo naipe, nas **fundações**: as pilhas vazias com um círculo.",

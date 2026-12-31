@@ -112,7 +112,7 @@ export class Styles {
             '#game .dlg-label { display: block; margin-bottom: 8px; color: var(--dim); }',
             '#game .dlg-input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 6px 12px; font: 16px system-ui, sans-serif; color: var(--text); background: var(--field); border: 1px solid var(--line); border-bottom: 2px solid var(--accent); border-radius: 5px; outline: none; }',
             '#game .dlg-input:focus { border-color: var(--accent); }',
-            // select a game: a rounded box per group, a row per game with the name and the win chance
+            // select a game: a rounded box per group, a row per game with the name and how many deals can be won
             '#game .game-list { display: flex; flex-direction: column; }',
             '#game .gl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); padding: 16px 12px 6px; }',
             '#game .gl-head:first-child { padding-top: 0; }',

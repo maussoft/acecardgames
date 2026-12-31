@@ -1077,23 +1077,24 @@ export class SolitairePlayer {
         return false;
     }
 
-    // every game in a list that scrolls, in groups; every row shows how often the game can be won
+    // every game in a list that scrolls, in groups; every row shows how many of its deals can be won
     private showGames(): void {
         var _this = this;
         var row = function (g: GameInfo): string {
-            var pct = Math.round(g.winRate * 100);
-            var level = pct >= 40 ? 'easy' : (pct >= 10 ? 'medium' : 'hard');
+            var rate = Math.round(g.winRate * 100);
+            var level = rate >= 40 ? 'easy' : (rate >= 10 ? 'medium' : 'hard');
+            var pct = g.winnable;
             var current = !_this.picking && g.type == _this.cardGame.type;
             var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
             html += '<span class="gl-name">' + t(g.title) + (current ? '<span class="gl-tag">' + t('Playing') + '</span>' : '') + '</span>';
-            html += '<span class="gl-chance ' + level + '" title="' + t('About {0}% of the games can be won', Math.max(1, pct)) + '"><span class="gl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="gl-pct">' + Math.max(1, pct) + '%</span></span>';
+            html += '<span class="gl-chance ' + level + '" title="' + t('{0}% of the games can be won', pct) + '"><span class="gl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="gl-pct">' + Math.max(1, pct) + '%</span></span>';
             html += '</div>';
             return html;
         };
         var first = true;
         var group = function (title: string, list: GameInfo[]): string {
             if (!list.length) return '';
-            var html = '<div class="gl-head"><span>' + t(title) + '</span>' + (first ? '<span class="gl-head-chance">' + t('Win chance') + '</span>' : '') + '</div><div class="gl-group">';
+            var html = '<div class="gl-head"><span>' + t(title) + '</span>' + (first ? '<span class="gl-head-chance">' + t('Winnable') + '</span>' : '') + '</div><div class="gl-group">';
             first = false;
             for (var i = 0; i < list.length; i++) html += row(list[i]);
             return html + '</div>';

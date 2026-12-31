@@ -81,8 +81,6 @@
     "Restart": "Ricomincia",
     "Do you want to stop playing? A game you started counts as lost.": "Vuoi smettere di giocare? Una partita iniziata conta come persa.",
     "Playing": "In corso",
-    "About {0}% of the games can be won": "Circa il {0}% delle partite si può vincere",
-    "Win chance": "Probabilità di vittoria",
     "Select a game": "Scegli un gioco",
     "Won": "Vinte",
     "Played, not won yet": "Giocata, non ancora vinta",
@@ -149,9 +147,7 @@
     "One deck, 52 cards": "Un mazzo, 52 carte",
     "Two decks, 104 cards": "Due mazzi, 104 carte",
     "Difficulty": "Difficoltà",
-    "About {0}": "Informazioni su {0}",
     "How to play {0}": "Come si gioca a {0}",
-    "The win chance is a rough estimate for a good player. The same rules are in the game under Help, Rules.": "La probabilità di vittoria è una stima approssimativa per un buon giocatore. Le stesse regole si trovano nel gioco sotto Aiuto, Regole.",
     "Play now": "Gioca ora",
     "Playing on AceCardGames": "Giocare su AceCardGames",
     "Other solitaire games": "Altri solitari",
@@ -208,7 +204,10 @@
     "Preview": "Anteprima",
     "Put any of the {0} games on your own website or blog, for free. Pick a game and a size, copy the code and paste it into your page.": "Metti uno qualsiasi dei {0} giochi sul tuo sito o blog, gratis. Scegli un gioco e una dimensione, copia il codice e incollalo nella tua pagina.",
     "Size": "Dimensione",
-    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Il gioco funziona in un riquadro con tutto ciò che offre: suggerimenti, annulla mossa, la demo, le statistiche e la partita del giorno."
+    "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Il gioco funziona in un riquadro con tutto ciò che offre: suggerimenti, annulla mossa, la demo, le statistiche e la partita del giorno.",
+    "Winnable": "Vincibile",
+    "{0}% of the games can be won": "Il {0}% delle partite si può vincere",
+    "Winnable is how many of the first 2000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Vincibile indica quante delle prime 2000 partite ha vinto il risolutore di cards4win. Le stesse regole si trovano nel gioco sotto Aiuto, Regole."
   },
   "rules": {
     "intro": "Nella maggior parte dei giochi costruisci dall'Asso al Re dello stesso seme sulle **fondazioni**: le pile vuote con un cerchio.",
