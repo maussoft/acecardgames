@@ -61,9 +61,7 @@ const catalog = read('src/GameCatalog.ts');
 for (const m of catalog.matchAll(/title: (['"])(.+?)\1/g)) add(m[2]);
 // the names of the games on their pages (as made by scripts/pages.mjs): Klondike Solitaire (Draw One), Golf Solitaire
 for (const m of catalog.matchAll(/title: (['"])(.+?)\1/g)) add(/^(Klondike|Spider) /.test(m[2]) ? m[2].replace(/^(\w+) (.*)$/, '$1 Solitaire ($2)') : m[2] + ' Solitaire');
-for (const list of ['groups', 'difficulties']) {
-    for (const m of JSON.parse(catalog.match(new RegExp(list + ': string\\[\\] = (\\[.*?\\]);'))[1].replace(/'/g, '"'))) add(m);
-}
+for (const m of JSON.parse(catalog.match(/groups: string\[\] = (\[.*?\]);/)[1].replace(/'/g, '"'))) add(m);
 
 const english = { strings: Object.fromEntries(strings.map((s) => [s, s])), rules };
 writeFileSync(new URL('lang/en.json', root), JSON.stringify(english, null, 2) + '\n');

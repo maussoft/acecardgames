@@ -30,17 +30,15 @@ const pages = {
 // the games, as listed in src/GameCatalog.ts
 const catalog = read('src/GameCatalog.ts');
 const groups = JSON.parse(catalog.match(/groups: string\[\] = (\[.*?\]);/)[1].replace(/'/g, '"'));
-const difficulties = JSON.parse(catalog.match(/difficulties: string\[\] = (\[.*?\]);/)[1].replace(/'/g, '"'));
 const games = [];
-for (const m of catalog.matchAll(/\{ type: '([^']+)', title: (['"])(.+?)\2, winRate: ([\d.]+), difficulty: '([^']+)', winnable: (\d+), group: '([^']+)' \}/g)) {
-    const [, type, , title, winRate, difficulty, winnable, group] = m;
+for (const m of catalog.matchAll(/\{ type: '([^']+)', title: (['"])(.+?)\2, winRate: ([\d.]+), winnable: (\d+), group: '([^']+)' \}/g)) {
+    const [, type, , title, winRate, winnable, group] = m;
     if (!pages[type]) throw new Error('No page for game ' + type);
-    games.push({ type, title, winRate: parseFloat(winRate), difficulty, winnable: parseInt(winnable), group, ...pages[type] });
+    games.push({ type, title, winRate: parseFloat(winRate), winnable: parseInt(winnable), group, ...pages[type] });
 }
 if (games.length != Object.keys(pages).length) throw new Error('Not all games found in src/GameCatalog.ts');
 // by group, easiest first, like the list of games in the game
-games.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) ||
-    difficulties.indexOf(a.difficulty) - difficulties.indexOf(b.difficulty) || b.winRate - a.winRate);
+games.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || b.winRate - a.winRate);
 
 // the rules in English, from RULES.md (as markdown, by the title of the game)
 const parts = read('RULES.md').split(/^## +/m);
@@ -198,7 +196,7 @@ ${body}
 const tile = (game) => {
     const up = lang == 'en' ? './' : '../';
     const img = up + (hasScreenshot(game) ? screenshot(game, 'small') : 'img/logo.svg');
-    return `\t\t\t<li><a href="./${game.page}.html"><img src="${img}" alt="${escape(title(game))}" width="600" height="350" loading="lazy"><span>${escape(title(game))}<small>${escape(group(game.group))}, ${t(game.difficulty).toLowerCase()}</small></span></a></li>`;
+    return `\t\t\t<li><a href="./${game.page}.html"><img src="${img}" alt="${escape(title(game))}" width="600" height="350" loading="lazy"><span>${escape(title(game))}<small>${escape(group(game.group))}</small></span></a></li>`;
 };
 
 const organization = { '@type': 'Organization', name: 'Maussoft B.V.', url: site };
@@ -218,7 +216,6 @@ function gamePage(game) {
 ${hasScreenshot(game) ? `\t\t<a class="shot" href="${play}"><img src="${up + image}" alt="${escape(t('A new game of {0}', title(game)))}" width="1200" height="700"></a>\n` : ''}\t\t<ul class="facts">
 			<li><b>${t('Family')}</b>${escape(group(game.group))}</li>
 			<li><b>${t('Decks')}</b>${game.decks == 1 ? t('One deck, 52 cards') : t('Two decks, 104 cards')}</li>
-			<li><b>${t('Difficulty')}</b>${t(game.difficulty)}</li>
 			<li><b>${t('Winnable')}</b>${game.winnable}%</li>
 		</ul>
 		<h2>${escape(t('How to play {0}', title(game)))}</h2>

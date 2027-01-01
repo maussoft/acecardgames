@@ -27,7 +27,7 @@
 
 ## Features
 
-- **13 solitaire games**, listed by family with how hard they are
+- **13 solitaire games**, listed by family
 - **Works everywhere**: desktop, tablet and phone, with mouse or touch
 - **Hints, undo, redo and a demo** that plays the game for you
 - **Automatic moves** to the foundations, when safe or always

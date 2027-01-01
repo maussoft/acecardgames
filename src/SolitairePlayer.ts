@@ -1089,32 +1089,29 @@ export class SolitairePlayer {
         return false;
     }
 
-    // every game in a list that scrolls, in groups; every row shows how hard the game is
+    // every game in a list that scrolls, in groups
     private showGames(): void {
         var _this = this;
         var row = function (g: GameInfo): string {
             var current = !_this.picking && g.type == _this.cardGame.type;
             var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
             html += '<span class="gl-name">' + t(g.title) + (current ? '<span class="gl-tag">' + t('Playing') + '</span>' : '') + '</span>';
-            html += '<span class="gl-level ' + g.difficulty.toLowerCase() + '">' + t(g.difficulty) + '</span>';
             html += '</div>';
             return html;
         };
-        var first = true;
         var group = function (title: string, list: GameInfo[]): string {
             if (!list.length) return '';
-            var html = '<div class="gl-head"><span>' + t(title) + '</span>' + (first ? '<span class="gl-head-level">' + t('Difficulty') + '</span>' : '') + '</div><div class="gl-group">';
-            first = false;
+            var html = '<div class="gl-head">' + t(title) + '</div><div class="gl-group">';
             for (var i = 0; i < list.length; i++) html += row(list[i]);
             return html + '</div>';
         };
         var render = function (): string {
             // within a group the easiest game comes first
-            first = true;
+            var easiest = function (a: GameInfo, b: GameInfo) { return b.winRate - a.winRate; };
             var html = '<div class="game-list">';
             for (var k = 0; k < GameCatalog.groups.length; k++) {
                 var name = GameCatalog.groups[k];
-                html += group(name, GameCatalog.games.filter(function (g) { return g.group == name; }).sort(GameCatalog.easiest));
+                html += group(name, GameCatalog.games.filter(function (g) { return g.group == name; }).sort(easiest));
             }
             html += '</div>';
             html += PanelDialog.actions(PanelDialog.button(t('Close'), 'close'));

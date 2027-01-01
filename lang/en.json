@@ -82,7 +82,6 @@
     "Restart": "Restart",
     "Do you want to stop playing? A game you started counts as lost.": "Do you want to stop playing? A game you started counts as lost.",
     "Playing": "Playing",
-    "Difficulty": "Difficulty",
     "Select a game": "Select a game",
     "Won": "Won",
     "Played, not won yet": "Played, not won yet",
@@ -202,10 +201,7 @@
     "Klondike": "Klondike",
     "Open games": "Open games",
     "Spider": "Spider",
-    "More games": "More games",
-    "Easy": "Easy",
-    "Medium": "Medium",
-    "Hard": "Hard"
+    "More games": "More games"
   },
   "rules": {
     "intro": "In most games you build from Aces to Kings in suit on the **foundations**: the empty stacks with a circle.",
