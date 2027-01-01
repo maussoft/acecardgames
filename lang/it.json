@@ -128,7 +128,6 @@
     "Easy": "Facile",
     "Medium": "Medio",
     "Hard": "Difficile",
-    "Very hard": "Molto difficile",
     "More games": "Altri giochi",
     "{0} games": "Giochi {0}",
     "Free, in the browser, on desktop, tablet and phone, with mouse or touch": "Gratis, nel browser, su computer, tablet e telefono, con il mouse o il touch",
@@ -206,7 +205,6 @@
     "Size": "Dimensione",
     "The game plays in a frame with everything it has: hints, undo, the demo, statistics and the Game of the Day.": "Il gioco funziona in un riquadro con tutto ciò che offre: suggerimenti, annulla mossa, la demo, le statistiche e la partita del giorno.",
     "Winnable": "Vincibile",
-    "{0}% of the games can be won": "Il {0}% delle partite si può vincere",
     "Winnable is how many of the first 10,000 games the solver of cards4win won. The same rules are in the game under Help, Rules.": "Vincibile indica quante delle prime 10.000 partite ha vinto il risolutore di cards4win. Le stesse regole si trovano nel gioco sotto Aiuto, Regole."
   },
   "rules": {

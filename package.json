@@ -8,9 +8,10 @@
   "scripts": {
     "rules": "node scripts/rules.mjs",
     "daily": "node scripts/daily.mjs",
-    "predev": "npm run rules && npm run daily && npm run pages",
+    "winnable": "node scripts/winnable.mjs",
+    "predev": "npm run rules && npm run daily && npm run winnable && npm run pages",
     "dev": "node_modules/live-server/live-server.js --mount=/src:src web & node_modules/typescript/bin/tsc -w",
-    "build": "npm run rules && npm run daily && npm run pages && node_modules/typescript/bin/tsc",
+    "build": "npm run rules && npm run daily && npm run winnable && npm run pages && node_modules/typescript/bin/tsc",
     "cards": "node scripts/lite-cards.mjs",
     "pages": "node scripts/pages.mjs",
     "screenshots": "node scripts/screenshots.mjs && npm run pages"

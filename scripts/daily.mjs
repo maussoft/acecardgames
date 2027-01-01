@@ -5,16 +5,9 @@
 // day and a number for each game, one that the solver won, or nothing when that game has none that
 // day. The games deal the same here as in cards4win, so the numbers are the same games.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { types } from './types.mjs';
 
 const root = new URL('..', import.meta.url);
-
-// the names of the games in cards4win, and their types here
-const types = {
-    'klondike-1': 'klondike-draw-one', 'klondike-3': 'klondike', 'pas-seul': 'pas-seul', 'yukon': 'yukon',
-    'freecell': 'free-cell', 'eight-off': 'eight-off', 'bakers-dozen': 'bakers-dozen', 'fortress': 'fortress',
-    'spider-1': 'spider-one-suit', 'spider-2': 'spider-two-suits', 'spider-4': 'spider-four-suits',
-    'carpet': 'carpet', 'golf': 'golf',
-};
 
 const fail = (line, message) => { console.error('daily.csv:' + line + ': ' + message); process.exit(1); };
 const rows = readFileSync(new URL('daily.csv', root), 'utf8').trim().split(/\r?\n/).map((r) => r.split(','));

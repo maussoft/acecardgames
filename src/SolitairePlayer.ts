@@ -15,6 +15,7 @@ import { WinAnimation } from "./WinAnimation.js";
 import { Stack } from "./Stack.js";
 import { Rules } from "./Rules.js";
 import { Daily } from "./Daily.js";
+import { Winnable } from "./Winnable.js";
 import { I18n, t } from "./I18n.js";
 import { CardImages } from "./CardImages.js";
 
@@ -120,9 +121,20 @@ export class SolitairePlayer {
 
     // ---------- games and sessions ----------
 
+    // The number of a new game, the same way as in cards4win: a deal that the solver of cards4win won.
+    private randomNumber(type: string): number {
+        var games = Winnable.games[type];
+        if (!games) return Math.floor(Math.random() * 1000000);
+        var bits = atob(games.bits);
+        while (true) {
+            var i = Math.floor(Math.random() * games.count);
+            if (bits.charCodeAt(i >> 3) & (1 << (i & 7))) return i + 1;
+        }
+    }
+
     private createGame(type: string, number: number | false = false, moves: SolitaireMove[] = []): SolitaireGame {
         if (number === false) {
-            number = Math.floor(Math.random() * 1000000);
+            number = this.randomNumber(type);
         }
         return GameCatalog.create(type, number, moves);
     }
@@ -1077,35 +1089,32 @@ export class SolitairePlayer {
         return false;
     }
 
-    // every game in a list that scrolls, in groups; every row shows how many of its deals can be won
+    // every game in a list that scrolls, in groups; every row shows how hard the game is
     private showGames(): void {
         var _this = this;
         var row = function (g: GameInfo): string {
-            var pct = g.winnable;
-            var level = pct >= 90 ? 'easy' : (pct >= 70 ? 'medium' : 'hard');
             var current = !_this.picking && g.type == _this.cardGame.type;
             var html = '<div class="gl-row' + (current ? ' current' : '') + '" data-action="play" data-value="' + g.type + '" role="button" tabindex="0">';
             html += '<span class="gl-name">' + t(g.title) + (current ? '<span class="gl-tag">' + t('Playing') + '</span>' : '') + '</span>';
-            html += '<span class="gl-chance ' + level + '" title="' + t('{0}% of the games can be won', pct) + '"><span class="gl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="gl-pct">' + Math.max(1, pct) + '%</span></span>';
+            html += '<span class="gl-level ' + g.difficulty.toLowerCase() + '">' + t(g.difficulty) + '</span>';
             html += '</div>';
             return html;
         };
         var first = true;
         var group = function (title: string, list: GameInfo[]): string {
             if (!list.length) return '';
-            var html = '<div class="gl-head"><span>' + t(title) + '</span>' + (first ? '<span class="gl-head-chance">' + t('Winnable') + '</span>' : '') + '</div><div class="gl-group">';
+            var html = '<div class="gl-head"><span>' + t(title) + '</span>' + (first ? '<span class="gl-head-level">' + t('Difficulty') + '</span>' : '') + '</div><div class="gl-group">';
             first = false;
             for (var i = 0; i < list.length; i++) html += row(list[i]);
             return html + '</div>';
         };
         var render = function (): string {
             // within a group the easiest game comes first
-            var easiest = function (a: GameInfo, b: GameInfo) { return b.winRate - a.winRate; };
             first = true;
             var html = '<div class="game-list">';
             for (var k = 0; k < GameCatalog.groups.length; k++) {
                 var name = GameCatalog.groups[k];
-                html += group(name, GameCatalog.games.filter(function (g) { return g.group == name; }).sort(easiest));
+                html += group(name, GameCatalog.games.filter(function (g) { return g.group == name; }).sort(GameCatalog.easiest));
             }
             html += '</div>';
             html += PanelDialog.actions(PanelDialog.button(t('Close'), 'close'));

@@ -27,12 +27,13 @@
 
 ## Features
 
-- **13 solitaire games**, from easy (Spider One Suit) to very hard (Fortress)
+- **13 solitaire games**, listed by family with how hard they are
 - **Works everywhere**: desktop, tablet and phone, with mouse or touch
 - **Hints, undo, redo and a demo** that plays the game for you
 - **Automatic moves** to the foundations, when safe or always
 - **Statistics** per game: played, won, streaks, best time and fewest moves
 - **Game of the Day** of every game, a deal that can be won, the same for everyone, with a calendar
+- **New games can always be won**: they are picked from the deals that the solver of cards4win won
 - **Every deal has a number**, so you can replay or share a game
 - **Bookmark any position**: the moves are kept in the address
 - **Four players** on one device, each with their own statistics
@@ -125,6 +126,8 @@ npm run dev
 This compiles the TypeScript in `src` to `web/js/solitaire.js`, watches for changes and serves the game on http://127.0.0.1:8080. Run `npm run build` to compile once.
 
 The rules that the game shows under Help, Rules come from [RULES.md](RULES.md): the build compiles them into `src/Rules.ts` (with `npm run rules`). Edit RULES.md, not the generated file.
+
+A new game is one of the first 32,000 deals that the solver of cards4win won. They are in `winnable.txt`, a copy of `internal/solitaire/winnable.txt` of cards4win, which the build compiles into `src/Winnable.ts` (with `npm run winnable`).
 
 The translations are in `lang`, one JSON file per language (`lang/de.json` and so on) with the texts of the game and of the pages under `strings`, by their English text, and the rules under `rules`, written like RULES.md. In the code a text is written as `t('New Game')`, or `t('Game {0}', number)` with a value. The build makes `lang/en.json` from the code and RULES.md: it lists every text there is to translate, so a new language starts as a copy of it. The build compiles the translations into `src/Translations.ts` and lists the texts that are missing in a language; those show in English. To add a language, add its file and its name in `src/I18n.ts`.
 
