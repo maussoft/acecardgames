@@ -1272,7 +1272,6 @@ export class SolitairePlayer {
         html += '<div>' + t('Thirteen classic solitaire card games in the browser.') + '</div>';
         html += '<div>&copy; ' + year + ' Maussoft B.V. (' + t('author: {0}', 'Maurits van der Schee') + ')</div>';
         html += '<div>' + t('Released under the MIT License.') + '</div>';
-        html += '<div>' + t('The cards are the deck Tableau, in the public domain (CC0).') + '</div>';
         html += '<a href="' + repo + '" target="_blank" rel="noopener">' + repo + '</a>';
         html += '</div></div>';
         html += PanelDialog.actions(PanelDialog.primary(t('Close'), 'close'));
