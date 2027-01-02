@@ -97,8 +97,8 @@ export class CardImages {
         });
     }
 
-    // The cards have no size of their own (width="100%"), and then Firefox draws nothing on a canvas and
-    // Safari draws a small picture that it stretches. So the SVG gets the size of the bitmap first.
+    // The cards have a size of their own (250 by 350), and Safari draws a picture of that size that it
+    // stretches. So the SVG gets the size of the bitmap first.
     private draw(file: string, done: () => void): void {
         var _this = this;
         this.load(file, function (text: string | null) {

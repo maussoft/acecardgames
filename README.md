@@ -86,7 +86,7 @@ No. The game makes no server connections at all. Options and statistics are kept
 
 ### What about the artwork?
 
-The original graphics were vector based and drawn by Maurits. The cards are now the [Public Domain and CC0 Playing Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards) of Austin Gabriel, the same cards that [cards4win](https://github.com/maussoft/cards4win) uses. The logo is the cards4win logo.
+The original graphics were vector based and drawn by Maurits. The cards are now the deck Tableau of [playing-cards](https://github.com/mevdschee/playing-cards), which is made for card games on a screen and is in the public domain (CC0). They are the same cards that [cards4win](https://github.com/maussoft/cards4win) uses. The logo is the cards4win logo.
 
 ### Can I embed these games on my website?
 
@@ -147,7 +147,7 @@ Phones and tablets use the cards in `web/img/cards-lite`: the same cards with fe
 ## Credits
 
 - Game and code by Maurits van der Schee
-- Cards: [Public Domain and CC0 Playing Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards) by Austin Gabriel (CC0, the licence is in `web/img/cards`)
+- Cards: the deck Tableau of [playing-cards](https://github.com/mevdschee/playing-cards) (CC0, the licence is in `web/img/cards`)
 - Logo and look: [cards4win](https://github.com/maussoft/cards4win)
 
 ## Contact

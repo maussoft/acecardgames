@@ -2,10 +2,10 @@
 // Every curve becomes a polygon with only the points that can be seen: the curves are cut into short
 // lines, then every point that lies closer than TOLERANCE to the line without it is left out
 // (Ramer-Douglas-Peucker). The numbers are rounded as far as that stays invisible.
-// TOLERANCE is in units of the card (1500 wide): a card on a phone is at most about 600 pixels wide.
+// TOLERANCE is in units of the card (250 wide): a card on a phone is at most about 600 pixels wide.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync } from 'node:fs';
 
-const TOLERANCE = 3;
+const TOLERANCE = 0.25;
 const root = new URL('..', import.meta.url);
 const from = new URL('web/img/cards/', root);
 const to = new URL('web/img/cards-lite/', root);
@@ -46,7 +46,7 @@ function parse(d) {
 function flatten(c, out, depth) {
     const [x0, y0, x1, y1, x2, y2, x3, y3] = c;
     const flat = Math.max(distance(x1, y1, x0, y0, x3, y3), distance(x2, y2, x0, y0, x3, y3));
-    if (flat < 0.05 || depth > 12) { out.push([x3, y3]); return; }
+    if (flat < 0.01 || depth > 12) { out.push([x3, y3]); return; }
     const ax = (x0 + x1) / 2, ay = (y0 + y1) / 2, bx = (x1 + x2) / 2, by = (y1 + y2) / 2, cx = (x2 + x3) / 2, cy = (y2 + y3) / 2;
     const dx = (ax + bx) / 2, dy = (ay + by) / 2, ex = (bx + cx) / 2, ey = (by + cy) / 2;
     const mx = (dx + ex) / 2, my = (dy + ey) / 2;

@@ -3,7 +3,7 @@
 // and from the cache when there is no network. Images (the cards) come from the cache first:
 // the game loads all cards of its set when it starts, so after one visit they are all kept.
 // Change the version when images change, to make every browser load them again.
-var CACHE = 'acecardgames-v1';
+var CACHE = 'acecardgames-v2';
 var CORE = [
     './',
     './manifest.json',

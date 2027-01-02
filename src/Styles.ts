@@ -90,7 +90,7 @@ export class Styles {
             '#game.c4w .c4w-slot { position: relative; }',
             '#game.c4w .c4w-slot.ace::after { content: ""; width: 52%; height: auto; aspect-ratio: 1 / 1; border: max(1.5px, 0.25vmin) solid rgba(255,255,255,0.35); border-radius: 50%; box-sizing: border-box; }',
             '@media (max-width: 560px) { #game.c4w .dlg-table th, #game.c4w .dlg-table td { padding: 4px 3px; } #game.c4w .dlg-button { padding: 0 9px; } #game.c4w .c4w-menu > a { padding: 0 10px; } }',
-            '#game.c4w .card > img { box-shadow: 0 0 0 0.5px rgba(0,0,0,0.5), 1px 2px 4px rgba(0,0,0,0.28); }',
+            '#game.c4w .card > img { box-shadow: 1px 2px 4px rgba(0,0,0,0.28); }',
             // dialogs like the content dialogs of Windows 11: a card in the middle of a dimmed, blurred table,
             // a title, the message, and a tinted bar with the buttons; sizes do not depend on the zoom of the cards
             '#game .dialog { position: absolute; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; background: rgba(0,0,0,0.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--text); }',
